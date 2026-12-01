@@ -239,6 +239,8 @@ function save(){
   if(!persistAsked&&navigator.storage&&navigator.storage.persist){persistAsked=true;try{navigator.storage.persist();}catch(e){}}
   return true;
 }
+function touch(o){if(o)o.updated=Date.now();}
+function tomb(id){db.deleted=db.deleted||{};db.deleted[id]=Date.now();}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function pad(n){return (n<10?'0':'')+n}
 function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
@@ -318,14 +320,14 @@ function toast(msg){
 }
 function ask(title,msg,ok,danger){
   return new Promise(function(res){
-    var s=document.createElement('div');s.className='scrim';
+    var s=document.createElement('div');s.className='scrim';var ot=document.querySelector('.toast');if(ot)ot.remove();
     s.innerHTML='<div class="dialog" role="dialog" aria-modal="true"><h3>'+esc(title)+'</h3><p>'+esc(msg)+'</p><div class="formactions"><button class="btn" data-r="0">Cancel</button><button class="btn '+(danger?'danger':'primary')+'" data-r="1">'+esc(ok)+'</button></div></div>';
     s.addEventListener('click',function(e){var b=e.target.closest('[data-r]');if(b||e.target===s){s.remove();res(!!(b&&b.dataset.r==='1'));}});
     document.body.appendChild(s); var f=s.querySelector('[data-r="1"]'); if(f)f.focus();
   });
 }
 function info(title,html){
-  var s=document.createElement('div');s.className='scrim';
+  var s=document.createElement('div');s.className='scrim';var ot=document.querySelector('.toast');if(ot)ot.remove();
   s.innerHTML='<div class="dialog" role="dialog" aria-modal="true"><h3>'+esc(title)+'</h3><div class="steps-ios">'+html+'</div><div class="formactions"><button class="btn primary" data-r="1">Got it</button></div></div>';
   s.addEventListener('click',function(e){if(e.target.closest('[data-r]')||e.target===s)s.remove();});
   document.body.appendChild(s); s.querySelector('[data-r]').focus();
@@ -563,13 +565,13 @@ function vBackup(){
   var h=bar('Backup',{back:true});
   var count=db.firearms.length, ss=db.sessions.length, ms=db.maintenance.length;
   h+='<main class="wrap">';
-  h+='<div class="card pad"><b>Your data stays on this phone.</b><p class="small muted" style="margin:6px 0 0">Nothing is uploaded anywhere. That also means clearing your browser data or losing the phone erases it, so save a backup file now and then and keep a copy somewhere safe.</p></div>';
-  h+='<h2>On this phone</h2><div class="card"><dl class="kv"><dt>Firearms</dt><dd class="num">'+count+'</dd><dt>Range sessions</dt><dd class="num">'+ss+'</dd><dt>Maintenance entries</dt><dd class="num">'+ms+'</dd><dt>Last backup</dt><dd>'+(db.lastBackup?fmtDate(new Date(db.lastBackup).toISOString().slice(0,10)):'<span class="muted">Never</span>')+'</dd></dl></div>';
+  h+='<div class="card pad"><b>Your data stays on this device.</b><p class="small muted" style="margin:6px 0 0">Nothing is uploaded anywhere. That also means clearing your browser data or losing the device erases it, so save a backup file now and then and keep a copy somewhere safe.</p></div>';
+  h+='<h2>On this device</h2><div class="card"><dl class="kv"><dt>Firearms</dt><dd class="num">'+count+'</dd><dt>Range sessions</dt><dd class="num">'+ss+'</dd><dt>Maintenance entries</dt><dd class="num">'+ms+'</dd><dt>Last backup</dt><dd>'+(db.lastBackup?fmtDate(new Date(db.lastBackup).toISOString().slice(0,10)):'<span class="muted">Never</span>')+'</dd></dl></div>';
   h+='<h2>Backup file</h2><div class="row"><button class="btn primary" data-act="export">Save backup</button><label class="btn" for="importFile" style="margin:0;color:var(--text)">Restore backup</label></div><input type="file" id="importFile" accept="application/json,.json" hidden>';
   if(PREVIEW) h+='<p class="small muted">Saving files is blocked in this preview. It works in the installed app.</p>';
-  h+='<p class="small muted">Restoring replaces everything on this phone with the backup. Use it to move your logbook to a new phone or to share a copy with a buddy.</p>';
+  h+='<p class="small muted">Restoring lets you <b>merge</b> a backup into this device (to combine your phone and PC logs) or <b>replace</b> everything (to move to a new phone).</p>';
   h+='<h2>Install on your phone</h2><div class="card pad small"><p style="margin:0 0 8px"><b>Android (Chrome):</b> menu ⋮, then Install app or Add to Home screen.</p><p style="margin:0"><b>iPhone (Safari):</b> Share button, then Add to Home Screen. Always open it from the icon; data saved in Safari\'s tab and in the icon are kept separately.</p></div>';
-  h+='<p class="small muted" style="margin-top:24px">Blammer Logbook v1.1</p></main>';
+  h+='<p class="small muted" style="margin-top:24px">Blammer Logbook v1.2</p></main>';
   return h;
 }
 
@@ -595,15 +597,15 @@ document.addEventListener('click',function(e){
     case 'pickPart': var i=pickedParts.indexOf(el.dataset.pid); if(i>-1)pickedParts.splice(i,1);else pickedParts.push(el.dataset.pid); el.classList.toggle('on'); break;
     case 'removePhoto': pendingPhoto=null; refreshPhoto(); break;
     case 'checklist': go({name:'checklist',id:view.id}); break;
-    case 'dismissChecklist': f.checklist=f.checklist||{}; f.checklist.dismissed=true; save(); render(); toast('You can run the checklist later from Overview'); break;
-    case 'skipChecklist': f.checklist.dismissed=true; save(); go({name:'firearm',id:f.id,tab:'overview'},true); toast('Checklist skipped'); break;
-    case 'clstep': var to=+el.dataset.to; f.checklist.step=to; save(); view.step=to; try{history.replaceState(view,'')}catch(x){} render(true); break;
-    case 'clfinish': if(!f.checklist.completedAt){f.checklist.completedAt=today();f.checklist.step=0;save();toast('Checklist complete');} go({name:'firearm',id:f.id,tab:'overview'},true); break;
-    case 'fast': var st=f.checklist.fasteners[el.dataset.k]=f.checklist.fasteners[el.dataset.k]||{}; st[el.dataset.f]=st[el.dataset.f]===el.dataset.v?'':el.dataset.v; save(); render(); break;
-    case 'deleteFirearm': ask('Delete '+f.name+'?','This removes the firearm and all of its range sessions, maintenance and parts. It can\'t be undone.','Delete',true).then(function(ok){if(!ok)return;db.firearms=db.firearms.filter(function(x){return x.id!==f.id});db.sessions=db.sessions.filter(function(x){return x.firearmId!==f.id});db.maintenance=db.maintenance.filter(function(x){return x.firearmId!==f.id});save();view={name:'home',depth:0};try{history.replaceState(view,'')}catch(x){}render(true);toast('Firearm deleted')}); break;
-    case 'deleteSession': ask('Delete this session?','Its rounds will be removed from every count.','Delete',true).then(function(ok){if(!ok)return;db.sessions=db.sessions.filter(function(x){return x.id!==view.sid});save();back();toast('Session deleted')}); break;
-    case 'deleteMaint': ask('Delete this entry?','Cleaning reminders will count from the previous cleaning.','Delete',true).then(function(ok){if(!ok)return;db.maintenance=db.maintenance.filter(function(x){return x.id!==view.mid});save();back();toast('Entry deleted')}); break;
-    case 'deletePart': ask('Remove this part?','It will no longer be tracked.','Remove',true).then(function(ok){if(!ok)return;f.parts=f.parts.filter(function(x){return x.id!==view.pid});save();back();toast('Part removed')}); break;
+    case 'dismissChecklist': f.checklist=f.checklist||{}; f.checklist.dismissed=true; touch(f); save(); render(); toast('You can run the checklist later from Overview'); break;
+    case 'skipChecklist': f.checklist.dismissed=true; touch(f); save(); go({name:'firearm',id:f.id,tab:'overview'},true); toast('Checklist skipped'); break;
+    case 'clstep': var to=+el.dataset.to; f.checklist.step=to; touch(f); save(); view.step=to; try{history.replaceState(view,'')}catch(x){} render(true); break;
+    case 'clfinish': if(!f.checklist.completedAt){f.checklist.completedAt=today();f.checklist.step=0;touch(f);save();toast('Checklist complete');} go({name:'firearm',id:f.id,tab:'overview'},true); break;
+    case 'fast': var st=f.checklist.fasteners[el.dataset.k]=f.checklist.fasteners[el.dataset.k]||{}; st[el.dataset.f]=st[el.dataset.f]===el.dataset.v?'':el.dataset.v; touch(f); save(); render(); break;
+    case 'deleteFirearm': ask('Delete '+f.name+'?','This removes the firearm and all of its range sessions, maintenance and parts. It can\'t be undone.','Delete',true).then(function(ok){if(!ok)return;tomb(f.id);db.sessions.concat(db.maintenance).forEach(function(x){if(x.firearmId===f.id)tomb(x.id)});db.firearms=db.firearms.filter(function(x){return x.id!==f.id});db.sessions=db.sessions.filter(function(x){return x.firearmId!==f.id});db.maintenance=db.maintenance.filter(function(x){return x.firearmId!==f.id});save();view={name:'home',depth:0};try{history.replaceState(view,'')}catch(x){}render(true);toast('Firearm deleted')}); break;
+    case 'deleteSession': ask('Delete this session?','Its rounds will be removed from every count.','Delete',true).then(function(ok){if(!ok)return;tomb(view.sid);db.sessions=db.sessions.filter(function(x){return x.id!==view.sid});save();back();toast('Session deleted')}); break;
+    case 'deleteMaint': ask('Delete this entry?','Cleaning reminders will count from the previous cleaning.','Delete',true).then(function(ok){if(!ok)return;tomb(view.mid);db.maintenance=db.maintenance.filter(function(x){return x.id!==view.mid});save();back();toast('Entry deleted')}); break;
+    case 'deletePart': ask('Remove this part?','It will no longer be tracked.','Remove',true).then(function(ok){if(!ok)return;f.parts=f.parts.filter(function(x){return x.id!==view.pid});touch(f);save();back();toast('Part removed')}); break;
     case 'export': doExport(); break;
     case 'install':
       if(deferredInstall){var ev=deferredInstall;ev.prompt();ev.userChoice.then(function(){deferredInstall=null;if(view.name==='home')render();}).catch(function(){});}
@@ -615,7 +617,7 @@ document.addEventListener('change',function(e){
   var t=e.target;
   if(t.dataset&&t.dataset.act==='clcheck'){
     var f=F(view.id); var c=f.checklist.checks[t.dataset.sec]=f.checklist.checks[t.dataset.sec]||[];
-    c[+t.dataset.i]=t.checked; save();
+    c[+t.dataset.i]=t.checked; touch(f); save();
     if(t.dataset.sec==='safety') render();
   }
   if(t.id==='f-photo'&&t.files&&t.files[0]) readPhoto(t.files[0]);
@@ -631,13 +633,14 @@ document.addEventListener('submit',function(e){
     ['name','caliber','purchased','make','model','optic','stock','grip','handguard'].forEach(function(x){nf[x]=d[x]||''});
     nf.startRounds=n(d.startRounds); nf.quickInterval=n(d.quickInterval)||500; nf.deepInterval=n(d.deepInterval)||1000;
     if(pendingPhoto!==undefined) nf.photo=pendingPhoto||'';
+    touch(nf);
     if(!f) db.firearms.push(nf);
     if(!save())return;
     pendingPhoto=undefined;
     if(!f){ view={name:'home',depth:0}; try{history.replaceState(view,'')}catch(x){}
       go({name:'firearm',id:nf.id,tab:'overview'});
       ask('Run the new firearm checklist?','It walks you through inspection, fasteners, a function test, the first clean and test fire. You can skip it and come back later.','Start checklist').then(function(ok){
-        if(ok) go({name:'checklist',id:nf.id}); else {nf.checklist.dismissed=true;save();render();}
+        if(ok) go({name:'checklist',id:nf.id}); else {nf.checklist.dismissed=true;touch(nf);save();render();}
       });
     } else { back(); toast('Saved'); }
   }
@@ -645,7 +648,7 @@ document.addEventListener('submit',function(e){
     var s=view.sid?db.sessions.filter(function(x){return x.id===view.sid})[0]:null;
     if(!s){s={id:uid(),firearmId:f.id,created:Date.now()};db.sessions.push(s);}
     ['date','time','ammo','optics','zero','distance','group','malfunctions','notes'].forEach(function(x){s[x]=d[x]||''});
-    s.rounds=n(d.rounds);
+    s.rounds=n(d.rounds); touch(s);
     if(save()){ view.tab='range'; back(); toast(fmt(s.rounds)+' rounds logged'); }
   }
   if(type==='maint'){
@@ -655,7 +658,7 @@ document.addEventListener('submit',function(e){
     var names=[];
     if(isNew){ (f.parts||[]).forEach(function(p){ if(pickedParts.indexOf(p.id)>-1){ p.installed=m.date; p.installedAt=m.created; p.startRounds=0; names.push(p.name);} }); }
     m.partsReplaced=names.concat(d.partsReplaced?[d.partsReplaced]:[]).join(', ');
-    pickedParts=[];
+    pickedParts=[]; touch(m); if(names.length)touch(f);
     if(save()){ back(); toast('Maintenance saved'); }
   }
   if(type==='part'){
@@ -663,7 +666,7 @@ document.addEventListener('submit',function(e){
     if(!p){p={id:uid()};f.parts=f.parts||[];f.parts.push(p);}
     if((d.installed||'')!==(p.installed||''))delete p.installedAt;
     ['name','make','model','installed','notes'].forEach(function(x){p[x]=d[x]||''});
-    p.ratedLife=n(d.ratedLife)||''; p.startRounds=n(d.startRounds);
+    p.ratedLife=n(d.ratedLife)||''; p.startRounds=n(d.startRounds); touch(f);
     if(save()){ back(); toast('Part saved'); }
   }
 });
@@ -708,16 +711,54 @@ function doExport(){
   setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
   done();
 }
+function mergeIn(inc){
+  var del={}, st={added:0,updated:0,removed:0};
+  [db.deleted||{},inc.deleted||{}].forEach(function(o){Object.keys(o).forEach(function(k){del[k]=Math.max(del[k]||0,o[k])})});
+  function list(local,incoming){
+    var map={},order=[];
+    local.forEach(function(r){map[r.id]=r;order.push(r.id)});
+    (incoming||[]).forEach(function(r){
+      var l=map[r.id];
+      if(!l){map[r.id]=r;order.push(r.id);st.added++;}
+      else if((r.updated||0)>(l.updated||0)){map[r.id]=r;st.updated++;}
+    });
+    return order.map(function(id){return map[id]}).filter(function(r){
+      var d=del[r.id]; if(d&&d>=(r.updated||r.created||0)){st.removed++;return false;} return true;
+    });
+  }
+  db.firearms=list(db.firearms,inc.firearms);
+  var ids={}; db.firearms.forEach(function(f){ids[f.id]=1});
+  db.sessions=list(db.sessions,inc.sessions).filter(function(x){return ids[x.firearmId]});
+  db.maintenance=list(db.maintenance,inc.maintenance).filter(function(x){return ids[x.firearmId]});
+  db.deleted=del;
+  db.lastBackup=Math.max(db.lastBackup||0,inc.lastBackup||0)||null;
+  return st;
+}
+function chooseRestore(d){
+  return new Promise(function(res){
+    var s=document.createElement('div');s.className='scrim';var ot=document.querySelector('.toast');if(ot)ot.remove();
+    s.innerHTML='<div class="dialog" role="dialog" aria-modal="true"><h3>Restore this backup?</h3><p>It has '+d.firearms.length+' firearm(s), '+(d.sessions||[]).length+' range session(s) and '+(d.maintenance||[]).length+' maintenance entr'+((d.maintenance||[]).length===1?'y':'ies')+'.</p>'+
+      '<button class="btn primary block" data-r="merge">Merge with this device</button><p class="small" style="margin:6px 0 14px">Adds anything new and keeps the latest version of entries changed on both. Nothing here is lost.</p>'+
+      '<button class="btn danger block" data-r="replace">Replace everything</button><p class="small" style="margin:6px 0 14px">Erases this device\'s logbook and uses only the backup.</p>'+
+      '<button class="btn block" data-r="">Cancel</button></div>';
+    s.addEventListener('click',function(e){var b=e.target.closest('[data-r]');if(b||e.target===s){s.remove();res(b?b.dataset.r:'');}});
+    document.body.appendChild(s); s.querySelector('[data-r="merge"]').focus();
+  });
+}
 function doImport(file){
   var r=new FileReader();
   r.onload=function(){
     var d; try{d=JSON.parse(r.result);}catch(e){toast('That file isn\'t a Blammer Logbook backup');return;}
     if(!d||!Array.isArray(d.firearms)){toast('That file isn\'t a Blammer Logbook backup');return;}
-    ask('Restore this backup?','It has '+d.firearms.length+' firearm(s) and '+(d.sessions||[]).length+' range session(s). Everything currently on this phone will be replaced.','Replace and restore',true).then(function(ok){
-      if(!ok)return; d.sessions=d.sessions||[]; d.maintenance=d.maintenance||[]; db=d; save(); view={name:'home',depth:0}; try{history.replaceState(view,'')}catch(x){} render(true); toast('Backup restored');
+    d.sessions=d.sessions||[]; d.maintenance=d.maintenance||[];
+    chooseRestore(d).then(function(mode){
+      var fin=function(msg){save();view={name:'home',depth:0};try{history.replaceState(view,'')}catch(x){}render(true);toast(msg);};
+      if(mode==='merge'){var st=mergeIn(d);fin(st.added||st.updated||st.removed?'Merged: '+st.added+' added, '+st.updated+' updated'+(st.removed?', '+st.removed+' removed':''):'Already up to date');}
+      else if(mode==='replace'){ask('Replace everything?','This device\'s current logbook will be erased.','Replace',true).then(function(ok){if(!ok)return;db=d;fin('Backup restored');});}
     });
   };
   r.readAsText(file);
+  var inp=document.getElementById('importFile'); if(inp)inp.value='';
 }
 
 /* boot */
