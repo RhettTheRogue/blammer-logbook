@@ -162,7 +162,7 @@ dl.kv dt{color:var(--muted);font-size:14px;font-weight:600}
 dl.kv dd{margin:0;text-align:right;overflow-wrap:anywhere}
 
 .empty{text-align:center;padding:36px 18px}
-.empty svg{width:56px;height:56px;color:var(--accent)}
+.empty > svg{width:56px;height:56px;color:var(--accent)}
 .empty h3{margin:10px 0 6px;font-size:20px}
 .empty p{margin:0 auto 16px;max-width:34ch;color:var(--muted)}
 
@@ -176,6 +176,12 @@ dl.kv dd{margin:0;text-align:right;overflow-wrap:anywhere}
 .banner{background:var(--olive-soft);border-radius:12px;padding:12px 14px;margin-bottom:12px}
 .banner b{display:block;margin-bottom:2px}
 @media (prefers-reduced-motion:no-preference){.toast{animation:pop .18s ease-out}@keyframes pop{from{opacity:0;transform:translate(-50%,8px)}}}
+
+.installbtn{flex:none;border:0;background:#FFFFFF;color:#4B5320;font-weight:700;font-size:15px;letter-spacing:.02em;padding:8px 14px;border-radius:999px;cursor:pointer;margin-right:2px}
+.installbtn:hover{background:#E3E6D3}
+.steps-ios ol{margin:0 0 10px;padding-left:22px;color:var(--text)}
+.steps-ios li{margin-bottom:6px}
+.steps-ios p{margin:0 0 4px;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -210,6 +216,14 @@ var CHECKLIST=[
  {id:'clean',title:'First Time Clean and Lube',numbered:true,items:['Prepare a microfiber cloth, cleaner, lube, and bore snake','Remove the upper from the lower receiver by pushing out the pins','Remove the charging handle and BCG from the upper','Run the bore snake from the chamber out with cleaner 4–5 times','Spray cleaner on the BCG and let it sit for a minute','Wipe down the BCG with the microfiber cloth','Lube the BCG contact points: base of the carrier key (left and right side) and the bottom of the BCG (left and right) directly below the carrier key','Apply a little lube to the bolt where it goes into the BCG','Work the bolt in and out a few times','Remove any excess lube on the carrier (not the areas you just lubed)','Reinsert the charging handle and BCG into the upper','Reinstall the upper on the lower receiver','Perform a function test to make sure everything moves freely and nothing binds']},
  {id:'testfire',title:'First Time Test Fire',items:['Note any issues with the first shots','Put a magazine or two through it','Note the ammo used and any irregularities'],last:true}
 ];
+
+/* ---------- install ---------- */
+var deferredInstall=null;
+var isStandalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+var isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;if(view.name==='home')render();});
+window.addEventListener('appinstalled',function(){deferredInstall=null;isStandalone=true;if(view.name==='home')render();toast('Blammer Logbook installed');});
+function canInstall(){return !PREVIEW&&!isStandalone&&(!!deferredInstall||isIOS)}
 
 /* ---------- storage ---------- */
 var db=load();
@@ -310,6 +324,12 @@ function ask(title,msg,ok,danger){
     document.body.appendChild(s); var f=s.querySelector('[data-r="1"]'); if(f)f.focus();
   });
 }
+function info(title,html){
+  var s=document.createElement('div');s.className='scrim';
+  s.innerHTML='<div class="dialog" role="dialog" aria-modal="true"><h3>'+esc(title)+'</h3><div class="steps-ios">'+html+'</div><div class="formactions"><button class="btn primary" data-r="1">Got it</button></div></div>';
+  s.addEventListener('click',function(e){if(e.target.closest('[data-r]')||e.target===s)s.remove();});
+  document.body.appendChild(s); s.querySelector('[data-r]').focus();
+}
 function photoEl(src,cls){return src?'<img class="'+cls+'" src="'+src+'" alt="">':'<div class="'+cls+'">'+I.reticle+'</div>'}
 function pillFor(lv){return lv==='bad'?'<span class="pill bad">Needs attention</span>':lv==='warn'?'<span class="pill warn">Coming due</span>':'<span class="pill ok">Good</span>'}
 
@@ -336,7 +356,7 @@ function render(scroll){
 
 function vHome(){
   var fs=db.firearms;
-  var h=bar('Blammer Logbook',{right:'<button class="ib" data-act="backup" aria-label="Backup and settings">'+I.menu+'</button>'});
+  var h=bar('Blammer Logbook',{right:(canInstall()?'<button class="installbtn" data-act="install">Install</button>':'')+'<button class="ib" data-act="backup" aria-label="Backup and settings">'+I.menu+'</button>'});
   h+='<main class="wrap">';
   if(PREVIEW) h+='<div class="banner small"><b>Preview</b>This is a test copy. Entries stay on this device. Installing and backups work in the full app.</div>';
   var oldest=fs.reduce(function(a,f){return Math.min(a,f.created||Date.now())},Date.now());
@@ -549,7 +569,7 @@ function vBackup(){
   if(PREVIEW) h+='<p class="small muted">Saving files is blocked in this preview. It works in the installed app.</p>';
   h+='<p class="small muted">Restoring replaces everything on this phone with the backup. Use it to move your logbook to a new phone or to share a copy with a buddy.</p>';
   h+='<h2>Install on your phone</h2><div class="card pad small"><p style="margin:0 0 8px"><b>Android (Chrome):</b> menu ⋮, then Install app or Add to Home screen.</p><p style="margin:0"><b>iPhone (Safari):</b> Share button, then Add to Home Screen. Always open it from the icon; data saved in Safari\'s tab and in the icon are kept separately.</p></div>';
-  h+='<p class="small muted" style="margin-top:24px">Blammer Logbook v1.0</p></main>';
+  h+='<p class="small muted" style="margin-top:24px">Blammer Logbook v1.1</p></main>';
   return h;
 }
 
@@ -585,6 +605,10 @@ document.addEventListener('click',function(e){
     case 'deleteMaint': ask('Delete this entry?','Cleaning reminders will count from the previous cleaning.','Delete',true).then(function(ok){if(!ok)return;db.maintenance=db.maintenance.filter(function(x){return x.id!==view.mid});save();back();toast('Entry deleted')}); break;
     case 'deletePart': ask('Remove this part?','It will no longer be tracked.','Remove',true).then(function(ok){if(!ok)return;f.parts=f.parts.filter(function(x){return x.id!==view.pid});save();back();toast('Part removed')}); break;
     case 'export': doExport(); break;
+    case 'install':
+      if(deferredInstall){var ev=deferredInstall;ev.prompt();ev.userChoice.then(function(){deferredInstall=null;if(view.name==='home')render();}).catch(function(){});}
+      else if(isIOS){info('Install on iPhone','<ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow pointing up).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol><p class="small">Always open Blammer Logbook from the new icon. Its data is kept separately from Safari\'s.</p>');}
+      break;
   }
 });
 document.addEventListener('change',function(e){
