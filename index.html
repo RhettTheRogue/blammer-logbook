@@ -154,7 +154,12 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .cl-item:first-child{border-top:0}
 .cl-item input{width:24px;height:24px;accent-color:var(--olive);flex:none;margin-top:0}
 .cl-item b{color:var(--muted);font-variant-numeric:tabular-nums;min-width:22px}
-.warnbox{border:2px solid var(--bad);color:var(--bad);border-radius:12px;padding:12px 14px;font-weight:700;margin-bottom:12px}
+.warnbox{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;background:var(--bad-bg);border:2px solid var(--bad);color:var(--bad);border-radius:12px;padding:14px 16px;font-weight:700;font-size:18px;margin-bottom:12px;cursor:pointer}
+.warnbox small{font-size:14px;font-weight:600;opacity:.85}
+@media (prefers-reduced-motion:no-preference){button.warnbox{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 5px var(--bad-bg)}}}
+.warnbox.ok{flex-direction:row;align-items:center;gap:10px;background:var(--ok-bg);border-color:var(--ok);color:var(--ok);cursor:default;font-size:16px}
+.warnbox.ok svg{width:22px;height:22px;flex:none}
+.cl-item.locked{opacity:.45;cursor:not-allowed}
 
 /* detail list */
 dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0;padding:14px}
@@ -243,6 +248,9 @@ function touch(o){if(o)o.updated=Date.now();}
 function tomb(id){db.deleted=db.deleted||{};db.deleted[id]=Date.now();}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function pad(n){return (n<10?'0':'')+n}
+function localDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function isSet(v){return v!==''&&v!==null&&v!==undefined}
+var safetyAck={};
 function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function nowTime(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -409,7 +417,7 @@ function tOverview(f){
   al.forEach(function(a){h+='<div class="alert '+a.lv+'">'+I.warn+'<span>'+esc(a.txt)+'</span></div>'});
   h+='<div class="row" style="margin-top:12px"><button class="btn" data-act="newMaint">'+I.wrench+'Log maintenance</button></div>';
   h+='<h2>Profile</h2><div class="card"><dl class="kv">';
-  [['Caliber',f.caliber],['Make',f.make],['Model',f.model],['Purchased / assembled',fmtDate(f.purchased)],['Optic',f.optic],['Stock',f.stock],['Grip',f.grip],['Handguard',f.handguard],['Rounds before logbook',n(f.startRounds)?fmt(f.startRounds):''],['Quick clean every',fmt(q)+' rounds'],['Deep clean every',fmt(d)+' rounds']].forEach(function(r){
+  [['Caliber',f.caliber],['Make',f.make],['Model',f.model],['Purchased / assembled',fmtDate(f.purchased)],['Optic',f.optic],['Stock',f.stock],['Grip',f.grip],['Handguard',f.handguard],['Rounds before logbook',isSet(f.startRounds)?fmt(f.startRounds):''],['Quick clean every',fmt(q)+' rounds'],['Deep clean every',fmt(d)+' rounds']].forEach(function(r){
     h+='<dt>'+r[0]+'</dt><dd>'+(r[1]?esc(r[1]):'<span class="muted">Not set</span>')+'</dd>';
   });
   h+='</dl></div>';
@@ -474,7 +482,7 @@ function vFirearmForm(){
    '<div class="grid2"><div><label for="f-stock">Stock</label><input id="f-stock" name="stock" type="text" value="'+esc(v.stock)+'"></div><div><label for="f-grip">Grip</label><input id="f-grip" name="grip" type="text" value="'+esc(v.grip)+'"></div></div>'+
    '<label for="f-hg">Handguard</label><input id="f-hg" name="handguard" type="text" value="'+esc(v.handguard)+'">'+
    '</div><h2>Round counts</h2><div class="card">'+
-   '<label for="f-start">Rounds fired before this logbook</label><input id="f-start" name="startRounds" type="number" inputmode="numeric" min="0" value="'+esc(v.startRounds||'')+'" placeholder="0">'+
+   '<label for="f-start">Rounds fired before this logbook</label><input id="f-start" name="startRounds" type="number" inputmode="numeric" min="0" value="'+esc(isSet(v.startRounds)?v.startRounds:'')+'" placeholder="0 for a brand-new firearm">'+
    '<div class="grid2"><div><label for="f-q">Quick clean every</label><input id="f-q" name="quickInterval" type="number" inputmode="numeric" min="1" value="'+esc(v.quickInterval||500)+'"></div><div><label for="f-d">Deep clean every</label><input id="f-d" name="deepInterval" type="number" inputmode="numeric" min="1" value="'+esc(v.deepInterval||1000)+'"></div></div><div class="hint">Rounds. Starting points from your logbook: quick clean at 500+, deep clean at 1,000–1,500.</div>'+
    '</div><div class="formactions"><button type="button" class="btn" data-act="back">Cancel</button><button class="btn primary">'+(f?'Save':'Add firearm')+'</button></div>'+
    (f?'<button type="button" class="btn danger block" style="margin-top:22px" data-act="deleteFirearm">Delete firearm and all its logs</button>':'')+
@@ -532,6 +540,7 @@ function vPart(){
    (p?'<button type="button" class="btn danger block" style="margin-top:22px" data-act="deletePart">Remove part</button>':'')+'</form></main>';
   return h;
 }
+function openChecklist(f){f.checklist=f.checklist||{};f.checklist.checks=f.checklist.checks||{};f.checklist.checks.safety=[];safetyAck[f.id]=false;save();go({name:'checklist',id:f.id,step:0});}
 function vChecklist(){
   var f=F(view.id); var cl=f.checklist=f.checklist||{};
   cl.checks=cl.checks||{}; cl.fasteners=cl.fasteners||{};
@@ -540,7 +549,8 @@ function vChecklist(){
   var h=bar('Checklist',{back:true,right:cl.completedAt?'':'<button class="tab" style="color:#fff" data-act="skipChecklist">Skip</button>'});
   h+='<main class="wrap"><div class="steps">'+CHECKLIST.map(function(_,i){return '<i class="'+(i<=step?'on':'')+'"></i>'}).join('')+'</div>';
   h+='<div class="small muted" style="text-transform:uppercase;letter-spacing:.06em;font-weight:700">Step '+(step+1)+' of '+CHECKLIST.length+'</div><h3 style="font-size:24px;margin:2px 0 4px">'+esc(sec.title)+'</h3>'+(sec.intro?'<p class="muted" style="margin:0 0 12px">'+esc(sec.intro)+'</p>':'');
-  if(sec.safety) h+='<div class="warnbox">Are we unloaded and safety on?</div>';
+  var ack=!!safetyAck[f.id];
+  if(sec.safety) h+=ack?'<div class="warnbox ok">'+I.ok+'<span>Unloaded and safe. Confirm both below.</span></div>':'<button type="button" class="warnbox" data-act="safetyAck"><span>Are we unloaded and safety on?</span><small>Tap to confirm before you start</small></button>';
   h+='<div class="card pad">';
   if(sec.fasteners){
     sec.fasteners.forEach(function(x){
@@ -550,11 +560,11 @@ function vChecklist(){
   } else {
     var ch=cl.checks[sec.id]||[];
     sec.items.forEach(function(it,i){
-      h+='<label class="cl-item"><input type="checkbox" data-act="clcheck" data-sec="'+sec.id+'" data-i="'+i+'"'+(ch[i]?' checked':'')+'>'+(sec.numbered?'<b>'+(i+1)+'.</b>':'')+'<span>'+esc(it)+'</span></label>';
+      h+='<label class="cl-item'+(sec.safety&&!ack?' locked':'')+'"><input type="checkbox" data-act="clcheck" data-sec="'+sec.id+'" data-i="'+i+'"'+(ch[i]?' checked':'')+(sec.safety&&!ack?' disabled':'')+'>'+(sec.numbered?'<b>'+(i+1)+'.</b>':'')+'<span>'+esc(it)+'</span></label>';
     });
   }
   h+='</div>';
-  var safeOk=!sec.safety||((cl.checks.safety||[])[0]&&(cl.checks.safety||[])[1]);
+  var safeOk=!sec.safety||(ack&&(cl.checks.safety||[])[0]&&(cl.checks.safety||[])[1]);
   h+='<div class="formactions">'+(step>0?'<button class="btn" data-act="clstep" data-to="'+(step-1)+'">Back</button>':'')+
      (sec.last?'<button class="btn primary" data-act="clfinish">'+(cl.completedAt?'Done':'Finish checklist')+'</button>':'<button class="btn primary" data-act="clstep" data-to="'+(step+1)+'"'+(safeOk?'':' disabled style="opacity:.5"')+'>Next</button>')+'</div>';
   if(sec.last&&!cl.completedAt) h+='<p class="small muted" style="margin-top:14px">After the test fire, log it as your first range session so the round count starts.</p>';
@@ -566,12 +576,12 @@ function vBackup(){
   var count=db.firearms.length, ss=db.sessions.length, ms=db.maintenance.length;
   h+='<main class="wrap">';
   h+='<div class="card pad"><b>Your data stays on this device.</b><p class="small muted" style="margin:6px 0 0">Nothing is uploaded anywhere. That also means clearing your browser data or losing the device erases it, so save a backup file now and then and keep a copy somewhere safe.</p></div>';
-  h+='<h2>On this device</h2><div class="card"><dl class="kv"><dt>Firearms</dt><dd class="num">'+count+'</dd><dt>Range sessions</dt><dd class="num">'+ss+'</dd><dt>Maintenance entries</dt><dd class="num">'+ms+'</dd><dt>Last backup</dt><dd>'+(db.lastBackup?fmtDate(new Date(db.lastBackup).toISOString().slice(0,10)):'<span class="muted">Never</span>')+'</dd></dl></div>';
+  h+='<h2>On this device</h2><div class="card"><dl class="kv"><dt>Firearms</dt><dd class="num">'+count+'</dd><dt>Range sessions</dt><dd class="num">'+ss+'</dd><dt>Maintenance entries</dt><dd class="num">'+ms+'</dd><dt>Last backup</dt><dd>'+(db.lastBackup?fmtDate(localDate(new Date(db.lastBackup))):'<span class="muted">Never</span>')+'</dd></dl></div>';
   h+='<h2>Backup file</h2><div class="row"><button class="btn primary" data-act="export">Save backup</button><label class="btn" for="importFile" style="margin:0;color:var(--text)">Restore backup</label></div><input type="file" id="importFile" accept="application/json,.json" hidden>';
   if(PREVIEW) h+='<p class="small muted">Saving files is blocked in this preview. It works in the installed app.</p>';
   h+='<p class="small muted">Restoring lets you <b>merge</b> a backup into this device (to combine your phone and PC logs) or <b>replace</b> everything (to move to a new phone).</p>';
   h+='<h2>Install on your phone</h2><div class="card pad small"><p style="margin:0 0 8px"><b>Android (Chrome):</b> menu ⋮, then Install app or Add to Home screen.</p><p style="margin:0"><b>iPhone (Safari):</b> Share button, then Add to Home Screen. Always open it from the icon; data saved in Safari\'s tab and in the icon are kept separately.</p></div>';
-  h+='<p class="small muted" style="margin-top:24px">Blammer Logbook v1.2</p></main>';
+  h+='<p class="small muted" style="margin-top:24px">Blammer Logbook v1.3</p></main>';
   return h;
 }
 
@@ -596,7 +606,8 @@ document.addEventListener('click',function(e){
     case 'editPart': go({name:'part',id:view.id,pid:el.dataset.pid}); break;
     case 'pickPart': var i=pickedParts.indexOf(el.dataset.pid); if(i>-1)pickedParts.splice(i,1);else pickedParts.push(el.dataset.pid); el.classList.toggle('on'); break;
     case 'removePhoto': pendingPhoto=null; refreshPhoto(); break;
-    case 'checklist': go({name:'checklist',id:view.id}); break;
+    case 'checklist': openChecklist(f); break;
+    case 'safetyAck': safetyAck[f.id]=true; render(); break;
     case 'dismissChecklist': f.checklist=f.checklist||{}; f.checklist.dismissed=true; touch(f); save(); render(); toast('You can run the checklist later from Overview'); break;
     case 'skipChecklist': f.checklist.dismissed=true; touch(f); save(); go({name:'firearm',id:f.id,tab:'overview'},true); toast('Checklist skipped'); break;
     case 'clstep': var to=+el.dataset.to; f.checklist.step=to; touch(f); save(); view.step=to; try{history.replaceState(view,'')}catch(x){} render(true); break;
@@ -631,7 +642,7 @@ document.addEventListener('submit',function(e){
     if(!d.name){toast('Give it a name');return;}
     var nf=f||{id:uid(),created:Date.now(),parts:STD_PARTS.map(function(nm){return {id:uid(),name:nm}}),checklist:{}};
     ['name','caliber','purchased','make','model','optic','stock','grip','handguard'].forEach(function(x){nf[x]=d[x]||''});
-    nf.startRounds=n(d.startRounds); nf.quickInterval=n(d.quickInterval)||500; nf.deepInterval=n(d.deepInterval)||1000;
+    nf.startRounds=isSet(d.startRounds)?n(d.startRounds):''; nf.quickInterval=n(d.quickInterval)||500; nf.deepInterval=n(d.deepInterval)||1000;
     if(pendingPhoto!==undefined) nf.photo=pendingPhoto||'';
     touch(nf);
     if(!f) db.firearms.push(nf);
@@ -640,7 +651,7 @@ document.addEventListener('submit',function(e){
     if(!f){ view={name:'home',depth:0}; try{history.replaceState(view,'')}catch(x){}
       go({name:'firearm',id:nf.id,tab:'overview'});
       ask('Run the new firearm checklist?','It walks you through inspection, fasteners, a function test, the first clean and test fire. You can skip it and come back later.','Start checklist').then(function(ok){
-        if(ok) go({name:'checklist',id:nf.id}); else {nf.checklist.dismissed=true;touch(nf);save();render();}
+        if(ok) openChecklist(nf); else {nf.checklist.dismissed=true;touch(nf);save();render();}
       });
     } else { back(); toast('Saved'); }
   }
@@ -753,7 +764,7 @@ function doImport(file){
     d.sessions=d.sessions||[]; d.maintenance=d.maintenance||[];
     chooseRestore(d).then(function(mode){
       var fin=function(msg){save();view={name:'home',depth:0};try{history.replaceState(view,'')}catch(x){}render(true);toast(msg);};
-      if(mode==='merge'){var st=mergeIn(d);fin(st.added||st.updated||st.removed?'Merged: '+st.added+' added, '+st.updated+' updated'+(st.removed?', '+st.removed+' removed':''):'Already up to date');}
+      if(mode==='merge'){var st=mergeIn(d);fin(st.added||st.updated||st.removed?'Merged: '+st.added+' added, '+st.updated+' updated'+(st.removed?', '+st.removed+' removed':''):'Nothing new to merge: this device already has everything in that backup');}
       else if(mode==='replace'){ask('Replace everything?','This device\'s current logbook will be erased.','Replace',true).then(function(ok){if(!ok)return;db=d;fin('Backup restored');});}
     });
   };
