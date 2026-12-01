@@ -187,6 +187,11 @@ dl.kv dd{margin:0;text-align:right;overflow-wrap:anywhere}
 .steps-ios ol{margin:0 0 10px;padding-left:22px;color:var(--text)}
 .steps-ios li{margin-bottom:6px}
 .steps-ios p{margin:0 0 4px;color:var(--muted)}
+
+.updbar{position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:40;max-width:656px;margin:0 auto;display:flex;align-items:center;gap:12px;background:var(--card);color:var(--text);border:2px solid var(--accent);border-radius:14px;padding:10px 10px 10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:15px}
+.updbar span{flex:1;min-width:0}
+.updbar .btn{min-height:40px;padding:8px 14px;flex:none}
+.support .btn{text-decoration:none}
 </style>
 </head>
 <body>
@@ -581,7 +586,8 @@ function vBackup(){
   if(PREVIEW) h+='<p class="small muted">Saving files is blocked in this preview. It works in the installed app.</p>';
   h+='<p class="small muted">Restoring lets you <b>merge</b> a backup into this device (to combine your phone and PC logs) or <b>replace</b> everything (to move to a new phone).</p>';
   h+='<h2>Install on your phone</h2><div class="card pad small"><p style="margin:0 0 8px"><b>Android (Chrome):</b> menu ⋮, then Install app or Add to Home screen.</p><p style="margin:0"><b>iPhone (Safari):</b> Share button, then Add to Home Screen. Always open it from the icon; data saved in Safari\'s tab and in the icon are kept separately.</p></div>';
-  h+='<p class="small muted" style="margin-top:24px">Blammer Logbook v1.3</p></main>';
+  h+='<h2>Support Blammer Logbook</h2><div class="card pad support"><p style="margin:0 0 12px">Blammer Logbook is free, with no ads and no accounts. If it\'s saved you a headache (or a gas ring), you can buy a round to help keep it that way.</p><a class="btn primary block" href="https://ko-fi.com/blammerlogbook" target="_blank" rel="noopener">Buy a Round on Ko-fi</a><p class="small muted" style="margin:10px 0 0">Opens ko-fi.com in your browser. Totally optional; the app stays free either way.</p></div>';
+  h+='<p class="small muted" style="margin-top:24px">Blammer Logbook v1.4</p></main>';
   return h;
 }
 
@@ -775,8 +781,21 @@ function doImport(file){
 /* boot */
 try{history.replaceState(view,'')}catch(e){}
 render();
+function showUpdate(){
+  if(document.querySelector('.updbar'))return;
+  var b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');
+  b.innerHTML='<span><b>Update ready.</b> A new version of Blammer Logbook is installed.</span><button class="btn primary" data-upd="1">Reload</button>';
+  b.addEventListener('click',function(e){if(e.target.closest('[data-upd]'))location.reload();});
+  document.body.appendChild(b);
+}
 if(!PREVIEW&&'serviceWorker' in navigator&&location.protocol!=='file:'){
-  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+  var hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){ if(hadController) showUpdate(); hadController=true; });
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ try{reg.update();}catch(e){} } });
+    }).catch(function(){});
+  });
 }
 })();
 </script>
