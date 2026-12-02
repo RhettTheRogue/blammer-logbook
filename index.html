@@ -192,40 +192,259 @@ dl.kv dd{margin:0;text-align:right;overflow-wrap:anywhere}
 .updbar span{flex:1;min-width:0}
 .updbar .btn{min-height:40px;padding:8px 14px;flex:none}
 .support .btn{text-decoration:none}
+
+/* ---- v1.5 ---- */
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt{text-align:right;flex:none}
+.tbad{color:var(--bad)} .twarn{color:var(--warn)}
+.steplbl{text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.bigq{font-size:22px;margin:4px 0 12px;text-wrap:balance}
+.typegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.typecard{display:flex;flex-direction:column;gap:4px;text-align:left;padding:14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer;min-height:84px;box-shadow:var(--shadow)}
+.typecard b{font-size:19px}
+.typecard span{font-size:14px;color:var(--muted)}
+.typecard.on{border:2px solid var(--accent);background:var(--olive-soft)}
+.typecard:hover{border-color:var(--accent)}
+.opt{font-weight:400;font-size:12px;text-transform:uppercase;letter-spacing:.05em;margin-left:4px}
+.unit{display:flex;gap:6px}
+.unit input{flex:1;min-width:0}
+.unit select{width:auto;flex:none;padding-inline:8px}
+.helpbtn{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--accent);background:none;color:var(--accent);font-weight:800;font-size:13px;margin-left:6px;cursor:pointer;vertical-align:1px;padding:0}
+.moaout{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--olive-soft);font-size:16px}
+.moahelp{margin-top:10px;border-top:1px solid var(--line);padding-top:10px}
+.moahelp summary{font-weight:700;color:var(--accent);cursor:pointer;padding:4px 0}
+.moahelp p{color:var(--text)!important;margin:8px 0}
+.dialog{max-height:calc(100vh - 40px);overflow-y:auto}
+.alertbtn{width:100%;border:0;text-align:left;cursor:pointer;font:inherit}
+.progline{display:flex;align-items:center;gap:12px;margin:18px 0 0}
+.progline .meter{flex:1;margin:0}
+.kvbtn{display:block;width:100%;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.brow{display:flex;align-items:stretch;border-top:1px solid var(--line)}
+.list > .brow:first-child{border-top:0}
+.bmain{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);grid-template-areas:"l v" "m m";gap:2px 12px;padding:12px 14px;border:0;background:none;text-align:left;cursor:pointer;color:var(--text);font:inherit}
+.bmain:hover{background:var(--stripe)}
+.blabel{grid-area:l;color:var(--muted);font-size:14px;font-weight:600}
+.bval,.bhint,.bmain .muted{grid-area:v;text-align:right;overflow-wrap:anywhere}
+.bhint{color:var(--muted);font-style:italic;font-size:14px;opacity:.8}
+.bmeta{grid-area:m;display:flex;justify-content:flex-end;gap:6px}
+.bmeta:empty{display:none}
+.lowbtn{flex:none;border:0;border-left:1px solid var(--line);background:var(--bg);color:var(--muted);font:inherit;font-size:13px;font-weight:700;padding:0 12px;min-width:76px;cursor:pointer}
+.lowbtn.on{background:var(--warn-bg);color:var(--warn)}
+.addrow{display:flex;align-items:center;gap:8px;width:100%;border:0;border-top:1px solid var(--line);background:none;color:var(--accent);font:inherit;font-weight:700;padding:12px 14px;cursor:pointer}
+.addrow svg{width:18px;height:18px}
+.ainote{margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+
+.addbtn{margin-top:2px}
+main:has(.addbtn:last-child){padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+
+.stackbtns{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.stackbtns .btn{flex:none}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<script>(function(){
+<script>/* Blammer Logbook reference data: firearm types, parts, profile fields, checklists, bag templates */
+var BL=(function(){
 'use strict';
-var KEY='blammer-logbook-v1';
+var TYPES={
+  rifle:{label:'Rifle',styles:{ar:'AR-style',bolt:'Bolt-action',semi:'Other semi-auto'},blurb:'AR-15, bolt guns, AKs and other rifles'},
+  pistol:{label:'Pistol',styles:{striker:'Striker-fired',hammer:'Hammer-fired'},blurb:'Glock-style and 1911-style handguns'},
+  shotgun:{label:'Shotgun',styles:{pump:'Pump',semi:'Semi-auto',brk:'Break-action'},blurb:'Pump, semi-auto, over/under and side-by-side'}
+};
+var STYLE_BLURB={
+  ar:'AR-15 / AR-10 platform',bolt:'Manually cycled bolt',semi:'AK, M1A, piston and other semi-autos',
+  striker:'Glock, M&P, P320 and similar',hammer:'1911, CZ 75, Beretta 92 and similar',
+  pump:'Remington 870, Mossberg 500 and similar',semi_sg:'Gas or inertia driven',brk:'Over/under or side-by-side'
+};
+/* parts: [name, inspectMonths] — inspectMonths for parts you inspect rather than wear out by round count */
+var PARTS={
+  'rifle.ar':[['Barrel'],['Buffer Spring and Weight'],['Muzzle Device'],['Suppressor'],['Bolt Carrier Group'],['Extractor / Extractor Spring'],['Ejector / Ejector Spring'],['Gas Rings'],['Trigger'],['Gas System'],['Charging Handle',6]],
+  'rifle.bolt':[['Barrel'],['Bolt'],['Firing Pin Spring'],['Extractor'],['Trigger'],['Scope Rings / Bases',6],['Action Screws',6],['Muzzle Device'],['Suppressor']],
+  'rifle.semi':[['Barrel'],['Bolt / Bolt Carrier'],['Recoil Spring'],['Extractor'],['Gas System / Piston'],['Trigger'],['Muzzle Device'],['Suppressor'],['Charging Handle',6]],
+  'pistol.striker':[['Barrel'],['Slide',6],['Recoil Spring / Guide Rod'],['Striker Spring'],['Extractor'],['Slide Release',6],['Trigger'],['Magazine Springs'],['Sights / Optic',6]],
+  'pistol.hammer':[['Barrel'],['Slide',6],['Recoil Spring / Guide Rod'],['Firing Pin Spring'],['Hammer Spring (Mainspring)'],['Extractor'],['Slide Release',6],['Trigger'],['Magazine Springs'],['Sights / Optic',6]],
+  'shotgun.pump':[['Barrel'],['Choke Tubes',6],['Action Bars',6],['Extractor'],['Firing Pin Spring'],['Magazine Tube Spring'],['Trigger Group']],
+  'shotgun.semi':[['Barrel'],['Choke Tubes',6],['Gas Piston'],['Gas Seal / O-Ring'],['Recoil Spring'],['Extractor'],['Firing Pin Spring'],['Magazine Tube Spring'],['Trigger Group']],
+  'shotgun.brk':[['Barrels'],['Choke Tubes',6],['Hinge Pin',6],['Ejectors / Extractors'],['Firing Pin Springs'],['Trigger']]
+};
+/* profile fields beyond caliber/make/model/purchased */
+var FIELDS={
+  'rifle.ar':[['optic','Optic'],['stock','Stock'],['grip','Grip'],['handguard','Handguard'],['bipod','Bipod']],
+  'rifle.semi':[['optic','Optic'],['stock','Stock'],['grip','Grip'],['handguard','Handguard / forend'],['bipod','Bipod']],
+  'rifle.bolt':[['optic','Optic'],['rings','Scope rings / bases'],['stock','Stock / chassis'],['bipod','Bipod']],
+  'pistol':[['optic','Optic'],['sights','Sights'],['light','Weapon light'],['holster','Holster']],
+  'shotgun':[['barrelLength','Barrel length'],['choke','Choke'],['stock','Stock / forend'],['optic','Optic / sights']]
+};
+var INTERVALS={'rifle.ar':[500,1000],'rifle.semi':[500,1000],'rifle.bolt':[200,600],pistol:[500,1000],shotgun:[300,1000]};
+
+/* ---------- checklists ---------- */
+var TESTFIRE={id:'testfire',title:'First Time Test Fire',items:['Note any issues with the first shots','Put a magazine or two through it','Note the ammo used and any irregularities'],last:true};
+function safety(first){return {id:'safety',title:'Safety First',intro:'Confirm both before you touch anything else.',safety:true,items:[first,'Safety is on (if equipped)']}}
+var CL={
+ 'rifle.ar':[
+  {id:'safety',title:'Safety First',intro:'Confirm both before you touch anything else.',safety:true,items:['Firearm is unloaded (chamber and magazine well checked)','Safety is on']},
+  {id:'inspect',title:'First Time Inspection',intro:'Check that everything is tight and straight.',items:['Handguard is tight','Grip is tight','Stock is tight','Barrel does not move excessively','Stock is straight','Buffer tube is straight with the lower receiver','No obvious damage, pitting, or gouges']},
+  {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight, and whether the staked ones are staked.',fasteners:[['castleNut','Receiver extension castle nut',true],['gasKey','BCG gas key fasteners',true],['gasBlock','Gas block set screws',false],['handguard','Handguard lock-up',false],['pistolGrip','Pistol grip screw',false]]},
+  {id:'function',title:'Function Test',items:['Safety functions as intended','It racks','Trigger works','Magazine release works','Bolt catch functions']},
+  {id:'clean',title:'First Time Clean and Lube',numbered:true,items:['Prepare a microfiber cloth, cleaner, lube, and bore snake','Remove the upper from the lower receiver by pushing out the pins','Remove the charging handle and BCG from the upper','Run the bore snake from the chamber out with cleaner 4–5 times','Spray cleaner on the BCG and let it sit for a minute','Wipe down the BCG with the microfiber cloth','Lube the BCG contact points: base of the carrier key (left and right side) and the bottom of the BCG (left and right) directly below the carrier key','Apply a little lube to the bolt where it goes into the BCG','Work the bolt in and out a few times','Remove any excess lube on the carrier (not the areas you just lubed)','Reinsert the charging handle and BCG into the upper','Reinstall the upper on the lower receiver','Perform a function test to make sure everything moves freely and nothing binds']},
+  TESTFIRE],
+ 'rifle.bolt':[
+  safety('Firearm is unloaded (chamber and magazine checked)'),
+  {id:'inspect',title:'First Time Inspection',intro:'Check that everything is tight and straight.',items:['Stock or chassis is tight, with no movement between action and stock','Scope and rings are tight, and the scope is level','Barrel clears the stock as designed (a free-floated barrel shouldn’t touch it)','Bolt opens, closes and cycles smoothly','Muzzle device is tight','No obvious damage, pitting, or gouges']},
+  {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight.',fasteners:[['actionScrews','Action screws',false],['scopeBase','Scope base screws',false],['scopeRings','Scope ring screws',false],['mounts','Bipod and sling mounts',false],['muzzle','Muzzle device',false]]},
+  {id:'function',title:'Function Test',items:['Safety works in each position','Bolt opens, closes and locks smoothly','Trigger breaks cleanly and resets','Magazine or floorplate feeds and releases','Bolt release works (bolt comes out and goes back in)']},
+  {id:'clean',title:'First Time Clean and Lube',numbered:true,items:['Prepare a cleaning rod or bore snake, solvent, patches, and lube','Remove the magazine and the bolt','Clean the bore from the chamber end (use a bore guide if you have one) and run patches until they come out clean','Wipe down the bolt, and clean the bolt face and lugs','Put a light coat of lube on the bolt lugs and cocking cam','Run a dry patch through the bore and chamber to remove excess oil','Reinsert the bolt and do a function test']},
+  TESTFIRE],
+ 'rifle.semi':[
+  safety('Firearm is unloaded (chamber and magazine well checked)'),
+  {id:'inspect',title:'First Time Inspection',intro:'Check that everything is tight and straight.',items:['Handguard or forend is tight','Stock is tight','Barrel does not move excessively','Gas system parts are secure','Optic mount is tight','No obvious damage, pitting, or gouges']},
+  {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight.',fasteners:[['opticMount','Optic mount screws',false],['muzzle','Muzzle device',false],['gas','Gas block / gas tube',false],['handguard','Handguard or forend',false],['stockGrip','Stock and grip screws',false]]},
+  {id:'function',title:'Function Test',items:['Safety functions as intended','It racks','Trigger works and resets','Magazine release works','Bolt hold-open works (if equipped)']},
+  {id:'clean',title:'First Time Clean and Lube',numbered:true,items:['Prepare a cleaning rod or bore snake, cleaner, lube, and a rag','Field strip it following the owner’s manual','Run the bore snake from the chamber out with cleaner 4–5 times','Clean the bolt and carrier, and the gas piston if it has one','Lube the bolt, carrier and rails as the manual shows','Reassemble','Do a function test to make sure everything moves freely and nothing binds']},
+  TESTFIRE],
+ 'pistol':[
+  safety('Firearm is unloaded (chamber and magazine checked)'),
+  {id:'inspect',title:'First Time Inspection',intro:'Check the slide, frame and sights.',items:['Slide moves smoothly on the frame','No cracks around the ejection port or slide stop notch','Barrel and chamber look clean and undamaged','Sights or optic are secure','Grip or backstrap is secure','No obvious damage, pitting, or gouges']},
+  {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight.',fasteners:[['opticMount','Optic mount screws',false],['sights','Sight set screws',false],['grip','Grip screws or backstrap',false],['light','Weapon light / rail mount',false]]},
+  {id:'function',title:'Function Test',items:['Safety or decocker works (if equipped)','Slide locks back on an empty magazine and releases properly','Trigger works and resets','Magazine release drops the magazine freely','Slide cycles fully when racked']},
+  {id:'clean',title:'First Time Clean and Lube',numbered:true,items:['Prepare a bore snake or brush, patches, cleaner, and lube','Remove the magazine and field strip it following the owner’s manual (slide, barrel, recoil spring)','Run the bore snake or brush and patches through the barrel from the chamber end','Wipe down the slide rails, breech face and frame rails','Put a light coat of lube on the slide rails and barrel contact points, as the manual shows','Reassemble','Do a function test']},
+  TESTFIRE],
+ 'shotgun.pump':[
+  safety('Chamber and magazine tube are empty'),
+  {id:'inspect',title:'First Time Inspection',intro:'Check that everything is tight and moves freely.',items:['Barrel is secured','Stock and forend are tight','Choke tube is snug','Action slides smoothly','Magazine cap is tight','No obvious damage, pitting, or gouges']},
+  {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight.',fasteners:[['choke','Choke tube',false],['stockBolt','Stock bolt',false],['magCap','Magazine cap / barrel nut',false],['mounts','Sling mounts',false],['sights','Optic or sight screws',false]]},
+  {id:'function',title:'Function Test',items:['Safety works','Action release unlocks the action','Pump cycles fully','Trigger works and resets','Shells feed and eject (use snap caps if you have them)']},
+  {id:'clean',title:'First Time Clean and Lube',numbered:true,items:['Prepare a bore snake or brush, cleaner, lube, and a rag','Remove the barrel following the owner’s manual','Clean the bore with the bore snake or brush','Remove the choke tube, clean it, and lightly oil the threads','Wipe down the bolt and action bars','Lube lightly as the manual shows','Reassemble and do a function test']},
+  TESTFIRE],
+ 'shotgun.semi':[
+  safety('Chamber and magazine tube are empty'),
+  {id:'inspect',title:'First Time Inspection',intro:'Check that everything is tight and moves freely.',items:['Barrel is secured','Stock and forend are tight','Choke tube is snug','Action cycles smoothly by hand','Magazine cap is tight','No obvious damage, pitting, or gouges']},
+  {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight.',fasteners:[['choke','Choke tube',false],['stockBolt','Stock bolt',false],['magCap','Magazine cap',false],['mounts','Sling mounts',false],['sights','Optic or sight screws',false]]},
+  {id:'function',title:'Function Test',items:['Safety works','Bolt release works','Bolt locks back and closes fully','Trigger works and resets','Shells feed and eject (use snap caps if you have them)']},
+  {id:'clean',title:'First Time Clean and Lube',numbered:true,items:['Prepare a bore snake or brush, cleaner, lube, and a rag','Remove the barrel following the owner’s manual','Clean the bore with the bore snake or brush','Remove the choke tube, clean it, and lightly oil the threads','Clean the gas piston and seal or O-ring, if it has them','Wipe down the bolt and lube lightly as the manual shows','Reassemble and do a function test']},
+  TESTFIRE],
+ 'shotgun.brk':[
+  safety('Action is open and both chambers are empty'),
+  {id:'inspect',title:'First Time Inspection',intro:'Check lock-up and the hinge.',items:['Barrels lock up tight with no gap at the breech','Hinge and locking surfaces are clean','Choke tubes are snug','Stock and forend are tight','No obvious damage, pitting, or gouges']},
+  {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight.',fasteners:[['choke','Choke tubes',false],['stockBolt','Stock bolt',false],['forend','Forend iron / latch',false],['mounts','Sling mounts',false]]},
+  {id:'function',title:'Function Test',items:['Action opens, closes and locks firmly','Safety works','Trigger works for each barrel (and the selector, if it has one)','Ejectors or extractors lift the shells']},
+  {id:'clean',title:'First Time Clean and Lube',numbered:true,items:['Prepare a bore snake or brush, cleaner, lube, and a rag','Remove the forend and separate the barrels following the owner’s manual','Clean both bores','Remove the choke tubes, clean them, and lightly oil the threads','Wipe down the hinge and locking surfaces','Put a light coat of grease on the hinge pin and hook, as the manual shows','Reassemble and do a function test']},
+  TESTFIRE]
+};
+
+/* ---------- bags ---------- */
+var BAGTYPES={
+  range:{label:'Range bag',pistols:true,rifles:false},
+  rifle:{label:'Rifle bag',pistols:true,rifles:true},
+  med:{label:'Med bag',pistols:false,rifles:false}
+};
+/* rows: [section, label, hint, flags] flags: c = consumable, e = has an expiration date */
+var BAGROWS={
+ range:[
+  ['Safety','Eye protection','e.g., Oakley M-Frame, clear lens',''],
+  ['Safety','Ear protection','e.g., Howard Leight Impact Sport',''],
+  ['Safety','Brimmed hat','Keeps hot brass off your face',''],
+  ['Ammo & mags','Magazines','e.g., 3 × Glock 17-round',''],
+  ['Ammo & mags','Ammo','e.g., 200 rds 9mm 115gr FMJ','c'],
+  ['Ammo & mags','Chamber flags','',''],
+  ['Ammo & mags','Gun lock / cable lock','',''],
+  ['Shooting gear','Targets','e.g., 12 in. paper bullseyes','c'],
+  ['Shooting gear','Stapler or target clips','Staples count as a consumable','c'],
+  ['Shooting gear','Mag loader','e.g., Maglula UpLULA',''],
+  ['Shooting gear','Spotting scope / binoculars','',''],
+  ['Shooting gear','Shot timer','',''],
+  ['Shooting gear','Rangefinder','',''],
+  ['Tools & upkeep','Multitool','',''],
+  ['Tools & upkeep','Hex / Torx keys','For optics and mounts',''],
+  ['Tools & upkeep','Mini cleaning kit','e.g., bore snake, CLP, rag',''],
+  ['Tools & upkeep','Spare batteries','e.g., CR2032 for the optic','c'],
+  ['Tools & upkeep','Lens cloth','',''],
+  ['Tools & upkeep','Brass bag / catcher','',''],
+  ['Personal','Water & snacks','','c'],
+  ['Personal','Sunscreen','','c'],
+  ['Personal','Bug spray','','c'],
+  ['Personal','Weather gear','e.g., rain layer, hand warmers',''],
+  ['Personal','ID / range card','',''],
+  ['Personal','De-leading wipes','For hands before eating and after shooting','c'],
+  ['Personal','Trash bag','','c']
+ ],
+ rifle:[
+  ['Ammo & mags','Magazines','e.g., 4 × PMAG 30-round',''],
+  ['Ammo & mags','Mag pouches','',''],
+  ['Ammo & mags','Ammo','e.g., 120 rds 5.56 55gr FMJ','c'],
+  ['Ammo & mags','Chamber flags','',''],
+  ['Shooting gear','Rear bag / sandbags','',''],
+  ['Shooting gear','Shooting mat','Some rifle bags have one built in',''],
+  ['Shooting gear','Spotting scope / binoculars','',''],
+  ['Shooting gear','Rangefinder','',''],
+  ['Shooting gear','Data book / DOPE card','',''],
+  ['Shooting gear','Targets','','c'],
+  ['Tools & upkeep','Cleaning rod / bore snake','',''],
+  ['Tools & upkeep','Hex / Torx keys','For optics and mounts',''],
+  ['Tools & upkeep','Lens cloth','',''],
+  ['Tools & upkeep','Spare batteries','','c'],
+  ['Safety','Eye protection','',''],
+  ['Safety','Ear protection','','']
+ ],
+ med:[
+  ['Trauma','Tourniquet','e.g., CAT Gen 7 or SOF-T Wide (buy from an authorized seller)',''],
+  ['Trauma','IFAK pouch','e.g., a belt- or bag-mounted pouch holding your trauma items',''],
+  ['Trauma','Hemostatic gauze','e.g., QuikClot Combat Gauze (check the expiration date)','e'],
+  ['Trauma','Pressure bandage','e.g., 4 or 6 in. Israeli-style bandage',''],
+  ['Trauma','Chest seals','Vented, in a pair','e'],
+  ['Trauma','Trauma shears','',''],
+  ['Trauma','Nitrile gloves','A few pairs','c'],
+  ['Trauma','Permanent marker','To write the tourniquet time',''],
+  ['Trauma','Emergency blanket','',''],
+  ['Everyday injuries','Burn gel / burn dressings','For hot brass, barrels and suppressors','ce'],
+  ['Everyday injuries','Eye wash / saline','For debris and unburnt powder','e'],
+  ['Everyday injuries','Tweezers','',''],
+  ['Everyday injuries','Adhesive bandages','','c'],
+  ['Everyday injuries','Gauze pads & medical tape','','c'],
+  ['Everyday injuries','Antiseptic wipes','','ce'],
+  ['Everyday injuries','Antibiotic ointment','','e'],
+  ['Everyday injuries','Instant cold pack','','c'],
+  ['Everyday injuries','Blister care / moleskin','','c'],
+  ['Personal & situational','Personal medications','e.g., inhaler, EpiPen (check expiration dates)','e'],
+  ['Personal & situational','Emergency info card','Range address or GPS location, emergency contact, allergies. Stays on this device but is included in backups.','']
+ ]
+};
+var BAGSECS={range:['Safety','Ammo & mags','Shooting gear','Tools & upkeep','Personal'],rifle:['Ammo & mags','Shooting gear','Tools & upkeep','Safety'],med:['Trauma','Everyday injuries','Personal & situational']};
+var MEDNOTE='Gear only helps if you know how to use it. Free and low-cost Stop the Bleed classes teach tourniquets and wound packing in about an hour (stopthebleed.org). Also learn where your range keeps its own trauma kit and AED.';
+
+/* ---------- pre-range essentials ---------- */
+var ESSENTIALS=[
+  ['Safety',[['eye','Eye protection'],['ear','Ear protection'],['med','Med bag (or first aid kit) packed']]],
+  ['Firearms & ammo',[['cased','Firearms are unloaded and cased for transport'],['AMMO',''],['mags','Magazines'],['flags','Chamber flags, if your range requires them']]],
+  ['Before you leave',[['open','Range is open; hours and rules checked'],['id','ID, range card or membership'],['weather','Weather checked (outdoor ranges)'],['told','Someone knows where you’re going (remote or outdoor ranges)']]]
+];
+
+return {TYPES:TYPES,STYLE_BLURB:STYLE_BLURB,PARTS:PARTS,FIELDS:FIELDS,INTERVALS:INTERVALS,CL:CL,BAGTYPES:BAGTYPES,BAGROWS:BAGROWS,BAGSECS:BAGSECS,MEDNOTE:MEDNOTE,ESSENTIALS:ESSENTIALS};
+})();
+
+(function(){
+'use strict';
 var PREVIEW=!!window.BLAMMER_PREVIEW;
+var KEY=PREVIEW?'blammer-logbook-preview-v15':'blammer-logbook-v1';
+var VERSION='1.5';
 
 /* ---------- icons ---------- */
 var I={
  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
- menu:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
+ gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
  chev:'<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
  reticle:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><circle cx="24" cy="24" r="14"/><path d="M24 4v10M24 34v10M4 24h10M34 24h10"/><circle cx="24" cy="24" r="2" fill="currentColor"/></svg>',
+ bag:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="6" y="16" width="36" height="24" rx="4"/><path d="M17 16v-4a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4M6 26h36"/></svg>',
+ med:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="6" y="14" width="36" height="26" rx="4"/><path d="M18 14v-3a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3M24 20v14M17 27h14"/></svg>',
+ list:'<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 13l3 3 5-6M8 25l3 3 5-6M8 37l3 3 5-6M22 14h18M22 26h18M22 38h18"/></svg>',
  warn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18v.5"/></svg>',
  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
  range:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>',
  wrench:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>'
 };
-
-/* ---------- reference data ---------- */
-var STD_PARTS=['Barrel','Buffer Spring and Weight','Muzzle Device','Suppressor','Bolt Carrier Group','Extractor / Extractor Spring','Ejector / Ejector Spring','Gas Rings','Trigger','Gas System','Charging Handle'];
-var CHECKLIST=[
- {id:'safety',title:'Safety First',intro:'Confirm both before you touch anything else.',safety:true,items:['Firearm is unloaded (chamber and magazine well checked)','Safety is on']},
- {id:'inspect',title:'First Time Inspection',intro:'Check that everything is tight and straight.',items:['Handguard is tight','Grip is tight','Stock is tight','Barrel does not move excessively','Stock is straight','Buffer tube is straight with the lower receiver','No obvious damage, pitting, or gouges']},
- {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight, and whether the staked ones are staked.',fasteners:[['castleNut','Receiver extension castle nut',true],['gasKey','BCG gas key fasteners',true],['gasBlock','Gas block set screws',false],['handguard','Handguard lock-up',false],['pistolGrip','Pistol grip screw',false]]},
- {id:'function',title:'Function Test',items:['Safety functions as intended','It racks','Trigger works','Magazine release works','Bolt catch functions']},
- {id:'clean',title:'First Time Clean and Lube',numbered:true,items:['Prepare a microfiber cloth, cleaner, lube, and bore snake','Remove the upper from the lower receiver by pushing out the pins','Remove the charging handle and BCG from the upper','Run the bore snake from the chamber out with cleaner 4–5 times','Spray cleaner on the BCG and let it sit for a minute','Wipe down the BCG with the microfiber cloth','Lube the BCG contact points: base of the carrier key (left and right side) and the bottom of the BCG (left and right) directly below the carrier key','Apply a little lube to the bolt where it goes into the BCG','Work the bolt in and out a few times','Remove any excess lube on the carrier (not the areas you just lubed)','Reinsert the charging handle and BCG into the upper','Reinstall the upper on the lower receiver','Perform a function test to make sure everything moves freely and nothing binds']},
- {id:'testfire',title:'First Time Test Fire',items:['Note any issues with the first shots','Put a magazine or two through it','Note the ammo used and any irregularities'],last:true}
-];
 
 /* ---------- install ---------- */
 var deferredInstall=null;
@@ -237,15 +456,23 @@ function canInstall(){return !PREVIEW&&!isStandalone&&(!!deferredInstall||isIOS)
 
 /* ---------- storage ---------- */
 var db=load();
-function blank(){return {version:1,firearms:[],sessions:[],maintenance:[],lastBackup:null}}
+function blank(){return {version:1,firearms:[],sessions:[],maintenance:[],bags:[],trip:{checks:{},bags:[]},settings:{showSerial:true},lastBackup:null}}
+function fix(d){
+  d.sessions=d.sessions||[];d.maintenance=d.maintenance||[];d.bags=d.bags||[];
+  d.trip=d.trip||{checks:{},bags:[]};d.trip.checks=d.trip.checks||{};d.trip.bags=d.trip.bags||[];
+  d.settings=d.settings||{};if(d.settings.showSerial===undefined)d.settings.showSerial=true;
+  d.firearms.forEach(function(f){if(!f.type){f.type='rifle';f.style=f.style||'ar';}});
+  return d;
+}
 function load(){
-  try{var s=localStorage.getItem(KEY); if(s){var d=JSON.parse(s); if(d&&Array.isArray(d.firearms)){d.sessions=d.sessions||[];d.maintenance=d.maintenance||[];return d;}}}catch(e){}
+  try{var s=localStorage.getItem(KEY); if(s){var d=JSON.parse(s); if(d&&Array.isArray(d.firearms))return fix(d);}}catch(e){}
+  if(PREVIEW&&window.BLAMMER_SAMPLE){var smp=fix(window.BLAMMER_SAMPLE());try{localStorage.setItem(KEY,JSON.stringify(smp))}catch(e){}return smp;}
   return blank();
 }
 var persistAsked=false;
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(db));}
-  catch(e){toast('Could not save: phone storage is full. Try a smaller photo or delete old entries.');return false;}
+  catch(e){toast('Could not save: storage is full. Try a smaller photo or delete old entries.');return false;}
   if(!persistAsked&&navigator.storage&&navigator.storage.persist){persistAsked=true;try{navigator.storage.persist();}catch(e){}}
   return true;
 }
@@ -256,13 +483,31 @@ function pad(n){return (n<10?'0':'')+n}
 function localDate(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
 function isSet(v){return v!==''&&v!==null&&v!==undefined}
 var safetyAck={};
-function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function today(){return localDate(new Date())}
+function daysFromNow(n){return localDate(new Date(Date.now()+n*864e5))}
+function addMonths(ds,m){var p=ds.split('-');return localDate(new Date(+p[0],+p[1]-1+m,+p[2]))}
 function nowTime(){var d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function n(v){v=parseInt(v,10);return isNaN(v)?0:v}
 function fmt(v){return Number(v||0).toLocaleString()}
 function fmtDate(d){if(!d)return '';var p=d.split('-');return +p[1]+'/'+(+p[2])+'/'+p[0]}
 function F(id){for(var i=0;i<db.firearms.length;i++)if(db.firearms[i].id===id)return db.firearms[i];return null}
+function B(id){for(var i=0;i<db.bags.length;i++)if(db.bags[i].id===id)return db.bags[i];return null}
+
+/* ---------- firearm types ---------- */
+function ftype(f){var t=f&&f.type;return BL.TYPES[t]?t:'rifle'}
+function fstyle(f){var t=ftype(f),s=f&&f.style;return (s&&BL.TYPES[t].styles[s])?s:Object.keys(BL.TYPES[t].styles)[0]}
+function skey(t,s){return t+'.'+s}
+function fieldsFor(t,s){return BL.FIELDS[skey(t,s)]||BL.FIELDS[t]}
+function intervalsFor(t,s){return BL.INTERVALS[skey(t,s)]||BL.INTERVALS[t]||[500,1000]}
+function partsFor(t,s){return BL.PARTS[skey(t,s)]||[]}
+function checklistFor(f){var t=ftype(f),s=fstyle(f);return BL.CL[skey(t,s)]||BL.CL[t]}
+function typeLabel(f){var t=ftype(f);return BL.TYPES[t].label+' \u00b7 '+BL.TYPES[t].styles[fstyle(f)]}
+function calLabel(t){return t==='shotgun'?'Gauge':'Caliber'}
+var ALLFIELDS=['optic','stock','grip','handguard','bipod','rings','sights','light','holster','barrelLength','choke'];
+var STD_NAMES=(function(){var o={};Object.keys(BL.PARTS).forEach(function(k2){BL.PARTS[k2].forEach(function(x){o[x[0].toLowerCase()]=1})});return o})();
+function untouched(p){return !p.make&&!p.model&&!n(p.ratedLife)&&!p.installed&&!p.lastInspected&&!p.notes&&!n(p.startRounds)}
+function newPart(tpl){var p={id:uid(),name:tpl[0]};if(tpl[1])p.inspectMonths=tpl[1];return p}
 
 /* ---------- round math ---------- */
 function k(date,created){return (date||'')+'|'+String(created||0).padStart(15,'0')}
@@ -275,16 +520,15 @@ function lastClean(f,deepOnly){
   ms.sort(function(a,b){return k(a.date,a.created)<k(b.date,b.created)?1:-1});
   return ms[0]||null;
 }
-function sinceClean(f,deepOnly){
-  var m=lastClean(f,deepOnly); var tot=totalRounds(f);
-  return m?tot-roundsUpTo(f,k(m.date,m.created)):tot;
-}
+function sinceClean(f,deepOnly){var m=lastClean(f,deepOnly), tot=totalRounds(f);return m?tot-roundsUpTo(f,k(m.date,m.created)):tot;}
 function partUsed(f,p){
   if(!p.installed) return totalRounds(f)+n(p.startRounds);
   var from=p.installedAt?k(p.installed,p.installedAt):null;
   return n(p.startRounds)+sessionsOf(f.id).filter(function(s){return from?k(s.date,s.created)>from:(s.date||'')>=p.installed}).reduce(function(a,s){return a+n(s.rounds)},0);
 }
 function level(used,limit){if(!limit)return 'none';var r=used/limit;return r>=1?'bad':r>=0.9?'warn':'ok'}
+function inspDue(f,p){var m=n(p.inspectMonths);if(!m)return null;return addMonths(p.lastInspected||f.purchased||localDate(new Date(f.created||Date.now())),m)}
+function inspLevel(due){if(!due)return 'none';var t=today();return t>=due?'bad':due<=daysFromNow(14)?'warn':'ok'}
 function alertsFor(f){
   var out=[];
   var q=n(f.quickInterval)||500, d=n(f.deepInterval)||1000;
@@ -293,17 +537,80 @@ function alertsFor(f){
   if(ld!=='ok') out.push({lv:ld,txt:ld==='bad'?'Deep clean due: '+fmt(sd)+' rounds since the last one (every '+fmt(d)+')':'Deep clean coming up: '+fmt(sd)+' of '+fmt(d)+' rounds'});
   else if(lq!=='ok') out.push({lv:lq,txt:lq==='bad'?'Quick clean due: '+fmt(sq)+' rounds since the last clean (every '+fmt(q)+')':'Quick clean coming up: '+fmt(sq)+' of '+fmt(q)+' rounds'});
   (f.parts||[]).forEach(function(p){
-    var lim=n(p.ratedLife); if(!lim)return;
-    var u=partUsed(f,p), lv=level(u,lim);
-    if(lv==='bad') out.push({lv:'bad',txt:p.name+' is past its rated life ('+fmt(u)+' / '+fmt(lim)+' rounds)'});
-    else if(lv==='warn') out.push({lv:'warn',txt:p.name+' is at '+Math.round(u/lim*100)+'% of its rated life ('+fmt(lim-u)+' rounds left)'});
+    var lim=n(p.ratedLife);
+    if(lim){
+      var u=partUsed(f,p), lv=level(u,lim);
+      if(lv==='bad') out.push({lv:'bad',txt:p.name+' is past its rated life ('+fmt(u)+' / '+fmt(lim)+' rounds)'});
+      else if(lv==='warn') out.push({lv:'warn',txt:p.name+' is at '+Math.round(u/lim*100)+'% of its rated life ('+fmt(lim-u)+' rounds left)'});
+    }
+    var due=inspDue(f,p), il=inspLevel(due);
+    if(il==='bad') out.push({lv:'bad',txt:p.name+' inspection is due (every '+p.inspectMonths+' months)'});
+    else if(il==='warn') out.push({lv:'warn',txt:p.name+' inspection due by '+fmtDate(due)});
   });
   var fa=(f.checklist&&f.checklist.fasteners)||{};
-  CHECKLIST[2].fasteners.forEach(function(x){if(fa[x[0]]&&fa[x[0]].tight==='N')out.push({lv:'bad',txt:x[1]+' was marked not tight'})});
+  var fsec=checklistFor(f).filter(function(s){return s.fasteners})[0];
+  if(fsec) fsec.fasteners.forEach(function(x){if(fa[x[0]]&&fa[x[0]].tight==='N')out.push({lv:'bad',txt:x[1]+' was marked not tight'})});
   out.sort(function(a,b){return (a.lv==='bad'?0:1)-(b.lv==='bad'?0:1)});
   return out;
 }
 function worst(f){var a=alertsFor(f);return a.length?a[0].lv:'ok'}
+
+/* ---------- group size math ---------- */
+function parseMeas(txt){var m=String(txt||'').match(/(\d+(?:\.\d+)?|\.\d+)\s*([a-zA-Z"']*)/);if(!m)return null;var v=parseFloat(m[1]);return isNaN(v)?null:{v:v,u:(m[2]||'').toLowerCase()}}
+function sessDist(s){
+  if(isSet(s.distNum)) return {v:+s.distNum,u:s.distUnit==='m'?'m':'yd'};
+  var p=parseMeas(s.distance); if(!p)return null; return {v:p.v,u:/^m(?!i)/.test(p.u)?'m':'yd'};
+}
+function sessGroup(s){
+  if(isSet(s.groupNum)) return {v:+s.groupNum,u:s.groupUnit==='cm'?'cm':'in'};
+  var p=parseMeas(s.group); if(!p)return null;
+  if(p.u==='mm') return {v:p.v/10,u:'cm'};
+  return {v:p.v,u:p.u.indexOf('cm')===0?'cm':'in'};
+}
+function angular(dist,grp){
+  if(!dist||!grp||!(dist.v>0)||!(grp.v>0))return null;
+  var inches=grp.u==='cm'?grp.v/2.54:grp.v, yards=dist.u==='m'?dist.v*1.0936133:dist.v;
+  return {moa:inches/(yards/100*1.047),mil:inches/(yards*0.036)};
+}
+function n2(v){return (Math.round(v*100)/100).toFixed(2)}
+function trimNum(v){return String(Math.round(v*100)/100)}
+
+/* ---------- bags ---------- */
+function bagLabel(b){return (BL.BAGTYPES[b.type]||BL.BAGTYPES.range).label}
+function rowIssue(r){
+  if(r.exp){ if(r.exp<=today()) return {lv:'bad',txt:'Expired '+fmtDate(r.exp)}; if(r.exp<=daysFromNow(30)) return {lv:'warn',txt:'Expires '+fmtDate(r.exp)}; }
+  if(r.consumable&&r.low) return {lv:'warn',txt:'Running low'};
+  return null;
+}
+function restockList(){
+  var out=[];
+  db.bags.forEach(function(b){(b.rows||[]).forEach(function(r){var is=rowIssue(r);if(is)out.push({bag:b,row:r,issue:is})})});
+  return out;
+}
+function bagIcon(b){return b.type==='med'?I.med:I.bag}
+
+/* ---------- trip essentials ---------- */
+function tripFirearms(){
+  var ids=[];
+  (db.trip.bags||[]).forEach(function(bid){var b=B(bid);if(b)(b.firearms||[]).forEach(function(fid){if(ids.indexOf(fid)<0&&F(fid))ids.push(fid)})});
+  return ids.map(F);
+}
+function essentialsItems(){
+  var groups=[];
+  BL.ESSENTIALS.forEach(function(g){
+    var items=[];
+    g[1].forEach(function(it){
+      if(it[0]==='AMMO'){
+        var fs=tripFirearms();
+        if(fs.length) fs.forEach(function(f){items.push(['ammo:'+f.id,(f.caliber||'Ammo')+' for '+f.name+': enough for the day?'])});
+        else items.push(['ammo','Correct ammo for each firearm, and enough for the day']);
+      } else items.push(it);
+    });
+    groups.push([g[0],items]);
+  });
+  return groups;
+}
+function essentialsProgress(){var tot=0,done=0;essentialsItems().forEach(function(g){g[1].forEach(function(it){tot++;if(db.trip.checks[it[0]])done++})});return {tot:tot,done:done}}
 
 /* ---------- navigation ---------- */
 var view={name:'home',depth:0};
@@ -316,6 +623,7 @@ function back(){
   if(view.depth>0){try{history.back();return;}catch(e){}}
   go({name:'home'},true);
 }
+function keepView(){try{history.replaceState(view,'')}catch(e){}}
 window.addEventListener('popstate',function(e){view=e.state||{name:'home',depth:0};render(true)});
 
 /* ---------- UI helpers ---------- */
@@ -323,30 +631,37 @@ var root=document.getElementById('app');
 function bar(title,opts){
   opts=opts||{};
   var left=opts.back?'<button class="ib" data-act="back" aria-label="Back">'+I.back+'</button>':'';
-  var right=opts.right||'';
-  return '<header class="top"><div class="wrap"><div style="display:flex;align-items:center;gap:6px;width:100%;min-width:0">'+left+'<h1>'+esc(title)+'</h1>'+right+'</div></div>'+(opts.tabs?'<div class="wrap"><nav class="tabs">'+opts.tabs+'</nav></div>':'')+'</header>';
+  return '<header class="top"><div class="wrap"><div style="display:flex;align-items:center;gap:6px;width:100%;min-width:0">'+left+'<h1>'+esc(title)+'</h1>'+(opts.right||'')+'</div></div>'+(opts.tabs?'<div class="wrap"><nav class="tabs">'+opts.tabs+'</nav></div>':'')+'</header>';
 }
 function toast(msg){
   var old=document.querySelector('.toast'); if(old)old.remove();
   var t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=msg;document.body.appendChild(t);
   setTimeout(function(){t.remove()},2600);
 }
-function ask(title,msg,ok,danger){
+function scrim(html){var s=document.createElement('div');s.className='scrim';var ot=document.querySelector('.toast');if(ot)ot.remove();s.innerHTML=html;document.body.appendChild(s);return s}
+function ask(title,msg,ok,danger,cancel){
   return new Promise(function(res){
-    var s=document.createElement('div');s.className='scrim';var ot=document.querySelector('.toast');if(ot)ot.remove();
-    s.innerHTML='<div class="dialog" role="dialog" aria-modal="true"><h3>'+esc(title)+'</h3><p>'+esc(msg)+'</p><div class="formactions"><button class="btn" data-r="0">Cancel</button><button class="btn '+(danger?'danger':'primary')+'" data-r="1">'+esc(ok)+'</button></div></div>';
+    var s=scrim('<div class="dialog" role="dialog" aria-modal="true"><h3>'+esc(title)+'</h3><p>'+esc(msg)+'</p><div class="formactions"><button class="btn" data-r="0">'+esc(cancel||'Cancel')+'</button><button class="btn '+(danger?'danger':'primary')+'" data-r="1">'+esc(ok)+'</button></div></div>');
     s.addEventListener('click',function(e){var b=e.target.closest('[data-r]');if(b||e.target===s){s.remove();res(!!(b&&b.dataset.r==='1'));}});
-    document.body.appendChild(s); var f=s.querySelector('[data-r="1"]'); if(f)f.focus();
+    var f=s.querySelector('[data-r="1"]'); if(f)f.focus();
+  });
+}
+function choose(title,html,buttons){
+  return new Promise(function(res){
+    var s=scrim('<div class="dialog" role="dialog" aria-modal="true"><h3>'+esc(title)+'</h3><div class="steps-ios">'+html+'</div><div class="stackbtns">'+buttons.map(function(b){return '<button class="btn block '+(b[2]||'')+'" data-r="'+b[0]+'">'+esc(b[1])+'</button>'}).join('')+'</div></div>');
+    s.addEventListener('click',function(e){var b=e.target.closest('[data-r]');if(b||e.target===s){s.remove();res(b?b.dataset.r:'');}});
+    var f=s.querySelector('[data-r]'); if(f)f.focus();
   });
 }
 function info(title,html){
-  var s=document.createElement('div');s.className='scrim';var ot=document.querySelector('.toast');if(ot)ot.remove();
-  s.innerHTML='<div class="dialog" role="dialog" aria-modal="true"><h3>'+esc(title)+'</h3><div class="steps-ios">'+html+'</div><div class="formactions"><button class="btn primary" data-r="1">Got it</button></div></div>';
+  var s=scrim('<div class="dialog" role="dialog" aria-modal="true"><h3>'+esc(title)+'</h3><div class="steps-ios">'+html+'</div><div class="formactions"><button class="btn primary" data-r="1">Got it</button></div></div>');
   s.addEventListener('click',function(e){if(e.target.closest('[data-r]')||e.target===s)s.remove();});
-  document.body.appendChild(s); s.querySelector('[data-r]').focus();
+  s.querySelector('[data-r]').focus();
 }
-function photoEl(src,cls){return src?'<img class="'+cls+'" src="'+src+'" alt="">':'<div class="'+cls+'">'+I.reticle+'</div>'}
+function photoEl(src,cls,icon){return src?'<img class="'+cls+'" src="'+src+'" alt="">':'<div class="'+cls+'">'+(icon||I.reticle)+'</div>'}
 function pillFor(lv){return lv==='bad'?'<span class="pill bad">Needs attention</span>':lv==='warn'?'<span class="pill warn">Coming due</span>':'<span class="pill ok">Good</span>'}
+function readForm(form){var d={};new FormData(form).forEach(function(v,key){d[key]=typeof v==='string'?v:v});return d}
+function kvRows(rows){return rows.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+(isSet(r[1])&&r[1]!==''?esc(r[1]):'<span class="muted">Not set</span>')+'</dd>'}).join('')}
 
 /* ---------- views ---------- */
 function render(scroll){
@@ -355,38 +670,55 @@ function render(scroll){
     switch(view.name){
       case 'home': h=vHome();break;
       case 'firearm': h=vFirearm();break;
+      case 'firearmType': h=vFirearmType();break;
       case 'firearmForm': h=vFirearmForm();break;
       case 'session': h=vSession();break;
       case 'maint': h=vMaint();break;
       case 'part': h=vPart();break;
       case 'checklist': h=vChecklist();break;
-      case 'backup': h=vBackup();break;
+      case 'settings': case 'backup': h=vSettings();break;
+      case 'essentials': h=vEssentials();break;
+      case 'bag': h=vBag();break;
+      case 'bagForm': h=vBagForm();break;
+      case 'bagRow': h=vBagRow();break;
       default: h=vHome();
     }
   }catch(e){console.error(e);view={name:'home',depth:0};h=vHome();}
   root.innerHTML=h;
   if(scroll)window.scrollTo(0,0);
   var first=root.querySelector('[autofocus]'); if(first&&!('ontouchstart' in window))first.focus();
+  if(view.name==='session')updateMoa();
 }
 
 function vHome(){
   var fs=db.firearms;
-  var h=bar('Blammer Logbook',{right:(canInstall()?'<button class="installbtn" data-act="install">Install</button>':'')+'<button class="ib" data-act="backup" aria-label="Backup and settings">'+I.menu+'</button>'});
+  var h=bar('Blammer Logbook',{right:(canInstall()?'<button class="installbtn" data-act="install">Install</button>':'')+'<button class="ib" data-act="settings" aria-label="Settings">'+I.gear+'</button>'});
   h+='<main class="wrap">';
-  if(PREVIEW) h+='<div class="banner small"><b>Preview</b>This is a test copy. Entries stay on this device. Installing and backups work in the full app.</div>';
+  if(PREVIEW) h+='<div class="banner small"><b>Preview with sample data</b>This test copy is separate from your real logbook. Reset the sample data any time in Settings.</div>';
   var oldest=fs.reduce(function(a,f){return Math.min(a,f.created||Date.now())},Date.now());
   var due=fs.length&&(db.lastBackup?(Date.now()-db.lastBackup)>30*864e5:(Date.now()-oldest)>7*864e5);
-  if(due&&!PREVIEW) h+='<div class="banner small"><b>Back up your logbook</b>'+(db.lastBackup?'Your last backup was over a month ago.':'You haven\'t saved a backup yet.')+' <button class="btn link" data-act="backup">Save one now</button></div>';
+  if(due&&!PREVIEW) h+='<div class="banner small"><b>Back up your logbook</b>'+(db.lastBackup?'Your last backup was over a month ago.':'You haven\'t saved a backup yet.')+' <button class="btn link" data-act="settings">Save one now</button></div>';
   if(!fs.length){
     h+='<div class="empty">'+I.reticle+'<h3>No firearms yet</h3><p>Add your first blammer to start tracking rounds, parts and cleanings.</p><button class="btn primary" data-act="newFirearm">'+I.plus+'Add firearm</button></div>';
   } else {
     h+='<h2>Your firearms</h2>';
     fs.forEach(function(f){
-      h+='<button class="card fcard" data-act="open" data-id="'+f.id+'">'+photoEl(f.photo,'thumb')+'<div class="grow" style="flex:1;min-width:0"><div class="name">'+esc(f.name)+'</div><div class="small muted" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc([f.caliber,[f.make,f.model].filter(Boolean).join(' ')].filter(Boolean).join(' · ')||'No details yet')+'</div><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span class="num" style="font-weight:700">'+fmt(totalRounds(f))+'</span><span class="small muted">rounds</span>'+pillFor(worst(f))+'</div></div>'+I.chev+'</button>';
+      h+='<button class="card fcard" data-act="open" data-id="'+f.id+'">'+photoEl(f.photo,'thumb')+'<div class="grow" style="flex:1;min-width:0"><div class="name">'+esc(f.name)+'</div><div class="small muted ell">'+esc(typeLabel(f))+'</div><div class="small muted ell">'+esc([f.caliber,[f.make,f.model].filter(Boolean).join(' ')].filter(Boolean).join(' \u00b7 ')||'No details yet')+'</div><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span class="num" style="font-weight:700">'+fmt(totalRounds(f))+'</span><span class="small muted">rounds</span>'+pillFor(worst(f))+'</div></div>'+I.chev+'</button>';
     });
+    h+='<button class="btn primary block addbtn" data-act="newFirearm">'+I.plus+'Add firearm</button>';
   }
+  /* range bags */
+  h+='<h2>Range bags</h2>';
+  var rs=restockList();
+  if(rs.length) h+='<button class="alert warn alertbtn" data-act="essentials">'+I.warn+'<span><b>Restock:</b> '+rs.length+' item'+(rs.length>1?'s':'')+' running low or expiring</span></button>';
+  var pr=essentialsProgress();
+  h+='<button class="card fcard" data-act="essentials"><div class="thumb">'+I.list+'</div><div class="grow" style="flex:1;min-width:0"><div class="name">Pre-range checklist</div><div class="small muted">Run through it before every trip</div><div class="meter '+(pr.done===pr.tot?'':'')+'"><i style="width:'+Math.round(pr.done/pr.tot*100)+'%"></i></div><div class="small muted num" style="margin-top:4px">'+pr.done+' of '+pr.tot+' ready</div></div>'+I.chev+'</button>';
+  db.bags.forEach(function(b){
+    var cnt=(b.rows||[]).length, iss=(b.rows||[]).filter(rowIssue).length;
+    h+='<button class="card fcard" data-act="openBag" data-bid="'+b.id+'">'+photoEl(b.photo,'thumb',bagIcon(b))+'<div class="grow" style="flex:1;min-width:0"><div class="name">'+esc(b.name)+'</div><div class="small muted">'+esc(bagLabel(b))+'</div><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span class="num" style="font-weight:700">'+cnt+'</span><span class="small muted">items</span>'+(iss?'<span class="pill warn">Restock '+iss+'</span>':'')+'</div></div>'+I.chev+'</button>';
+  });
+  h+='<button class="btn primary block addbtn" data-act="newBag">'+I.plus+'Add bag</button>';
   h+='</main>';
-  if(fs.length) h+='<button class="fab" data-act="newFirearm">'+I.plus+'Add firearm</button>';
   return h;
 }
 
@@ -407,8 +739,7 @@ function vFirearm(){
   return h;
 }
 function tOverview(f){
-  var h='';
-  var cl=f.checklist||{};
+  var h='', cl=f.checklist||{}, t=ftype(f), s=fstyle(f);
   if(!cl.completedAt&&!cl.dismissed){
     h+='<div class="banner"><b>New firearm checklist</b><span class="small">Inspection, fasteners, function test, first clean and test fire.</span><div class="row" style="margin-top:10px"><button class="btn primary" data-act="checklist">'+(cl.step>0?'Continue checklist':'Start checklist')+'</button><button class="btn" data-act="dismissChecklist">Not now</button></div></div>';
   }
@@ -418,14 +749,14 @@ function tOverview(f){
      statMeter(sinceClean(f,false),q,'Since last clean')+statMeter(sinceClean(f,true),d,'Since deep clean')+'</div>';
   var al=alertsFor(f);
   h+='<h2>Status</h2>';
-  if(!al.length) h+='<div class="alert ok">'+I.ok+'<span>Nothing due. Cleanings and parts are within their intervals.</span></div>';
+  if(!al.length) h+='<div class="alert ok">'+I.ok+'<span>Nothing due. Cleanings, parts and inspections are within their intervals.</span></div>';
   al.forEach(function(a){h+='<div class="alert '+a.lv+'">'+I.warn+'<span>'+esc(a.txt)+'</span></div>'});
   h+='<div class="row" style="margin-top:12px"><button class="btn" data-act="newMaint">'+I.wrench+'Log maintenance</button></div>';
-  h+='<h2>Profile</h2><div class="card"><dl class="kv">';
-  [['Caliber',f.caliber],['Make',f.make],['Model',f.model],['Purchased / assembled',fmtDate(f.purchased)],['Optic',f.optic],['Stock',f.stock],['Grip',f.grip],['Handguard',f.handguard],['Rounds before logbook',isSet(f.startRounds)?fmt(f.startRounds):''],['Quick clean every',fmt(q)+' rounds'],['Deep clean every',fmt(d)+' rounds']].forEach(function(r){
-    h+='<dt>'+r[0]+'</dt><dd>'+(r[1]?esc(r[1]):'<span class="muted">Not set</span>')+'</dd>';
-  });
-  h+='</dl></div>';
+  var rows=[['Type',typeLabel(f)],[calLabel(t),f.caliber],['Make',f.make],['Model',f.model],['Purchased / assembled',fmtDate(f.purchased)]];
+  fieldsFor(t,s).forEach(function(x){rows.push([x[1],f[x[0]]])});
+  if(db.settings.showSerial) rows.push(['Serial number',f.serial]);
+  rows.push(['Rounds before logbook',isSet(f.startRounds)?fmt(f.startRounds):''],['Quick clean every',fmt(q)+' rounds'],['Deep clean every',fmt(d)+' rounds']);
+  h+='<h2>Profile</h2><div class="card"><dl class="kv">'+kvRows(rows)+'</dl></div>';
   if(cl.completedAt) h+='<p class="small muted">New firearm checklist completed '+fmtDate(cl.completedAt)+'. <button class="btn link" data-act="checklist">View</button></p>';
   else if(cl.dismissed) h+='<p class="small muted">New firearm checklist not done. <button class="btn link" data-act="checklist">Run it now</button></p>';
   return h;
@@ -440,12 +771,23 @@ function tParts(f){
   if(!ps.length) return h+'<div class="card empty"><p>No parts listed. Add the parts you want to track.</p></div>';
   h+='<div class="list">';
   ps.forEach(function(p){
-    var lim=n(p.ratedLife), u=partUsed(f,p), lv=level(u,lim);
-    var sub=[ [p.make,p.model].filter(Boolean).join(' '), p.installed?'installed '+fmtDate(p.installed):''].filter(Boolean).join(' · ');
-    var right=lim?'<div style="text-align:right;flex:none"><div class="num" style="font-weight:700">'+fmt(Math.max(0,lim-u))+'</div><div class="small muted">left</div></div>':'<div style="text-align:right;flex:none"><div class="num" style="font-weight:700">'+fmt(u)+'</div><div class="small muted">rounds</div></div>';
+    var lim=n(p.ratedLife), u=partUsed(f,p), lv=level(u,lim), due=inspDue(f,p), il=inspLevel(due);
+    var sub=[[p.make,p.model].filter(Boolean).join(' '), p.installed?'installed '+fmtDate(p.installed):''].filter(Boolean).join(' \u00b7 ');
+    var right;
+    if(lim) right='<div class="rt"><div class="num" style="font-weight:700">'+fmt(Math.max(0,lim-u))+'</div><div class="small muted">left</div></div>';
+    else if(due) right='<div class="rt"><div style="font-weight:700" class="'+(il==='bad'?'tbad':il==='warn'?'twarn':'')+'">'+(il==='bad'?'Due':fmtDate(due))+'</div><div class="small muted">inspect</div></div>';
+    else right='<div class="rt"><div class="num" style="font-weight:700">'+fmt(u)+'</div><div class="small muted">rounds</div></div>';
     h+='<button class="item" data-act="editPart" data-pid="'+p.id+'"><div class="grow"><div class="t">'+esc(p.name)+'</div><div class="s">'+(esc(sub)||'Tap to add details')+'</div>'+(lim?'<div class="meter '+lv+'"><i style="width:'+Math.min(100,Math.round(u/lim*100))+'%"></i></div>':'')+'</div>'+right+'</button>';
   });
-  return h+'</div><p class="small muted">Rounds count from each part\'s install date. Set a rated life to get a warning at 90% and an alert when it\'s reached.</p>';
+  return h+'</div><p class="small muted">Rounds count from each part\'s install date. Set a rated life to get a warning at 90% and an alert when it\'s reached. Parts you inspect rather than wear out, like the slide, can remind you every few months instead.</p>';
+}
+function sessSummary(s){
+  var d=sessDist(s), g=sessGroup(s), a=angular(d,g), bits=[];
+  if(s.ammo)bits.push(s.ammo);
+  if(d)bits.push('@ '+trimNum(d.v)+' '+d.u);
+  if(g)bits.push(trimNum(g.v)+' '+g.u+(s.shots?' ('+s.shots+' shots)':'')+(a?' \u2248 '+n2(a.moa)+' MOA':''));
+  if(s.malfunctions)bits.push('malf: '+s.malfunctions);
+  return bits.join(' \u00b7 ');
 }
 function tRange(f){
   var ss=sessionsOf(f.id).slice().sort(function(a,b){return k(a.date,a.created)<k(b.date,b.created)?1:-1});
@@ -453,8 +795,7 @@ function tRange(f){
   if(!ss.length) return h+'<div class="card empty">'+I.range+'<h3>No sessions yet</h3><p>Log each trip to the range. Rounds fired feed every count in the app.</p><button class="btn primary" data-act="newSession">'+I.plus+'Log a session</button></div>';
   h+='<div class="list">';
   ss.forEach(function(s){
-    var sub=[s.ammo,s.distance&&('@ '+s.distance),s.group&&('group '+s.group),s.malfunctions&&('malf: '+s.malfunctions)].filter(Boolean).join(' · ');
-    h+='<button class="item" data-act="editSession" data-sid="'+s.id+'"><div class="grow"><div class="t">'+fmtDate(s.date)+(s.time?' <span class="muted small">'+esc(s.time)+'</span>':'')+'</div><div class="s">'+esc(sub||s.notes||'')+'</div></div><div style="text-align:right;flex:none"><div class="num" style="font-weight:700">'+fmt(s.rounds)+'</div><div class="small muted">rounds</div></div></button>';
+    h+='<button class="item" data-act="editSession" data-sid="'+s.id+'"><div class="grow"><div class="t">'+fmtDate(s.date)+(s.time?' <span class="muted small">'+esc(s.time)+'</span>':'')+'</div><div class="s">'+esc(sessSummary(s)||s.notes||'')+'</div></div><div class="rt"><div class="num" style="font-weight:700">'+fmt(s.rounds)+'</div><div class="small muted">rounds</div></div></button>';
   });
   return h+'</div>';
 }
@@ -466,49 +807,95 @@ function tMaint(f){
   ms.forEach(function(m){
     var tags=(m.deep?'<span class="pill ok">Deep clean</span> ':'')+(m.quick&&!m.deep?'<span class="pill ok">Quick clean</span> ':'')+(!m.quick&&!m.deep?'<span class="pill none">Service</span> ':'');
     var at=roundsUpTo(f,k(m.date,m.created));
-    var sub=[m.partsReplaced&&('Replaced: '+m.partsReplaced),m.products,m.notes].filter(Boolean).join(' · ');
-    h+='<button class="item" data-act="editMaint" data-mid="'+m.id+'"><div class="grow"><div class="t">'+fmtDate(m.date)+' '+tags+'</div><div class="s">'+esc(sub)+'</div></div><div style="text-align:right;flex:none"><div class="num" style="font-weight:700">'+fmt(at)+'</div><div class="small muted">at service</div></div></button>';
+    var sub=[m.partsReplaced&&('Replaced: '+m.partsReplaced),m.products,m.notes].filter(Boolean).join(' \u00b7 ');
+    h+='<button class="item" data-act="editMaint" data-mid="'+m.id+'"><div class="grow"><div class="t">'+fmtDate(m.date)+' '+tags+'</div><div class="s">'+esc(sub)+'</div></div><div class="rt"><div class="num" style="font-weight:700">'+fmt(at)+'</div><div class="small muted">at service</div></div></button>';
   });
   return h+'</div>';
 }
 
-/* forms */
+/* firearm type picker (step 1 of adding) */
+function vFirearmType(){
+  var t=view.t;
+  var h=bar('New firearm',{back:true});
+  h+='<main class="wrap"><div class="small muted steplbl">Step 1 of 2</div><h3 class="bigq">What kind of firearm is it?</h3><div class="typegrid">';
+  Object.keys(BL.TYPES).forEach(function(k2){var T=BL.TYPES[k2];h+='<button class="typecard'+(t===k2?' on':'')+'" data-act="pickType" data-t="'+k2+'"><b>'+T.label+'</b><span>'+T.blurb+'</span></button>'});
+  h+='</div>';
+  if(t){
+    h+='<h3 class="bigq" style="margin-top:22px">Which style?</h3><div class="typegrid">';
+    Object.keys(BL.TYPES[t].styles).forEach(function(s){var blurb=BL.STYLE_BLURB[(t==='shotgun'&&s==='semi')?'semi_sg':s]||'';h+='<button class="typecard" data-act="pickStyle" data-s="'+s+'"><b>'+BL.TYPES[t].styles[s]+'</b><span>'+blurb+'</span></button>'});
+    h+='</div><p class="small muted">The style sets the starting parts list, profile fields and new firearm checklist. You can change it later.</p>';
+  }
+  return h+'</main>';
+}
 var pendingPhoto; // undefined = unchanged, null = removed, string = new
 function vFirearmForm(){
-  var f=view.id?F(view.id):null; var v=f||{};
+  var f=view.id?F(view.id):null;
+  var v=Object.assign({},f||{},view.draft||{});
+  var t=ftype(v), s=fstyle(v);
+  var defs=intervalsFor(t,s);
   var h=bar(f?'Edit firearm':'New firearm',{back:true});
   var shown=pendingPhoto===undefined?v.photo:pendingPhoto;
-  h+='<main class="wrap"><form data-form="firearm" autocomplete="off"><div class="card">'+
+  h+='<main class="wrap">'+(f?'':'<div class="small muted steplbl">Step 2 of 2</div>')+'<form data-form="firearm" autocomplete="off"><input type="hidden" name="type" value="'+t+'"><input type="hidden" name="style" value="'+s+'">'+
+   '<div class="card"><label>Type</label><div class="chips">'+Object.keys(BL.TYPES).map(function(x){return '<button type="button" class="chip'+(x===t?' on':'')+'" data-act="formType" data-t="'+x+'">'+BL.TYPES[x].label+'</button>'}).join('')+'</div>'+
+   '<label>Style</label><div class="chips">'+Object.keys(BL.TYPES[t].styles).map(function(x){return '<button type="button" class="chip'+(x===s?' on':'')+'" data-act="formStyle" data-s="'+x+'">'+BL.TYPES[t].styles[x]+'</button>'}).join('')+'</div>'+
+   (f&&(t!==ftype(f)||s!==fstyle(f))?'<div class="hint">Changing the type keeps everything you\'ve entered. When you save, you can add any standard parts for the new type.</div>':'')+
+   '</div><div class="card" style="margin-top:12px">'+
    '<label for="f-name">Blammer name</label><input id="f-name" name="name" type="text" required value="'+esc(v.name)+'" placeholder="e.g., Ol\' Reliable"'+(f?'':' autofocus')+'>'+
-   '<label>Photo</label><div class="photo-pick" id="photoBox">'+photoEl(shown,'thumb')+'<div class="row" style="flex:1"><label class="btn" for="f-photo" style="margin:0;color:var(--text)">'+I.cam+(shown?'Change':'Add photo')+'</label>'+(shown?'<button type="button" class="btn" data-act="removePhoto">Remove</button>':'')+'</div></div><input id="f-photo" type="file" accept="image/*" hidden>'+
-   '<div class="grid2"><div><label for="f-cal">Caliber</label><input id="f-cal" name="caliber" type="text" value="'+esc(v.caliber)+'" placeholder="5.56"></div><div><label for="f-pur">Purchased / assembled</label><input id="f-pur" name="purchased" type="date" value="'+esc(v.purchased)+'"></div></div>'+
-   '<div class="grid2"><div><label for="f-make">Make</label><input id="f-make" name="make" type="text" value="'+esc(v.make)+'"></div><div><label for="f-model">Model</label><input id="f-model" name="model" type="text" value="'+esc(v.model)+'"></div></div>'+
-   '<label for="f-optic">Optic</label><input id="f-optic" name="optic" type="text" value="'+esc(v.optic)+'">'+
-   '<div class="grid2"><div><label for="f-stock">Stock</label><input id="f-stock" name="stock" type="text" value="'+esc(v.stock)+'"></div><div><label for="f-grip">Grip</label><input id="f-grip" name="grip" type="text" value="'+esc(v.grip)+'"></div></div>'+
-   '<label for="f-hg">Handguard</label><input id="f-hg" name="handguard" type="text" value="'+esc(v.handguard)+'">'+
-   '</div><h2>Round counts</h2><div class="card">'+
+   '<label>Photo</label><div class="photo-pick" id="photoBox">'+photoPicker(shown,I.reticle)+'</div><input id="f-photo" type="file" accept="image/*" hidden>'+
+   '<div class="grid2"><div><label for="f-cal">'+calLabel(t)+'</label><input id="f-cal" name="caliber" type="text" value="'+esc(v.caliber)+'" placeholder="'+(t==='shotgun'?'12 ga':t==='pistol'?'9mm':'5.56')+'"></div><div><label for="f-pur">Purchased / assembled</label><input id="f-pur" name="purchased" type="date" value="'+esc(v.purchased)+'"></div></div>'+
+   '<div class="grid2"><div><label for="f-make">Make</label><input id="f-make" name="make" type="text" value="'+esc(v.make)+'"></div><div><label for="f-model">Model</label><input id="f-model" name="model" type="text" value="'+esc(v.model)+'"></div></div>';
+  var fl=fieldsFor(t,s);
+  for(var i=0;i<fl.length;i+=2){
+    h+='<div class="grid2">'+[fl[i],fl[i+1]].map(function(x){return x?'<div><label for="f-'+x[0]+'">'+x[1]+'</label><input id="f-'+x[0]+'" name="'+x[0]+'" type="text" value="'+esc(v[x[0]])+'"></div>':'<div></div>'}).join('')+'</div>';
+  }
+  if(db.settings.showSerial) h+='<label for="f-serial">Serial number <span class="opt">optional</span></label><input id="f-serial" name="serial" type="text" value="'+esc(v.serial)+'"><div class="hint">For insurance or theft reports. Stays on this device, but is included in backup files. You can hide this field in Settings.</div>';
+  h+='</div><h2>Round counts</h2><div class="card">'+
    '<label for="f-start">Rounds fired before this logbook</label><input id="f-start" name="startRounds" type="number" inputmode="numeric" min="0" value="'+esc(isSet(v.startRounds)?v.startRounds:'')+'" placeholder="0 for a brand-new firearm">'+
-   '<div class="grid2"><div><label for="f-q">Quick clean every</label><input id="f-q" name="quickInterval" type="number" inputmode="numeric" min="1" value="'+esc(v.quickInterval||500)+'"></div><div><label for="f-d">Deep clean every</label><input id="f-d" name="deepInterval" type="number" inputmode="numeric" min="1" value="'+esc(v.deepInterval||1000)+'"></div></div><div class="hint">Rounds. Starting points from your logbook: quick clean at 500+, deep clean at 1,000–1,500.</div>'+
+   '<div class="grid2"><div><label for="f-q">Quick clean every</label><input id="f-q" name="quickInterval" type="number" inputmode="numeric" min="1" value="'+esc(v.quickInterval||defs[0])+'"></div><div><label for="f-d">Deep clean every</label><input id="f-d" name="deepInterval" type="number" inputmode="numeric" min="1" value="'+esc(v.deepInterval||defs[1])+'"></div></div><div class="hint">Rounds. Suggested for '+esc(BL.TYPES[t].styles[s].toLowerCase()+' '+BL.TYPES[t].label.toLowerCase()+'s')+': quick clean every '+fmt(defs[0])+', deep clean every '+fmt(defs[1])+'.</div>'+
    '</div><div class="formactions"><button type="button" class="btn" data-act="back">Cancel</button><button class="btn primary">'+(f?'Save':'Add firearm')+'</button></div>'+
    (f?'<button type="button" class="btn danger block" style="margin-top:22px" data-act="deleteFirearm">Delete firearm and all its logs</button>':'')+
    '</form></main>';
   return h;
 }
+function photoPicker(shown,icon){return photoEl(shown,'thumb',icon)+'<div class="row" style="flex:1"><label class="btn" for="f-photo" style="margin:0;color:var(--text)">'+I.cam+(shown?'Change':'Add photo')+'</label>'+(shown?'<button type="button" class="btn" data-act="removePhoto">Remove</button>':'')+'</div>'}
+
 function vSession(){
   var f=F(view.id); var s=view.sid?db.sessions.filter(function(x){return x.id===view.sid})[0]:null; var v=s||{date:today(),time:nowTime(),optics:f.optic};
+  var dist=s?sessDist(s):null, grp=s?sessGroup(s):null;
   var h=bar(s?'Edit session':'Range session',{back:true});
   h+='<main class="wrap"><form data-form="session" autocomplete="off"><div class="card">'+
    '<div class="grid2"><div><label for="s-date">Date</label><input id="s-date" name="date" type="date" required value="'+esc(v.date)+'"></div><div><label for="s-time">Time</label><input id="s-time" name="time" type="time" value="'+esc(v.time)+'"></div></div>'+
    '<label for="s-rounds">Rounds fired</label><input id="s-rounds" name="rounds" type="number" inputmode="numeric" min="0" required value="'+esc(v.rounds)+'"'+(s?'':' autofocus')+'>'+
    '<label for="s-ammo">Ammo used</label><input id="s-ammo" name="ammo" type="text" value="'+esc(v.ammo)+'" placeholder="e.g., Federal 55gr FMJ">'+
    '<div class="grid2"><div><label for="s-optics">Optics</label><input id="s-optics" name="optics" type="text" value="'+esc(v.optics)+'"></div><div><label for="s-zero">Optics zeroed at</label><input id="s-zero" name="zero" type="text" value="'+esc(v.zero)+'" placeholder="50 yd"></div></div>'+
-   '<div class="grid2"><div><label for="s-dist">Distance</label><input id="s-dist" name="distance" type="text" value="'+esc(v.distance)+'" placeholder="100 yd"></div><div><label for="s-group">Group size</label><input id="s-group" name="group" type="text" value="'+esc(v.group)+'" placeholder="1.5 in"></div></div>'+
+   '</div><h2>Group</h2><div class="card">'+
+   '<div class="grid2"><div><label for="s-dist">Distance</label><div class="unit"><input id="s-dist" name="distNum" type="number" inputmode="decimal" step="any" min="0" value="'+(dist?esc(trimNum(dist.v)):'')+'" placeholder="100"><select name="distUnit" aria-label="Distance unit"><option value="yd"'+(dist&&dist.u==='m'?'':' selected')+'>yd</option><option value="m"'+(dist&&dist.u==='m'?' selected':'')+'>m</option></select></div></div>'+
+   '<div><label for="s-group">Group size <button type="button" class="helpbtn" data-act="groupHelp" aria-label="How to measure group size">?</button></label><div class="unit"><input id="s-group" name="groupNum" type="number" inputmode="decimal" step="any" min="0" value="'+(grp?esc(trimNum(grp.v)):'')+'" placeholder="1.5"><select name="groupUnit" aria-label="Group size unit"><option value="in"'+(grp&&grp.u==='cm'?'':' selected')+'>in</option><option value="cm"'+(grp&&grp.u==='cm'?' selected':'')+'>cm</option></select></div></div></div>'+
+   '<label for="s-shots">Shots in group</label><input id="s-shots" name="shots" type="number" inputmode="numeric" min="1" value="'+esc(v.shots)+'" placeholder="e.g., 5">'+
+   '<div id="moaOut" class="moaout" aria-live="polite"></div>'+
+   '</div><h2>Notes</h2><div class="card">'+
    '<label for="s-malf">Malfunctions</label><input id="s-malf" name="malfunctions" type="text" value="'+esc(v.malfunctions)+'" placeholder="None, or e.g., 1 failure to eject">'+
    '<label for="s-notes">Notes</label><textarea id="s-notes" name="notes">'+esc(v.notes)+'</textarea>'+
    '</div><div class="formactions"><button type="button" class="btn" data-act="back">Cancel</button><button class="btn primary">Save session</button></div>'+
    (s?'<button type="button" class="btn danger block" style="margin-top:22px" data-act="deleteSession">Delete session</button>':'')+'</form></main>';
   return h;
 }
+function updateMoa(){
+  var out=document.getElementById('moaOut'); if(!out)return;
+  var form=out.closest('form'), d=readForm(form);
+  var a=angular(isSet(d.distNum)?{v:+d.distNum,u:d.distUnit}:null,isSet(d.groupNum)?{v:+d.groupNum,u:d.groupUnit}:null);
+  out.innerHTML=a?'<b class="num">\u2248 '+n2(a.moa)+' MOA</b> <span class="muted">\u00b7</span> <b class="num">'+n2(a.mil)+' mil</b>':'<span class="muted">Enter distance and group size to see MOA and mils.</span>';
+}
+var GROUP_HELP='<ol><li>Find the <b>two holes farthest apart</b> in the group.</li><li>Measure from the <b>outside edge of one to the outside edge of the other</b>.</li><li><b>Subtract one bullet diameter</b> (about 0.22 in for 5.56, 0.30 in for .308).</li></ol>'+
+ '<p>That gives the center-to-center group size. Count every shot, including fliers; note it in the session if you pulled one. Groups are usually 3 or 5 shots, so record which.</p>'+
+ '<details class="moahelp"><summary>What\'s MOA?</summary>'+
+ '<p>MOA (minute of angle) measures a group as an <b>angle</b> instead of a size, so groups at different distances can be compared fairly.</p>'+
+ '<p><b>1 MOA \u2248 1.047 inches at 100 yards</b>, often rounded to \u201cabout an inch per hundred yards.\u201d It grows with distance: about 2 in at 200 yd, about 3 in at 300 yd.</p>'+
+ '<p><b>Doing it by hand</b><br>MOA = group size (in) \u00f7 (distance (yd) \u00f7 100 \u00d7 1.047)<br><i>Example:</i> 1.5 in at 100 yd \u2192 1.5 \u00f7 (1 \u00d7 1.047) = <b>1.43 MOA</b><br><i>Example:</i> 3 in at 300 yd \u2192 3 \u00f7 (3 \u00d7 1.047) = <b>0.96 MOA</b>. Bigger on paper, but actually a tighter group.</p>'+
+ '<p><b>Quick mental math:</b> divide the group\'s inches by the hundreds of yards. 3 in at 300 yd is about 1 MOA.</p>'+
+ '<p><b>Mils</b><br>1 mil = 3.6 inches at 100 yards (or 10 cm at 100 m).<br>Mils = group size (in) \u00f7 (distance (yd) \u00d7 0.036)<br><i>Example:</i> 1.5 in at 100 yd \u2192 1.5 \u00f7 3.6 = <b>0.42 mil</b><br>Metric: cm \u00f7 (meters \u00f7 10) gives mils directly.</p>'+
+ '<p><b>Which to use?</b> Match your optic. If its adjustments say \u201c1/4 MOA per click,\u201d think in MOA; \u201c0.1 mil per click,\u201d think in mils.</p></details>';
+
 var pickedParts=[];
 function vMaint(){
   var f=F(view.id); var m=view.mid?db.maintenance.filter(function(x){return x.id===view.mid})[0]:null; var v=m||{date:today()};
@@ -532,14 +919,19 @@ function vMaint(){
 }
 function vPart(){
   var f=F(view.id); var p=view.pid?(f.parts||[]).filter(function(x){return x.id===view.pid})[0]:null; var v=p||{};
+  var due=p?inspDue(f,p):null;
   var h=bar(p?p.name:'Add part',{back:true});
   h+='<main class="wrap"><form data-form="part" autocomplete="off"><div class="card">'+
    '<label for="p-name">Part</label><input id="p-name" name="name" type="text" required value="'+esc(v.name)+'"'+(p?'':' autofocus')+'>'+
    '<div class="grid2"><div><label for="p-make">Make</label><input id="p-make" name="make" type="text" value="'+esc(v.make)+'"></div><div><label for="p-model">Model</label><input id="p-model" name="model" type="text" value="'+esc(v.model)+'"></div></div>'+
    '<div class="grid2"><div><label for="p-inst">Date installed</label><input id="p-inst" name="installed" type="date" value="'+esc(v.installed)+'"></div><div><label for="p-life">Rated life (rounds)</label><input id="p-life" name="ratedLife" type="number" inputmode="numeric" min="0" value="'+esc(v.ratedLife||'')+'" placeholder="Optional"></div></div>'+
    '<label for="p-start">Rounds already on it when installed</label><input id="p-start" name="startRounds" type="number" inputmode="numeric" min="0" value="'+esc(v.startRounds||'')+'" placeholder="0 for a new part">'+
-   '<div class="hint">No install date? It counts every round on this firearm. Typical barrel life: 5.56 about 10,000–20,000; .308 about 5,000–10,000; 6.5 Creedmoor about 2,500–4,000. Check the maker\'s rating.</div>'+
-   '<label for="p-notes">Notes</label><textarea id="p-notes" name="notes">'+esc(v.notes)+'</textarea>'+
+   '<div class="hint">No install date? It counts every round on this firearm. Typical barrel life: 5.56 about 10,000\u201320,000; .308 about 5,000\u201310,000; 6.5 Creedmoor about 2,500\u20134,000. Check the maker\'s rating.</div>'+
+   '</div><h2>Inspection</h2><div class="card">'+
+   '<div class="grid2"><div><label for="p-im">Inspect every (months)</label><input id="p-im" name="inspectMonths" type="number" inputmode="numeric" min="0" value="'+esc(v.inspectMonths||'')+'" placeholder="Optional"></div><div><label for="p-li">Last inspected</label><input id="p-li" name="lastInspected" type="date" value="'+esc(v.lastInspected)+'"></div></div>'+
+   '<div class="hint">For parts you check rather than replace on a round count, like a slide or charging handle. You\'ll get a reminder when an inspection is due.'+(due?' Next inspection: <b>'+fmtDate(due)+'</b>.':'')+'</div>'+
+   (p&&n(p.inspectMonths)?'<button type="button" class="btn block" style="margin-top:12px" data-act="inspectedToday">'+I.ok+'Mark inspected today</button>':'')+
+   '</div><h2>Notes</h2><div class="card"><label for="p-notes">Notes</label><textarea id="p-notes" name="notes">'+esc(v.notes)+'</textarea>'+
    (p?'<div class="hint" style="margin-top:12px">Current count: <b class="num">'+fmt(partUsed(f,p))+'</b> rounds'+(n(p.ratedLife)?' of '+fmt(p.ratedLife):'')+'</div>':'')+
    '</div><div class="formactions"><button type="button" class="btn" data-act="back">Cancel</button><button class="btn primary">Save part</button></div>'+
    (p?'<button type="button" class="btn danger block" style="margin-top:22px" data-act="deletePart">Remove part</button>':'')+'</form></main>';
@@ -547,13 +939,13 @@ function vPart(){
 }
 function openChecklist(f){f.checklist=f.checklist||{};f.checklist.checks=f.checklist.checks||{};f.checklist.checks.safety=[];safetyAck[f.id]=false;save();go({name:'checklist',id:f.id,step:0});}
 function vChecklist(){
-  var f=F(view.id); var cl=f.checklist=f.checklist||{};
+  var f=F(view.id); var cl=f.checklist=f.checklist||{}; var CLS=checklistFor(f);
   cl.checks=cl.checks||{}; cl.fasteners=cl.fasteners||{};
-  var step=view.step==null?(cl.completedAt?0:(cl.step||0)):view.step;
-  var sec=CHECKLIST[step];
+  var step=view.step==null?(cl.completedAt?0:(cl.step||0)):view.step; if(step>=CLS.length)step=0;
+  var sec=CLS[step];
   var h=bar('Checklist',{back:true,right:cl.completedAt?'':'<button class="tab" style="color:#fff" data-act="skipChecklist">Skip</button>'});
-  h+='<main class="wrap"><div class="steps">'+CHECKLIST.map(function(_,i){return '<i class="'+(i<=step?'on':'')+'"></i>'}).join('')+'</div>';
-  h+='<div class="small muted" style="text-transform:uppercase;letter-spacing:.06em;font-weight:700">Step '+(step+1)+' of '+CHECKLIST.length+'</div><h3 style="font-size:24px;margin:2px 0 4px">'+esc(sec.title)+'</h3>'+(sec.intro?'<p class="muted" style="margin:0 0 12px">'+esc(sec.intro)+'</p>':'');
+  h+='<main class="wrap"><div class="steps">'+CLS.map(function(_,i){return '<i class="'+(i<=step?'on':'')+'"></i>'}).join('')+'</div>';
+  h+='<div class="small muted steplbl">Step '+(step+1)+' of '+CLS.length+' \u00b7 '+esc(typeLabel(f))+'</div><h3 style="font-size:24px;margin:2px 0 4px">'+esc(sec.title)+'</h3>'+(sec.intro?'<p class="muted" style="margin:0 0 12px">'+esc(sec.intro)+'</p>':'');
   var ack=!!safetyAck[f.id];
   if(sec.safety) h+=ack?'<div class="warnbox ok">'+I.ok+'<span>Unloaded and safe. Confirm both below.</span></div>':'<button type="button" class="warnbox" data-act="safetyAck"><span>Are we unloaded and safety on?</span><small>Tap to confirm before you start</small></button>';
   h+='<div class="card pad">';
@@ -573,21 +965,122 @@ function vChecklist(){
   h+='<div class="formactions">'+(step>0?'<button class="btn" data-act="clstep" data-to="'+(step-1)+'">Back</button>':'')+
      (sec.last?'<button class="btn primary" data-act="clfinish">'+(cl.completedAt?'Done':'Finish checklist')+'</button>':'<button class="btn primary" data-act="clstep" data-to="'+(step+1)+'"'+(safeOk?'':' disabled style="opacity:.5"')+'>Next</button>')+'</div>';
   if(sec.last&&!cl.completedAt) h+='<p class="small muted" style="margin-top:14px">After the test fire, log it as your first range session so the round count starts.</p>';
-  h+='</main>';
+  return h+'</main>';
+}
+
+/* ---------- range prep ---------- */
+function vEssentials(){
+  var h=bar('Pre-range checklist',{back:true});
+  h+='<main class="wrap">';
+  var rs=restockList();
+  if(rs.length){
+    h+='<h2>Restock</h2><div class="list">';
+    rs.forEach(function(x){h+='<button class="item" data-act="openRow" data-bid="'+x.bag.id+'" data-rid="'+x.row.id+'"><div class="grow"><div class="t">'+esc(x.row.label)+'</div><div class="s">'+esc(x.bag.name)+'</div></div><span class="pill '+x.issue.lv+'">'+esc(x.issue.txt)+'</span></button>'});
+    h+='</div>';
+  }
+  h+='<h2>Bags for this trip</h2>';
+  if(db.bags.length){
+    h+='<div class="chips">'+db.bags.map(function(b){return '<button class="chip'+(db.trip.bags.indexOf(b.id)>-1?' on':'')+'" data-act="tripBag" data-bid="'+b.id+'">'+esc(b.name)+'</button>'}).join('')+'</div><p class="small muted">Pick the bags you\'re bringing to add an ammo check for each firearm linked to them.</p>';
+  } else h+='<p class="small muted">Add a bag on the home screen to link firearms and get an ammo check for each one.</p>';
+  var pr=essentialsProgress();
+  h+='<div class="progline"><span class="num"><b>'+pr.done+'</b> of '+pr.tot+' ready</span><div class="meter"><i style="width:'+Math.round(pr.done/pr.tot*100)+'%"></i></div></div>';
+  essentialsItems().forEach(function(g){
+    h+='<h2>'+esc(g[0])+'</h2><div class="card pad">';
+    g[1].forEach(function(it){h+='<label class="cl-item"><input type="checkbox" data-act="ess" data-k="'+esc(it[0])+'"'+(db.trip.checks[it[0]]?' checked':'')+'><span>'+esc(it[1])+'</span></label>'});
+    h+='</div>';
+  });
+  h+='<button class="btn block" style="margin-top:18px" data-act="resetTrip">Reset for next trip</button>';
+  return h+'</main>';
+}
+function vBag(){
+  var b=B(view.bid); if(!b){view={name:'home',depth:0};return vHome();}
+  var T=BL.BAGTYPES[b.type]||BL.BAGTYPES.range;
+  var h=bar(b.name,{back:true,right:'<button class="ib" data-act="editBag" aria-label="Edit bag">'+I.edit+'</button>'});
+  h+='<main class="wrap">';
+  if(b.type==='med') h+='<div class="banner"><b>Before you need it</b><span class="small">'+esc(BL.MEDNOTE)+'</span></div>';
+  if(b.photo) h+='<img class="hero" src="'+b.photo+'" alt="Photo of '+esc(b.name)+'" style="margin-bottom:12px">';
+  if(T.pistols||T.rifles){
+    var fsOf=function(t){return (b.firearms||[]).map(F).filter(function(f){return f&&ftype(f)===t}).map(function(f){return f.name}).join(', ')};
+    var rows=[];
+    if(T.rifles) rows.push(['Rifle(s)',fsOf('rifle')]);
+    if(T.pistols) rows.push(['Pistol(s)',fsOf('pistol')]);
+    var sg=fsOf('shotgun'); if(sg) rows.push(['Shotgun(s)',sg]);
+    h+='<h2>Firearms</h2><button class="card kvbtn" data-act="editBag"><dl class="kv">'+kvRows(rows)+'</dl></button>';
+  }
+  var secs=(BL.BAGSECS[b.type]||[]).slice();
+  (b.rows||[]).forEach(function(r){if(secs.indexOf(r.sec)<0)secs.push(r.sec)});
+  secs.forEach(function(sec){
+    var rows=(b.rows||[]).filter(function(r){return r.sec===sec});
+    h+='<h2>'+esc(sec)+'</h2><div class="list">';
+    rows.forEach(function(r){
+      var is=rowIssue(r);
+      var val=r.value?'<span class="bval">'+esc(r.value)+'</span>':(r.hint?'<span class="bhint">'+esc(r.hint)+'</span>':'<span class="muted">Not set</span>');
+      h+='<div class="brow"><button class="bmain" data-act="openRow" data-bid="'+b.id+'" data-rid="'+r.id+'"><span class="blabel">'+esc(r.label)+'</span>'+val+'<span class="bmeta">'+(r.exp&&!is?'<span class="pill none">Exp '+fmtDate(r.exp)+'</span>':'')+(is?'<span class="pill '+is.lv+'">'+esc(is.txt)+'</span>':'')+'</span></button>'+
+        (r.consumable?'<button class="lowbtn'+(r.low?' on':'')+'" data-act="toggleLow" data-rid="'+r.id+'" aria-pressed="'+(r.low?'true':'false')+'">'+(r.low?'Low':'Stocked')+'</button>':'')+'</div>';
+    });
+    h+='<button class="addrow" data-act="addRow" data-sec="'+esc(sec)+'">'+I.plus+'Add item</button></div>';
+  });
+  h+='<p class="small muted">Tap an item to edit it. Consumables have a Stocked / Low switch; anything low'+(b.type==='med'?' or expiring within 30 days':'')+' shows up as a restock reminder.</p>';
+  return h+'</main>';
+}
+var pickedBagFirearms=[];
+function vBagForm(){
+  var b=view.bid?B(view.bid):null;
+  var v=Object.assign({},b||{},view.draft||{});
+  var type=BL.BAGTYPES[v.type]?v.type:'range', T=BL.BAGTYPES[type];
+  var shown=pendingPhoto===undefined?v.photo:pendingPhoto;
+  var h=bar(b?'Edit bag':'New bag',{back:true});
+  h+='<main class="wrap"><form data-form="bag" autocomplete="off"><input type="hidden" name="type" value="'+type+'"><div class="card">'+
+   '<label>Bag type</label><div class="chips">'+Object.keys(BL.BAGTYPES).map(function(x){return '<button type="button" class="chip'+(x===type?' on':'')+'" data-act="bagType" data-t="'+x+'">'+BL.BAGTYPES[x].label+'</button>'}).join('')+'</div>'+
+   '<label for="b-name">Name</label><input id="b-name" name="name" type="text" required value="'+esc(v.name||'')+'" placeholder="'+(type==='med'?'e.g., Range med kit':type==='rifle'?'e.g., Long gun bag':'e.g., Pistol bay bag')+'"'+(b?'':' autofocus')+'>'+
+   '<label>Photo</label><div class="photo-pick" id="photoBox">'+photoPicker(shown,type==='med'?I.med:I.bag)+'</div><input id="f-photo" type="file" accept="image/*" hidden>';
+  var pick=function(t,label){
+    var fs=db.firearms.filter(function(f){return ftype(f)===t});
+    if(!fs.length) return '<label>'+label+'</label><p class="small muted" style="margin:0">No '+BL.TYPES[t].label.toLowerCase()+'s in your logbook yet.</p>';
+    return '<label>'+label+'</label><div class="chips">'+fs.map(function(f){return '<button type="button" class="chip'+(pickedBagFirearms.indexOf(f.id)>-1?' on':'')+'" data-act="bagFirearm" data-id="'+f.id+'">'+esc(f.name)+'</button>'}).join('')+'</div>';
+  };
+  if(T.rifles) h+=pick('rifle','Rifle(s) in this bag');
+  if(T.pistols) h+=pick('pistol','Pistol(s) in this bag');
+  if(T.rifles||T.pistols) h+='<div class="hint">Linked firearms get their own ammo check on the pre-range checklist.</div>';
+  if(!b) h+='<label class="check" for="b-blank" style="margin-top:10px"><input id="b-blank" name="blank" type="checkbox"'+(v.blank?' checked':'')+'>Start blank (skip the suggested list)</label>';
+  h+='</div><div class="formactions"><button type="button" class="btn" data-act="back">Cancel</button><button class="btn primary">'+(b?'Save':'Add bag')+'</button></div>'+
+   (b?'<button type="button" class="btn danger block" style="margin-top:22px" data-act="deleteBag">Delete bag</button>':'')+'</form></main>';
   return h;
 }
-function vBackup(){
-  var h=bar('Backup',{back:true});
+function vBagRow(){
+  var b=B(view.bid); if(!b){view={name:'home',depth:0};return vHome();}
+  var r=view.rid?(b.rows||[]).filter(function(x){return x.id===view.rid})[0]:null; var v=r||{sec:view.sec||'Other'};
+  var secs=(BL.BAGSECS[b.type]||[]).slice(); (b.rows||[]).forEach(function(x){if(secs.indexOf(x.sec)<0)secs.push(x.sec)});
+  var h=bar(r?r.label:'Add item',{back:true});
+  h+='<main class="wrap"><form data-form="bagRow" autocomplete="off"><div class="card">'+
+   '<label for="r-label">Item</label><input id="r-label" name="label" type="text" required value="'+esc(v.label)+'"'+(r?'':' autofocus')+'>'+
+   '<label for="r-value">Details</label><input id="r-value" name="value" type="text" value="'+esc(v.value)+'" placeholder="'+esc(v.hint||'Brand, model, size, quantity\u2026')+'">'+
+   (v.hint?'<div class="hint">'+esc(v.hint)+'</div>':'')+
+   '<label for="r-sec">Section</label><input id="r-sec" name="sec" type="text" list="secList" value="'+esc(v.sec)+'"><datalist id="secList">'+secs.map(function(s){return '<option value="'+esc(s)+'">'}).join('')+'</datalist>'+
+   '<label class="check" for="r-cons" style="margin-top:8px"><input id="r-cons" name="consumable" type="checkbox"'+(v.consumable?' checked':'')+'>Consumable (gets used up)</label>'+
+   '<label class="check" for="r-low" style="border-top:1px solid var(--line)"><input id="r-low" name="low" type="checkbox"'+(v.low?' checked':'')+'>Running low</label>'+
+   '<label for="r-exp">Expiration date <span class="opt">optional</span></label><input id="r-exp" name="exp" type="date" value="'+esc(v.exp)+'">'+
+   '<div class="hint">Items that are running low, expired or expiring within 30 days show up as restock reminders.</div>'+
+   '</div><div class="formactions"><button type="button" class="btn" data-act="back">Cancel</button><button class="btn primary">Save item</button></div>'+
+   (r?'<button type="button" class="btn danger block" style="margin-top:22px" data-act="deleteRow">Remove item</button>':'')+'</form></main>';
+  return h;
+}
+
+/* ---------- settings ---------- */
+function vSettings(){
+  var h=bar('Settings',{back:true});
   var count=db.firearms.length, ss=db.sessions.length, ms=db.maintenance.length;
   h+='<main class="wrap">';
   h+='<div class="card pad"><b>Your data stays on this device.</b><p class="small muted" style="margin:6px 0 0">Nothing is uploaded anywhere. That also means clearing your browser data or losing the device erases it, so save a backup file now and then and keep a copy somewhere safe.</p></div>';
-  h+='<h2>On this device</h2><div class="card"><dl class="kv"><dt>Firearms</dt><dd class="num">'+count+'</dd><dt>Range sessions</dt><dd class="num">'+ss+'</dd><dt>Maintenance entries</dt><dd class="num">'+ms+'</dd><dt>Last backup</dt><dd>'+(db.lastBackup?fmtDate(localDate(new Date(db.lastBackup))):'<span class="muted">Never</span>')+'</dd></dl></div>';
+  h+='<h2>On this device</h2><div class="card"><dl class="kv"><dt>Firearms</dt><dd class="num">'+count+'</dd><dt>Range sessions</dt><dd class="num">'+ss+'</dd><dt>Maintenance entries</dt><dd class="num">'+ms+'</dd><dt>Bags</dt><dd class="num">'+db.bags.length+'</dd><dt>Last backup</dt><dd>'+(db.lastBackup?fmtDate(localDate(new Date(db.lastBackup))):'<span class="muted">Never</span>')+'</dd></dl></div>';
   h+='<h2>Backup file</h2><div class="row"><button class="btn primary" data-act="export">Save backup</button><label class="btn" for="importFile" style="margin:0;color:var(--text)">Restore backup</label></div><input type="file" id="importFile" accept="application/json,.json" hidden>';
   if(PREVIEW) h+='<p class="small muted">Saving files is blocked in this preview. It works in the installed app.</p>';
   h+='<p class="small muted">Restoring lets you <b>merge</b> a backup into this device (to combine your phone and PC logs) or <b>replace</b> everything (to move to a new phone).</p>';
-  h+='<h2>Install on your phone</h2><div class="card pad small"><p style="margin:0 0 8px"><b>Android (Chrome):</b> menu ⋮, then Install app or Add to Home screen.</p><p style="margin:0"><b>iPhone (Safari):</b> Share button, then Add to Home Screen. Always open it from the icon; data saved in Safari\'s tab and in the icon are kept separately.</p></div>';
-  h+='<h2>Support Blammer Logbook</h2><div class="card pad support"><p style="margin:0 0 12px">Blammer Logbook is free, with no ads and no accounts. If it\'s saved you a headache (or a gas ring), you can buy a round to help keep it that way.</p><a class="btn primary block" href="https://ko-fi.com/blammerlogbook" target="_blank" rel="noopener">Buy a Round on Ko-fi</a><p class="small muted" style="margin:10px 0 0">Opens ko-fi.com in your browser. Totally optional; the app stays free either way.</p></div>';
-  h+='<p class="small muted" style="margin-top:24px">Blammer Logbook v1.4</p></main>';
+  h+='<h2>Privacy</h2><div class="card pad"><label class="check" for="set-serial" style="padding-top:0"><input id="set-serial" type="checkbox" data-set="serial"'+(db.settings.showSerial?' checked':'')+'>Show serial number field</label><p class="small muted" style="margin:0">Serial numbers are optional, for insurance or theft reports. They stay on this device but are included in backup files. Turn this off to hide the field; you\'ll be asked whether to delete any already saved.</p></div>';
+  h+='<h2>Install on your phone</h2><div class="card pad small"><p style="margin:0 0 8px"><b>Android (Chrome):</b> menu \u22ee, then Install app or Add to Home screen.</p><p style="margin:0"><b>iPhone (Safari):</b> Share button, then Add to Home Screen. Always open it from the icon; data saved in Safari\'s tab and in the icon are kept separately.</p></div>';
+  h+='<h2>Support Blammer Logbook</h2><div class="card pad support"><p style="margin:0 0 12px">Blammer Logbook is free, with no ads and no accounts. If it\'s saved you a headache (or a gas ring), you can buy a round to help keep it that way.</p><a class="btn primary block" href="https://ko-fi.com/blammerlogbook" target="_blank" rel="noopener">Buy a Round on Ko-fi</a><p class="small muted" style="margin:10px 0 0">Opens ko-fi.com in your browser. Totally optional; the app stays free either way.</p><p class="ainote">Designed by a beginner shooter who wanted a better way to track his gear, built with the help of AI. If you\'d rather not support AI-assisted work, that\'s completely fine; the app is free for everyone either way.</p></div>';
+  if(PREVIEW) h+='<h2>Preview</h2><button class="btn block" data-act="resetSample">Reset sample data</button>';
+  h+='<p class="small muted" style="margin-top:24px">Blammer Logbook v'+VERSION+' \u00b7 Built with AI assistance. Tips are always optional.</p></main>';
   return h;
 }
 
@@ -595,35 +1088,60 @@ function vBackup(){
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]'); if(!el)return;
   var a=el.dataset.act;
-  if(el.tagName==='INPUT')return; // checkboxes handled on change
+  if(el.tagName==='INPUT')return;
   var f=view.id?F(view.id):null;
   switch(a){
     case 'back': e.preventDefault(); back(); break;
-    case 'backup': go({name:'backup'}); break;
-    case 'newFirearm': pendingPhoto=undefined; go({name:'firearmForm'}); break;
+    case 'settings': go({name:'settings'}); break;
+    case 'newFirearm': pendingPhoto=undefined; go({name:'firearmType'}); break;
+    case 'pickType': view.t=el.dataset.t; keepView(); render(); break;
+    case 'pickStyle': var tt=view.t, iv=intervalsFor(tt,el.dataset.s); pendingPhoto=undefined; go({name:'firearmForm',draft:{type:tt,style:el.dataset.s,quickInterval:iv[0],deepInterval:iv[1]}}); break;
+    case 'formType': case 'formStyle':
+      var form=el.closest('form'), dr=readForm(form), cur=Object.assign({},f||{},view.draft||{}), oldT=ftype(cur), oldS=fstyle(cur);
+      if(a==='formType'){dr.type=el.dataset.t; dr.style=(dr.type===oldT)?oldS:Object.keys(BL.TYPES[dr.type].styles)[0];} else {dr.type=oldT; dr.style=el.dataset.s;}
+      if(!f){var od=intervalsFor(oldT,oldS),nd=intervalsFor(dr.type,dr.style); if(n(dr.quickInterval)===od[0])dr.quickInterval=nd[0]; if(n(dr.deepInterval)===od[1])dr.deepInterval=nd[1];}
+      view.draft=dr; keepView(); render(); break;
     case 'editFirearm': pendingPhoto=undefined; go({name:'firearmForm',id:view.id}); break;
     case 'open': go({name:'firearm',id:el.dataset.id,tab:'overview'}); break;
-    case 'tab': view.tab=el.dataset.tab; try{history.replaceState(view,'')}catch(x){} render(true); break;
+    case 'tab': view.tab=el.dataset.tab; keepView(); render(true); break;
     case 'newSession': go({name:'session',id:view.id}); break;
     case 'editSession': go({name:'session',id:view.id,sid:el.dataset.sid}); break;
+    case 'groupHelp': info('How to measure group size',GROUP_HELP); break;
     case 'newMaint': pickedParts=[]; go({name:'maint',id:view.id}); break;
     case 'editMaint': go({name:'maint',id:view.id,mid:el.dataset.mid}); break;
     case 'newPart': go({name:'part',id:view.id}); break;
     case 'editPart': go({name:'part',id:view.id,pid:el.dataset.pid}); break;
+    case 'inspectedToday': var pp=(f.parts||[]).filter(function(x){return x.id===view.pid})[0]; if(pp){pp.lastInspected=today();touch(f);save();render();toast(pp.name+' marked inspected');} break;
     case 'pickPart': var i=pickedParts.indexOf(el.dataset.pid); if(i>-1)pickedParts.splice(i,1);else pickedParts.push(el.dataset.pid); el.classList.toggle('on'); break;
     case 'removePhoto': pendingPhoto=null; refreshPhoto(); break;
     case 'checklist': openChecklist(f); break;
     case 'safetyAck': safetyAck[f.id]=true; render(); break;
     case 'dismissChecklist': f.checklist=f.checklist||{}; f.checklist.dismissed=true; touch(f); save(); render(); toast('You can run the checklist later from Overview'); break;
     case 'skipChecklist': f.checklist.dismissed=true; touch(f); save(); go({name:'firearm',id:f.id,tab:'overview'},true); toast('Checklist skipped'); break;
-    case 'clstep': var to=+el.dataset.to; f.checklist.step=to; touch(f); save(); view.step=to; try{history.replaceState(view,'')}catch(x){} render(true); break;
+    case 'clstep': var to=+el.dataset.to; f.checklist.step=to; touch(f); save(); view.step=to; keepView(); render(true); break;
     case 'clfinish': if(!f.checklist.completedAt){f.checklist.completedAt=today();f.checklist.step=0;touch(f);save();toast('Checklist complete');} go({name:'firearm',id:f.id,tab:'overview'},true); break;
     case 'fast': var st=f.checklist.fasteners[el.dataset.k]=f.checklist.fasteners[el.dataset.k]||{}; st[el.dataset.f]=st[el.dataset.f]===el.dataset.v?'':el.dataset.v; touch(f); save(); render(); break;
-    case 'deleteFirearm': ask('Delete '+f.name+'?','This removes the firearm and all of its range sessions, maintenance and parts. It can\'t be undone.','Delete',true).then(function(ok){if(!ok)return;tomb(f.id);db.sessions.concat(db.maintenance).forEach(function(x){if(x.firearmId===f.id)tomb(x.id)});db.firearms=db.firearms.filter(function(x){return x.id!==f.id});db.sessions=db.sessions.filter(function(x){return x.firearmId!==f.id});db.maintenance=db.maintenance.filter(function(x){return x.firearmId!==f.id});save();view={name:'home',depth:0};try{history.replaceState(view,'')}catch(x){}render(true);toast('Firearm deleted')}); break;
+    case 'deleteFirearm': ask('Delete '+f.name+'?','This removes the firearm and all of its range sessions, maintenance and parts. It can\'t be undone.','Delete',true).then(function(ok){if(!ok)return;tomb(f.id);db.sessions.concat(db.maintenance).forEach(function(x){if(x.firearmId===f.id)tomb(x.id)});db.firearms=db.firearms.filter(function(x){return x.id!==f.id});db.sessions=db.sessions.filter(function(x){return x.firearmId!==f.id});db.maintenance=db.maintenance.filter(function(x){return x.firearmId!==f.id});db.bags.forEach(function(b){if((b.firearms||[]).indexOf(f.id)>-1){b.firearms=b.firearms.filter(function(x){return x!==f.id});touch(b);}});save();view={name:'home',depth:0};keepView();render(true);toast('Firearm deleted')}); break;
     case 'deleteSession': ask('Delete this session?','Its rounds will be removed from every count.','Delete',true).then(function(ok){if(!ok)return;tomb(view.sid);db.sessions=db.sessions.filter(function(x){return x.id!==view.sid});save();back();toast('Session deleted')}); break;
     case 'deleteMaint': ask('Delete this entry?','Cleaning reminders will count from the previous cleaning.','Delete',true).then(function(ok){if(!ok)return;tomb(view.mid);db.maintenance=db.maintenance.filter(function(x){return x.id!==view.mid});save();back();toast('Entry deleted')}); break;
     case 'deletePart': ask('Remove this part?','It will no longer be tracked.','Remove',true).then(function(ok){if(!ok)return;f.parts=f.parts.filter(function(x){return x.id!==view.pid});touch(f);save();back();toast('Part removed')}); break;
+    /* range prep */
+    case 'essentials': go({name:'essentials'}); break;
+    case 'tripBag': var tb=db.trip.bags, ti=tb.indexOf(el.dataset.bid); if(ti>-1)tb.splice(ti,1);else tb.push(el.dataset.bid); save(); render(); break;
+    case 'resetTrip': ask('Reset for next trip?','This unchecks everything and clears the bags picked for this trip. Your bags and their items aren\'t changed.','Reset').then(function(ok){if(!ok)return;db.trip={checks:{},bags:[]};save();render(true);toast('Ready for the next trip');}); break;
+    case 'newBag': pendingPhoto=undefined; pickedBagFirearms=[]; go({name:'bagForm',draft:{type:'range'}}); break;
+    case 'openBag': go({name:'bag',bid:el.dataset.bid}); break;
+    case 'editBag': var eb=B(view.bid); pendingPhoto=undefined; pickedBagFirearms=(eb.firearms||[]).slice(); go({name:'bagForm',bid:view.bid}); break;
+    case 'bagType': var bd=readForm(el.closest('form')); bd.type=el.dataset.t; bd.blank=!!bd.blank; view.draft=bd; keepView(); render(); break;
+    case 'bagFirearm': var bi=pickedBagFirearms.indexOf(el.dataset.id); if(bi>-1)pickedBagFirearms.splice(bi,1);else pickedBagFirearms.push(el.dataset.id); el.classList.toggle('on'); break;
+    case 'deleteBag': var db1=B(view.bid); ask('Delete '+db1.name+'?','This removes the bag and its item list. Your firearms aren\'t affected.','Delete',true).then(function(ok){if(!ok)return;tomb(db1.id);db.bags=db.bags.filter(function(x){return x.id!==db1.id});db.trip.bags=db.trip.bags.filter(function(x){return x!==db1.id});save();view={name:'home',depth:0};keepView();render(true);toast('Bag deleted')}); break;
+    case 'openRow': go({name:'bagRow',bid:el.dataset.bid,rid:el.dataset.rid}); break;
+    case 'addRow': go({name:'bagRow',bid:view.bid,sec:el.dataset.sec}); break;
+    case 'toggleLow': var b2=B(view.bid), r2=(b2.rows||[]).filter(function(x){return x.id===el.dataset.rid})[0]; if(r2){r2.low=!r2.low;touch(b2);save();render();} break;
+    case 'deleteRow': var b3=B(view.bid); ask('Remove this item?','It will be removed from '+b3.name+'.','Remove',true).then(function(ok){if(!ok)return;b3.rows=b3.rows.filter(function(x){return x.id!==view.rid});touch(b3);save();back();toast('Item removed')}); break;
+    /* settings */
     case 'export': doExport(); break;
+    case 'resetSample': ask('Reset sample data?','The preview goes back to its starting sample firearms and bags.','Reset').then(function(ok){if(!ok)return;db=fix(window.BLAMMER_SAMPLE());save();view={name:'home',depth:0};keepView();render(true);toast('Sample data reset')}); break;
     case 'install':
       if(deferredInstall){var ev=deferredInstall;ev.prompt();ev.userChoice.then(function(){deferredInstall=null;if(view.name==='home')render();}).catch(function(){});}
       else if(isIOS){info('Install on iPhone','<ol><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (the square with an arrow pointing up).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol><p class="small">Always open Blammer Logbook from the new icon. Its data is kept separately from Safari\'s.</p>');}
@@ -637,43 +1155,86 @@ document.addEventListener('change',function(e){
     c[+t.dataset.i]=t.checked; touch(f); save();
     if(t.dataset.sec==='safety') render();
   }
+  if(t.dataset&&t.dataset.act==='ess'){ db.trip.checks[t.dataset.k]=t.checked; save(); var y=window.scrollY; render(); window.scrollTo(0,y); }
+  if(t.dataset&&t.dataset.set==='serial'){
+    db.settings.showSerial=t.checked; save();
+    if(!t.checked){
+      var withSerial=db.firearms.filter(function(f){return f.serial});
+      if(withSerial.length) ask('Delete saved serial numbers too?','The field is now hidden. '+withSerial.length+' firearm'+(withSerial.length>1?'s have':' has')+' a serial number saved on this device. Delete '+(withSerial.length>1?'them':'it')+'?','Delete',true,'Keep').then(function(ok){if(ok){withSerial.forEach(function(f){f.serial='';touch(f)});save();toast('Serial numbers deleted')}else toast('Field hidden; saved numbers kept')});
+      else toast('Serial number field hidden');
+    } else toast('Serial number field shown');
+  }
   if(t.id==='f-photo'&&t.files&&t.files[0]) readPhoto(t.files[0]);
   if(t.id==='importFile'&&t.files&&t.files[0]) doImport(t.files[0]);
 });
+document.addEventListener('input',function(e){ if(view.name==='session'&&/^(distNum|groupNum)$/.test(e.target.name||''))updateMoa(); });
+document.addEventListener('change',function(e){ if(view.name==='session'&&/^(distUnit|groupUnit)$/.test(e.target.name||''))updateMoa(); });
 document.addEventListener('submit',function(e){
   e.preventDefault();
   var form=e.target, d={}; new FormData(form).forEach(function(v,key){d[key]=typeof v==='string'?v.trim():v});
   var type=form.dataset.form, f=view.id?F(view.id):null;
   if(type==='firearm'){
     if(!d.name){toast('Give it a name');return;}
-    var nf=f||{id:uid(),created:Date.now(),parts:STD_PARTS.map(function(nm){return {id:uid(),name:nm}}),checklist:{}};
-    ['name','caliber','purchased','make','model','optic','stock','grip','handguard'].forEach(function(x){nf[x]=d[x]||''});
-    nf.startRounds=isSet(d.startRounds)?n(d.startRounds):''; nf.quickInterval=n(d.quickInterval)||500; nf.deepInterval=n(d.deepInterval)||1000;
+    var isNew=!f, t=BL.TYPES[d.type]?d.type:'rifle', s=BL.TYPES[t].styles[d.style]?d.style:Object.keys(BL.TYPES[t].styles)[0];
+    var changed=!isNew&&(t!==ftype(f)||s!==fstyle(f));
+    var nf=f||{id:uid(),created:Date.now(),parts:partsFor(t,s).map(newPart),checklist:{}};
+    nf.type=t; nf.style=s;
+    ['name','caliber','purchased','make','model','serial'].concat(ALLFIELDS).forEach(function(x){if(x in d)nf[x]=d[x]||''});
+    nf.startRounds=isSet(d.startRounds)?n(d.startRounds):''; var iv=intervalsFor(t,s); nf.quickInterval=n(d.quickInterval)||iv[0]; nf.deepInterval=n(d.deepInterval)||iv[1];
     if(pendingPhoto!==undefined) nf.photo=pendingPhoto||'';
     touch(nf);
-    if(!f) db.firearms.push(nf);
+    if(isNew) db.firearms.push(nf);
     if(!save())return;
     pendingPhoto=undefined;
-    if(!f){ view={name:'home',depth:0}; try{history.replaceState(view,'')}catch(x){}
+    if(isNew){ view={name:'home',depth:0}; keepView();
       go({name:'firearm',id:nf.id,tab:'overview'});
       ask('Run the new firearm checklist?','It walks you through inspection, fasteners, a function test, the first clean and test fire. You can skip it and come back later.','Start checklist').then(function(ok){
         if(ok) openChecklist(nf); else {nf.checklist.dismissed=true;touch(nf);save();render();}
       });
+    } else if(changed){
+      var tplNames=partsFor(t,s).map(function(x){return x[0].toLowerCase()});
+      var have=(nf.parts||[]).map(function(p){return p.name.toLowerCase()});
+      var missing=partsFor(t,s).filter(function(x){return have.indexOf(x[0].toLowerCase())<0});
+      var removable=(nf.parts||[]).filter(function(p){var nm=p.name.toLowerCase();return STD_NAMES[nm]&&tplNames.indexOf(nm)<0&&untouched(p)});
+      back();
+      if(missing.length||removable.length){
+        var lbl=BL.TYPES[t].label+' \u00b7 '+BL.TYPES[t].styles[s];
+        var html=(missing.length?'<p><b>Add</b> ('+missing.length+'): '+esc(missing.map(function(x){return x[0]}).join(', '))+'</p>':'')+
+          (removable.length?'<p><b>Remove</b> ('+removable.length+', never filled in): '+esc(removable.map(function(p){return p.name}).join(', '))+'</p>':'')+
+          '<p class="small">Parts you\'ve entered details for are always kept.</p>';
+        var btns=[];
+        if(removable.length) btns.push(['swap','Swap parts','primary']);
+        if(missing.length) btns.push(['add',removable.length?'Add new parts only':'Add parts',removable.length?'':'primary']);
+        btns.push(['none','Leave parts as they are','']);
+        choose('Update parts for '+lbl+'?',html,btns).then(function(c){
+          if(c==='swap'||c==='add'){
+            if(c==='swap'){var rm=removable.map(function(p){return p.id});nf.parts=nf.parts.filter(function(p){return rm.indexOf(p.id)<0});}
+            nf.parts=(nf.parts||[]).concat(missing.map(newPart)); touch(nf); save(); render();
+            toast(c==='swap'?'Parts swapped':'Parts added');
+          }
+        });
+      }
+      else toast('Saved');
     } else { back(); toast('Saved'); }
   }
   if(type==='session'){
-    var s=view.sid?db.sessions.filter(function(x){return x.id===view.sid})[0]:null;
-    if(!s){s={id:uid(),firearmId:f.id,created:Date.now()};db.sessions.push(s);}
-    ['date','time','ammo','optics','zero','distance','group','malfunctions','notes'].forEach(function(x){s[x]=d[x]||''});
-    s.rounds=n(d.rounds); touch(s);
-    if(save()){ view.tab='range'; back(); toast(fmt(s.rounds)+' rounds logged'); }
+    var sx=view.sid?db.sessions.filter(function(x){return x.id===view.sid})[0]:null;
+    if(!sx){sx={id:uid(),firearmId:f.id,created:Date.now()};db.sessions.push(sx);}
+    ['date','time','ammo','optics','zero','malfunctions','notes'].forEach(function(x){sx[x]=d[x]||''});
+    sx.rounds=n(d.rounds);
+    sx.distNum=isSet(d.distNum)?+d.distNum:''; sx.distUnit=d.distUnit==='m'?'m':'yd';
+    sx.groupNum=isSet(d.groupNum)?+d.groupNum:''; sx.groupUnit=d.groupUnit==='cm'?'cm':'in';
+    sx.shots=isSet(d.shots)?n(d.shots):'';
+    sx.distance=isSet(sx.distNum)?trimNum(sx.distNum)+' '+sx.distUnit:''; sx.group=isSet(sx.groupNum)?trimNum(sx.groupNum)+' '+sx.groupUnit:'';
+    touch(sx);
+    if(save()){ back(); toast(fmt(sx.rounds)+' rounds logged'); }
   }
   if(type==='maint'){
-    var m=view.mid?db.maintenance.filter(function(x){return x.id===view.mid})[0]:null, isNew=!m;
+    var m=view.mid?db.maintenance.filter(function(x){return x.id===view.mid})[0]:null, isNewM=!m;
     if(!m){m={id:uid(),firearmId:f.id,created:Date.now()};db.maintenance.push(m);}
     m.date=d.date; m.quick=!!d.quick; m.deep=!!d.deep; m.products=d.products||''; m.notes=d.notes||'';
     var names=[];
-    if(isNew){ (f.parts||[]).forEach(function(p){ if(pickedParts.indexOf(p.id)>-1){ p.installed=m.date; p.installedAt=m.created; p.startRounds=0; names.push(p.name);} }); }
+    if(isNewM){ (f.parts||[]).forEach(function(p){ if(pickedParts.indexOf(p.id)>-1){ p.installed=m.date; p.installedAt=m.created; p.startRounds=0; names.push(p.name);} }); }
     m.partsReplaced=names.concat(d.partsReplaced?[d.partsReplaced]:[]).join(', ');
     pickedParts=[]; touch(m); if(names.length)touch(f);
     if(save()){ back(); toast('Maintenance saved'); }
@@ -682,9 +1243,34 @@ document.addEventListener('submit',function(e){
     var p=view.pid?f.parts.filter(function(x){return x.id===view.pid})[0]:null;
     if(!p){p={id:uid()};f.parts=f.parts||[];f.parts.push(p);}
     if((d.installed||'')!==(p.installed||''))delete p.installedAt;
-    ['name','make','model','installed','notes'].forEach(function(x){p[x]=d[x]||''});
-    p.ratedLife=n(d.ratedLife)||''; p.startRounds=n(d.startRounds); touch(f);
+    ['name','make','model','installed','notes','lastInspected'].forEach(function(x){p[x]=d[x]||''});
+    p.ratedLife=n(d.ratedLife)||''; p.startRounds=n(d.startRounds); p.inspectMonths=n(d.inspectMonths)||''; touch(f);
     if(save()){ back(); toast('Part saved'); }
+  }
+  if(type==='bag'){
+    if(!d.name){toast('Give the bag a name');return;}
+    var b=view.bid?B(view.bid):null, bt=BL.BAGTYPES[d.type]?d.type:'range';
+    if(!b){
+      b={id:uid(),created:Date.now(),rows:d.blank?[]:(BL.BAGROWS[bt]||[]).map(function(x){return {id:uid(),sec:x[0],label:x[1],hint:x[2],value:'',consumable:x[3].indexOf('c')>-1,low:false,exp:''}})};
+      db.bags.push(b);
+    }
+    b.type=bt; b.name=d.name;
+    var T=BL.BAGTYPES[bt];
+    b.firearms=pickedBagFirearms.filter(function(id){var ff=F(id);return ff&&((T.pistols&&ftype(ff)==='pistol')||(T.rifles&&ftype(ff)==='rifle'))});
+    if(pendingPhoto!==undefined) b.photo=pendingPhoto||'';
+    touch(b);
+    if(!save())return;
+    pendingPhoto=undefined;
+    if(!view.bid){view={name:'home',depth:0};keepView();go({name:'bag',bid:b.id});toast('Bag added');}
+    else {back();toast('Saved');}
+  }
+  if(type==='bagRow'){
+    var bb=B(view.bid); var r=view.rid?(bb.rows||[]).filter(function(x){return x.id===view.rid})[0]:null;
+    if(!d.label){toast('Give the item a name');return;}
+    if(!r){r={id:uid(),hint:''};bb.rows=bb.rows||[];bb.rows.push(r);}
+    r.label=d.label; r.value=d.value||''; r.sec=d.sec||'Other'; r.consumable=!!d.consumable; r.low=!!d.low; r.exp=d.exp||'';
+    touch(bb);
+    if(save()){ back(); toast('Item saved'); }
   }
 });
 
@@ -705,17 +1291,17 @@ function readPhoto(file){
   r.readAsDataURL(file);
 }
 function refreshPhoto(){
-  // keep typed values: re-render only the photo box
   var box=document.getElementById('photoBox'); if(!box)return;
-  var f=view.id?F(view.id):null; var shown=pendingPhoto===undefined?(f&&f.photo):pendingPhoto;
-  box.innerHTML=photoEl(shown,'thumb')+'<div class="row" style="flex:1"><label class="btn" for="f-photo" style="margin:0;color:var(--text)">'+I.cam+(shown?'Change':'Add photo')+'</label>'+(shown?'<button type="button" class="btn" data-act="removePhoto">Remove</button>':'')+'</div>';
+  var owner=view.name==='bagForm'?(view.bid?B(view.bid):null):(view.id?F(view.id):null);
+  var shown=pendingPhoto===undefined?(owner&&owner.photo):pendingPhoto;
+  var isBag=view.name==='bagForm', bt=isBag?((view.draft&&view.draft.type)||(owner&&owner.type)):'';
+  box.innerHTML=photoPicker(shown,isBag?(bt==='med'?I.med:I.bag):I.reticle);
 }
 
 /* backup */
 function doExport(){
   var name='blammer-logbook-backup-'+today()+'.json';
-  var data=JSON.stringify(db);
-  var blob=new Blob([data],{type:'application/json'});
+  var blob=new Blob([JSON.stringify(db)],{type:'application/json'});
   var done=function(){db.lastBackup=Date.now();save();render();toast('Backup saved');};
   try{
     var file=new File([blob],name,{type:'application/json'});
@@ -730,36 +1316,37 @@ function doExport(){
 }
 function mergeIn(inc){
   var del={}, st={added:0,updated:0,removed:0};
-  [db.deleted||{},inc.deleted||{}].forEach(function(o){Object.keys(o).forEach(function(k){del[k]=Math.max(del[k]||0,o[k])})});
+  [db.deleted||{},inc.deleted||{}].forEach(function(o){Object.keys(o).forEach(function(k2){del[k2]=Math.max(del[k2]||0,o[k2])})});
   function list(local,incoming){
     var map={},order=[];
-    local.forEach(function(r){map[r.id]=r;order.push(r.id)});
+    (local||[]).forEach(function(r){map[r.id]=r;order.push(r.id)});
     (incoming||[]).forEach(function(r){
       var l=map[r.id];
       if(!l){map[r.id]=r;order.push(r.id);st.added++;}
       else if((r.updated||0)>(l.updated||0)){map[r.id]=r;st.updated++;}
     });
     return order.map(function(id){return map[id]}).filter(function(r){
-      var d=del[r.id]; if(d&&d>=(r.updated||r.created||0)){st.removed++;return false;} return true;
+      var dd=del[r.id]; if(dd&&dd>=(r.updated||r.created||0)){st.removed++;return false;} return true;
     });
   }
   db.firearms=list(db.firearms,inc.firearms);
   var ids={}; db.firearms.forEach(function(f){ids[f.id]=1});
   db.sessions=list(db.sessions,inc.sessions).filter(function(x){return ids[x.firearmId]});
   db.maintenance=list(db.maintenance,inc.maintenance).filter(function(x){return ids[x.firearmId]});
+  db.bags=list(db.bags,inc.bags);
   db.deleted=del;
   db.lastBackup=Math.max(db.lastBackup||0,inc.lastBackup||0)||null;
+  fix(db);
   return st;
 }
 function chooseRestore(d){
   return new Promise(function(res){
-    var s=document.createElement('div');s.className='scrim';var ot=document.querySelector('.toast');if(ot)ot.remove();
-    s.innerHTML='<div class="dialog" role="dialog" aria-modal="true"><h3>Restore this backup?</h3><p>It has '+d.firearms.length+' firearm(s), '+(d.sessions||[]).length+' range session(s) and '+(d.maintenance||[]).length+' maintenance entr'+((d.maintenance||[]).length===1?'y':'ies')+'.</p>'+
+    var s=scrim('<div class="dialog" role="dialog" aria-modal="true"><h3>Restore this backup?</h3><p>It has '+d.firearms.length+' firearm(s), '+(d.sessions||[]).length+' range session(s), '+(d.maintenance||[]).length+' maintenance entr'+((d.maintenance||[]).length===1?'y':'ies')+' and '+(d.bags||[]).length+' bag(s).</p>'+
       '<button class="btn primary block" data-r="merge">Merge with this device</button><p class="small" style="margin:6px 0 14px">Adds anything new and keeps the latest version of entries changed on both. Nothing here is lost.</p>'+
       '<button class="btn danger block" data-r="replace">Replace everything</button><p class="small" style="margin:6px 0 14px">Erases this device\'s logbook and uses only the backup.</p>'+
-      '<button class="btn block" data-r="">Cancel</button></div>';
+      '<button class="btn block" data-r="">Cancel</button></div>');
     s.addEventListener('click',function(e){var b=e.target.closest('[data-r]');if(b||e.target===s){s.remove();res(b?b.dataset.r:'');}});
-    document.body.appendChild(s); s.querySelector('[data-r="merge"]').focus();
+    s.querySelector('[data-r="merge"]').focus();
   });
 }
 function doImport(file){
@@ -767,11 +1354,11 @@ function doImport(file){
   r.onload=function(){
     var d; try{d=JSON.parse(r.result);}catch(e){toast('That file isn\'t a Blammer Logbook backup');return;}
     if(!d||!Array.isArray(d.firearms)){toast('That file isn\'t a Blammer Logbook backup');return;}
-    d.sessions=d.sessions||[]; d.maintenance=d.maintenance||[];
+    d.sessions=d.sessions||[]; d.maintenance=d.maintenance||[]; d.bags=d.bags||[];
     chooseRestore(d).then(function(mode){
-      var fin=function(msg){save();view={name:'home',depth:0};try{history.replaceState(view,'')}catch(x){}render(true);toast(msg);};
+      var fin=function(msg){save();view={name:'home',depth:0};keepView();render(true);toast(msg);};
       if(mode==='merge'){var st=mergeIn(d);fin(st.added||st.updated||st.removed?'Merged: '+st.added+' added, '+st.updated+' updated'+(st.removed?', '+st.removed+' removed':''):'Nothing new to merge: this device already has everything in that backup');}
-      else if(mode==='replace'){ask('Replace everything?','This device\'s current logbook will be erased.','Replace',true).then(function(ok){if(!ok)return;db=d;fin('Backup restored');});}
+      else if(mode==='replace'){ask('Replace everything?','This device\'s current logbook will be erased.','Replace',true).then(function(ok){if(!ok)return;var keep={trip:db.trip,settings:db.settings};db=fix(d);if(!d.settings)db.settings=keep.settings;fin('Backup restored');});}
     });
   };
   r.readAsText(file);
@@ -779,7 +1366,7 @@ function doImport(file){
 }
 
 /* boot */
-try{history.replaceState(view,'')}catch(e){}
+keepView();
 render();
 function showUpdate(){
   if(document.querySelector('.updbar'))return;
