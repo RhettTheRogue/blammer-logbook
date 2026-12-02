@@ -258,6 +258,23 @@ main:has(.addbtn:last-child){padding-bottom:calc(32px + env(safe-area-inset-bott
 .typecard.on{--tile:var(--olive-soft)}
 .top .logo{display:grid;place-items:center;width:28px;height:28px;flex:none;color:#E3E6D3;margin-right:2px}
 .top .logo svg{width:26px;height:26px}
+/* v1.7 range gear */
+.brow>.rt{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;padding:0 14px 0 4px;flex:none}
+.clk{font-size:13px;font-weight:500;color:var(--muted)}
+.chip svg{width:15px;height:15px;vertical-align:-2px;margin-right:4px}
+.seg.wide{display:flex;width:max-content}
+.seg.wide button{min-width:64px}
+.subitem{border-top:1px solid var(--line);padding:6px 0 4px}
+.subitem:first-of-type{border-top:0}
+.subitem .btn.link{padding:4px 0;color:var(--bad,#B3261E)}
+.subchecks{display:flex;flex-direction:column;justify-content:flex-end;gap:0}
+.subchecks .check{padding:4px 0;border:0;min-height:0}
+.gmain{display:block}
+.gmain .blabel{display:block;font-weight:600}
+.gmain .bval{display:block;text-align:left;color:var(--muted);font-size:14px;margin-top:2px}
+.gmain .bmeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.gmain .bmeta:empty{display:none}
+.gmain .bmeta{justify-content:flex-start}
 </style>
 </head>
 <body>
@@ -266,9 +283,9 @@ main:has(.addbtn:last-child){padding-bottom:calc(32px + env(safe-area-inset-bott
 var BL=(function(){
 'use strict';
 var TYPES={
-  rifle:{label:'Rifle',styles:{ar:'AR-style',bolt:'Bolt-action',semi:'Other semi-auto'},blurb:'AR-15, bolt guns, AKs and other rifles'},
-  pistol:{label:'Pistol',styles:{striker:'Striker-fired',hammer:'Hammer-fired'},blurb:'Glock-style and 1911-style handguns'},
-  shotgun:{label:'Shotgun',styles:{pump:'Pump',semi:'Semi-auto',brk:'Break-action'},blurb:'Pump, semi-auto, over/under and side-by-side'}
+  rifle:{label:'Rifle',styles:{ar:'AR-Style',bolt:'Bolt-Action',semi:'Other Semi-Auto'},blurb:'AR-15, bolt guns, AKs and other rifles'},
+  pistol:{label:'Pistol',styles:{striker:'Striker-Fired',hammer:'Hammer-Fired'},blurb:'Glock-style and 1911-style handguns'},
+  shotgun:{label:'Shotgun',styles:{pump:'Pump',semi:'Semi-Auto',brk:'Break-Action'},blurb:'Pump, semi-auto, over/under and side-by-side'}
 };
 var STYLE_BLURB={
   ar:'AR-15 / AR-10 platform',bolt:'Manually cycled bolt',semi:'AK, M1A, piston and other semi-autos',
@@ -303,49 +320,49 @@ var CL={
  'rifle.ar':[
   {id:'safety',title:'Safety First',intro:'Confirm both before you touch anything else.',safety:true,items:['Firearm is unloaded (chamber and magazine well checked)','Safety is on']},
   {id:'inspect',title:'First Time Inspection',intro:'Check that everything is tight and straight.',items:['Handguard is tight','Grip is tight','Stock is tight','Barrel does not move excessively','Stock is straight','Buffer tube is straight with the lower receiver','No obvious damage, pitting, or gouges']},
-  {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight, and whether the staked ones are staked.',fasteners:[['castleNut','Receiver extension castle nut',true],['gasKey','BCG gas key fasteners',true],['gasBlock','Gas block set screws',false],['handguard','Handguard lock-up',false],['pistolGrip','Pistol grip screw',false]]},
+  {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight, and whether the staked ones are staked.',fasteners:[['castleNut','Receiver Extension Castle Nut',true],['gasKey','BCG Gas Key Fasteners',true],['gasBlock','Gas Block Set Screws',false],['handguard','Handguard Lock-Up',false],['pistolGrip','Pistol Grip Screw',false]]},
   {id:'function',title:'Function Test',items:['Safety functions as intended','It racks','Trigger works','Magazine release works','Bolt catch functions']},
   {id:'clean',title:'First Time Clean and Lube',numbered:true,items:['Prepare a microfiber cloth, cleaner, lube, and bore snake','Remove the upper from the lower receiver by pushing out the pins','Remove the charging handle and BCG from the upper','Run the bore snake from the chamber out with cleaner 4–5 times','Spray cleaner on the BCG and let it sit for a minute','Wipe down the BCG with the microfiber cloth','Lube the BCG contact points: base of the carrier key (left and right side) and the bottom of the BCG (left and right) directly below the carrier key','Apply a little lube to the bolt where it goes into the BCG','Work the bolt in and out a few times','Remove any excess lube on the carrier (not the areas you just lubed)','Reinsert the charging handle and BCG into the upper','Reinstall the upper on the lower receiver','Perform a function test to make sure everything moves freely and nothing binds']},
   TESTFIRE],
  'rifle.bolt':[
   safety('Firearm is unloaded (chamber and magazine checked)'),
   {id:'inspect',title:'First Time Inspection',intro:'Check that everything is tight and straight.',items:['Stock or chassis is tight, with no movement between action and stock','Scope and rings are tight, and the scope is level','Barrel clears the stock as designed (a free-floated barrel shouldn’t touch it)','Bolt opens, closes and cycles smoothly','Muzzle device is tight','No obvious damage, pitting, or gouges']},
-  {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight.',fasteners:[['actionScrews','Action screws',false],['scopeBase','Scope base screws',false],['scopeRings','Scope ring screws',false],['mounts','Bipod and sling mounts',false],['muzzle','Muzzle device',false]]},
+  {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight.',fasteners:[['actionScrews','Action Screws',false],['scopeBase','Scope Base Screws',false],['scopeRings','Scope Ring Screws',false],['mounts','Bipod and Sling Mounts',false],['muzzle','Muzzle Device',false]]},
   {id:'function',title:'Function Test',items:['Safety works in each position','Bolt opens, closes and locks smoothly','Trigger breaks cleanly and resets','Magazine or floorplate feeds and releases','Bolt release works (bolt comes out and goes back in)']},
   {id:'clean',title:'First Time Clean and Lube',numbered:true,items:['Prepare a cleaning rod or bore snake, solvent, patches, and lube','Remove the magazine and the bolt','Clean the bore from the chamber end (use a bore guide if you have one) and run patches until they come out clean','Wipe down the bolt, and clean the bolt face and lugs','Put a light coat of lube on the bolt lugs and cocking cam','Run a dry patch through the bore and chamber to remove excess oil','Reinsert the bolt and do a function test']},
   TESTFIRE],
  'rifle.semi':[
   safety('Firearm is unloaded (chamber and magazine well checked)'),
   {id:'inspect',title:'First Time Inspection',intro:'Check that everything is tight and straight.',items:['Handguard or forend is tight','Stock is tight','Barrel does not move excessively','Gas system parts are secure','Optic mount is tight','No obvious damage, pitting, or gouges']},
-  {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight.',fasteners:[['opticMount','Optic mount screws',false],['muzzle','Muzzle device',false],['gas','Gas block / gas tube',false],['handguard','Handguard or forend',false],['stockGrip','Stock and grip screws',false]]},
+  {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight.',fasteners:[['opticMount','Optic Mount Screws',false],['muzzle','Muzzle Device',false],['gas','Gas Block / Gas Tube',false],['handguard','Handguard or Forend',false],['stockGrip','Stock and Grip Screws',false]]},
   {id:'function',title:'Function Test',items:['Safety functions as intended','It racks','Trigger works and resets','Magazine release works','Bolt hold-open works (if equipped)']},
   {id:'clean',title:'First Time Clean and Lube',numbered:true,items:['Prepare a cleaning rod or bore snake, cleaner, lube, and a rag','Field strip it following the owner’s manual','Run the bore snake from the chamber out with cleaner 4–5 times','Clean the bolt and carrier, and the gas piston if it has one','Lube the bolt, carrier and rails as the manual shows','Reassemble','Do a function test to make sure everything moves freely and nothing binds']},
   TESTFIRE],
  'pistol':[
   safety('Firearm is unloaded (chamber and magazine checked)'),
   {id:'inspect',title:'First Time Inspection',intro:'Check the slide, frame and sights.',items:['Slide moves smoothly on the frame','No cracks around the ejection port or slide stop notch','Barrel and chamber look clean and undamaged','Sights or optic are secure','Grip or backstrap is secure','No obvious damage, pitting, or gouges']},
-  {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight.',fasteners:[['opticMount','Optic mount screws',false],['sights','Sight set screws',false],['grip','Grip screws or backstrap',false],['light','Weapon light / rail mount',false]]},
+  {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight.',fasteners:[['opticMount','Optic Mount Screws',false],['sights','Sight Set Screws',false],['grip','Grip Screws or Backstrap',false],['light','Weapon Light / Rail Mount',false]]},
   {id:'function',title:'Function Test',items:['Safety or decocker works (if equipped)','Slide locks back on an empty magazine and releases properly','Trigger works and resets','Magazine release drops the magazine freely','Slide cycles fully when racked']},
   {id:'clean',title:'First Time Clean and Lube',numbered:true,items:['Prepare a bore snake or brush, patches, cleaner, and lube','Remove the magazine and field strip it following the owner’s manual (slide, barrel, recoil spring)','Run the bore snake or brush and patches through the barrel from the chamber end','Wipe down the slide rails, breech face and frame rails','Put a light coat of lube on the slide rails and barrel contact points, as the manual shows','Reassemble','Do a function test']},
   TESTFIRE],
  'shotgun.pump':[
   safety('Chamber and magazine tube are empty'),
   {id:'inspect',title:'First Time Inspection',intro:'Check that everything is tight and moves freely.',items:['Barrel is secured','Stock and forend are tight','Choke tube is snug','Action slides smoothly','Magazine cap is tight','No obvious damage, pitting, or gouges']},
-  {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight.',fasteners:[['choke','Choke tube',false],['stockBolt','Stock bolt',false],['magCap','Magazine cap / barrel nut',false],['mounts','Sling mounts',false],['sights','Optic or sight screws',false]]},
+  {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight.',fasteners:[['choke','Choke Tube',false],['stockBolt','Stock Bolt',false],['magCap','Magazine Cap / Barrel Nut',false],['mounts','Sling Mounts',false],['sights','Optic or Sight Screws',false]]},
   {id:'function',title:'Function Test',items:['Safety works','Action release unlocks the action','Pump cycles fully','Trigger works and resets','Shells feed and eject (use snap caps if you have them)']},
   {id:'clean',title:'First Time Clean and Lube',numbered:true,items:['Prepare a bore snake or brush, cleaner, lube, and a rag','Remove the barrel following the owner’s manual','Clean the bore with the bore snake or brush','Remove the choke tube, clean it, and lightly oil the threads','Wipe down the bolt and action bars','Lube lightly as the manual shows','Reassemble and do a function test']},
   TESTFIRE],
  'shotgun.semi':[
   safety('Chamber and magazine tube are empty'),
   {id:'inspect',title:'First Time Inspection',intro:'Check that everything is tight and moves freely.',items:['Barrel is secured','Stock and forend are tight','Choke tube is snug','Action cycles smoothly by hand','Magazine cap is tight','No obvious damage, pitting, or gouges']},
-  {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight.',fasteners:[['choke','Choke tube',false],['stockBolt','Stock bolt',false],['magCap','Magazine cap',false],['mounts','Sling mounts',false],['sights','Optic or sight screws',false]]},
+  {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight.',fasteners:[['choke','Choke Tube',false],['stockBolt','Stock Bolt',false],['magCap','Magazine Cap',false],['mounts','Sling Mounts',false],['sights','Optic or Sight Screws',false]]},
   {id:'function',title:'Function Test',items:['Safety works','Bolt release works','Bolt locks back and closes fully','Trigger works and resets','Shells feed and eject (use snap caps if you have them)']},
   {id:'clean',title:'First Time Clean and Lube',numbered:true,items:['Prepare a bore snake or brush, cleaner, lube, and a rag','Remove the barrel following the owner’s manual','Clean the bore with the bore snake or brush','Remove the choke tube, clean it, and lightly oil the threads','Clean the gas piston and seal or O-ring, if it has them','Wipe down the bolt and lube lightly as the manual shows','Reassemble and do a function test']},
   TESTFIRE],
  'shotgun.brk':[
   safety('Action is open and both chambers are empty'),
   {id:'inspect',title:'First Time Inspection',intro:'Check lock-up and the hinge.',items:['Barrels lock up tight with no gap at the breech','Hinge and locking surfaces are clean','Choke tubes are snug','Stock and forend are tight','No obvious damage, pitting, or gouges']},
-  {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight.',fasteners:[['choke','Choke tubes',false],['stockBolt','Stock bolt',false],['forend','Forend iron / latch',false],['mounts','Sling mounts',false]]},
+  {id:'fasteners',title:'Check Fasteners',intro:'Mark each fastener as tight.',fasteners:[['choke','Choke Tubes',false],['stockBolt','Stock Bolt',false],['forend','Forend Iron / Latch',false],['mounts','Sling Mounts',false]]},
   {id:'function',title:'Function Test',items:['Action opens, closes and locks firmly','Safety works','Trigger works for each barrel (and the selector, if it has one)','Ejectors or extractors lift the shells']},
   {id:'clean',title:'First Time Clean and Lube',numbered:true,items:['Prepare a bore snake or brush, cleaner, lube, and a rag','Remove the forend and separate the barrels following the owner’s manual','Clean both bores','Remove the choke tubes, clean them, and lightly oil the threads','Wipe down the hinge and locking surfaces','Put a light coat of grease on the hinge pin and hook, as the manual shows','Reassemble and do a function test']},
   TESTFIRE]
@@ -353,96 +370,114 @@ var CL={
 
 /* ---------- bags ---------- */
 var BAGTYPES={
-  range:{label:'Range bag',pistols:true,rifles:false,shotguns:false},
-  rifle:{label:'Rifle bag',pistols:true,rifles:true,shotguns:true},
-  med:{label:'Med bag',pistols:false,rifles:false,shotguns:false}
+  range:{label:'Range Bag',pistols:true,rifles:false,shotguns:false},
+  rifle:{label:'Rifle Bag',pistols:true,rifles:true,shotguns:true},
+  med:{label:'Med Bag',pistols:false,rifles:false,shotguns:false},
+  carrier:{label:'Plate Carrier',pistols:true,rifles:false,shotguns:false,gear:true},
+  belt:{label:'Belt',pistols:true,rifles:false,shotguns:false,gear:true}
 };
+/* plate carrier / belt: gear grouped by location */
+var GEARLOCS={carrier:['Front','Back','Left Side','Right Side'],belt:['Strong Side','Support Side','Front','Back']};
+var GEARKINDS={plate:'Plate',mags:'Mag Pouch',pouch:'Pouch',holster:'Holster',item:'Other'};
+/* starting rows: [location, kind, label, count] */
+var GEARROWS={
+ carrier:[['Front','plate','Front Plate'],['Front','mags','Mag Pouch',3],['Back','plate','Back Plate']],
+ belt:[['Strong Side','holster','Holster'],['Support Side','mags','Mag Pouch',2],['Front','pouch','Tourniquet']]
+};
+var PLATE_LEVELS=['Level III','Level III+','Level IV','RF1','RF2','RF3','HG1','HG2'];
+var PLATE_MATERIALS=['Steel','Ceramic','Polyethylene (UHMWPE)','Ceramic / PE Composite'];
+var PLATE_CUTS=['SAPI','Shooters Cut','Swimmer Cut','Full Cut','10 \u00d7 12 in.','11 \u00d7 14 in.','6 \u00d7 8 in. Side','6 \u00d7 6 in. Side'];
+var POUCH_NAMES=['IFAK','Dump Pouch','Admin Pouch','Radio Pouch','Hydration','Tourniquet','Light','Multitool','Pistol Mag Pouch'];
+var PLATE_NOTE='Inspect your plates after any drop or fall. Replace any plate with damage or signs of wear, since either can compromise its protection. Ceramic plates can crack inside without it showing.';
 /* rows: [section, label, hint, flags] flags: c = consumable, e = has an expiration date */
 var BAGROWS={
  range:[
-  ['Safety','Eye protection','e.g., Oakley M-Frame, clear lens',''],
-  ['Safety','Ear protection','e.g., Howard Leight Impact Sport',''],
-  ['Safety','Brimmed hat','Keeps hot brass off your face',''],
-  ['Ammo & mags','Magazines','e.g., 3 × Glock 17-round',''],
-  ['Ammo & mags','Ammo','e.g., 200 rds 9mm 115gr FMJ','c'],
-  ['Ammo & mags','Chamber flags','',''],
-  ['Ammo & mags','Gun lock / cable lock','',''],
-  ['Shooting gear','Targets','e.g., 12 in. paper bullseyes','c'],
-  ['Shooting gear','Stapler or target clips','Staples count as a consumable','c'],
-  ['Shooting gear','Mag loader','e.g., Maglula UpLULA',''],
-  ['Shooting gear','Spotting scope / binoculars','',''],
-  ['Shooting gear','Shot timer','',''],
-  ['Shooting gear','Rangefinder','',''],
-  ['Tools & upkeep','Multitool','',''],
-  ['Tools & upkeep','Hex / Torx keys','For optics and mounts',''],
-  ['Tools & upkeep','Mini cleaning kit','e.g., bore snake, CLP, rag',''],
-  ['Tools & upkeep','Spare batteries','e.g., CR2032 for the optic','c'],
-  ['Tools & upkeep','Lens cloth','',''],
-  ['Tools & upkeep','Brass bag / catcher','',''],
-  ['Personal','Water & snacks','','c'],
+  ['Safety','Eye Protection','e.g., Oakley M-Frame, clear lens',''],
+  ['Safety','Ear Protection','e.g., Howard Leight Impact Sport',''],
+  ['Safety','Brimmed Hat','Keeps hot brass off your face',''],
+  ['Ammo & Mags','Magazines','e.g., 3 × Glock 17-round',''],
+  ['Ammo & Mags','Ammo','e.g., 200 rds 9mm 115gr FMJ','c'],
+  ['Ammo & Mags','Chamber Flags','',''],
+  ['Ammo & Mags','Gun Lock / Cable Lock','',''],
+  ['Shooting Gear','Targets','e.g., 12 in. paper bullseyes','c'],
+  ['Shooting Gear','Stapler or Target Clips','Staples count as a consumable','c'],
+  ['Shooting Gear','Mag Loader','e.g., Maglula UpLULA',''],
+  ['Shooting Gear','Spotting Scope / Binoculars','',''],
+  ['Shooting Gear','Shot Timer','',''],
+  ['Shooting Gear','Rangefinder','',''],
+  ['Tools & Upkeep','Multitool','',''],
+  ['Tools & Upkeep','Hex / Torx Keys','For optics and mounts',''],
+  ['Tools & Upkeep','Mini Cleaning Kit','e.g., bore snake, CLP, rag',''],
+  ['Tools & Upkeep','Spare Batteries','e.g., CR2032 for the optic','c'],
+  ['Tools & Upkeep','Lens Cloth','',''],
+  ['Tools & Upkeep','Brass Bag / Catcher','',''],
+  ['Personal','Water & Snacks','','c'],
   ['Personal','Sunscreen','','c'],
-  ['Personal','Bug spray','','c'],
-  ['Personal','Weather gear','e.g., rain layer, hand warmers',''],
-  ['Personal','ID / range card','',''],
-  ['Personal','De-leading wipes','For hands before eating and after shooting','c'],
-  ['Personal','Trash bag','','c']
+  ['Personal','Bug Spray','','c'],
+  ['Personal','Weather Gear','e.g., rain layer, hand warmers',''],
+  ['Personal','ID / Range Card','',''],
+  ['Personal','De-Leading Wipes','For hands before eating and after shooting','c'],
+  ['Personal','Trash Bag','','c']
  ],
  rifle:[
-  ['Ammo & mags','Magazines','e.g., 4 × PMAG 30-round',''],
-  ['Ammo & mags','Mag pouches','',''],
-  ['Ammo & mags','Ammo','e.g., 120 rds 5.56 55gr FMJ','c'],
-  ['Ammo & mags','Chamber flags','',''],
-  ['Shooting gear','Rear bag / sandbags','',''],
-  ['Shooting gear','Shooting mat','Some rifle bags have one built in',''],
-  ['Shooting gear','Spotting scope / binoculars','',''],
-  ['Shooting gear','Rangefinder','',''],
-  ['Shooting gear','Data book / DOPE card','',''],
-  ['Shooting gear','Targets','','c'],
-  ['Tools & upkeep','Cleaning rod / bore snake','',''],
-  ['Tools & upkeep','Hex / Torx keys','For optics and mounts',''],
-  ['Tools & upkeep','Lens cloth','',''],
-  ['Tools & upkeep','Spare batteries','','c'],
-  ['Safety','Eye protection','',''],
-  ['Safety','Ear protection','','']
+  ['Ammo & Mags','Magazines','e.g., 4 × PMAG 30-round',''],
+  ['Ammo & Mags','Mag Pouches','',''],
+  ['Ammo & Mags','Ammo','e.g., 120 rds 5.56 55gr FMJ','c'],
+  ['Ammo & Mags','Chamber Flags','',''],
+  ['Shooting Gear','Rear Bag / Sandbags','',''],
+  ['Shooting Gear','Shooting Mat','Some rifle bags have one built in',''],
+  ['Shooting Gear','Spotting Scope / Binoculars','',''],
+  ['Shooting Gear','Rangefinder','',''],
+  ['Shooting Gear','Data Book / DOPE Card','',''],
+  ['Shooting Gear','Targets','','c'],
+  ['Tools & Upkeep','Cleaning Rod / Bore Snake','',''],
+  ['Tools & Upkeep','Hex / Torx Keys','For optics and mounts',''],
+  ['Tools & Upkeep','Lens Cloth','',''],
+  ['Tools & Upkeep','Spare Batteries','','c'],
+  ['Safety','Eye Protection','',''],
+  ['Safety','Ear Protection','','']
  ],
  med:[
   ['Trauma','Tourniquet','e.g., CAT Gen 7 or SOF-T Wide (buy from an authorized seller)',''],
-  ['Trauma','IFAK pouch','e.g., a belt- or bag-mounted pouch holding your trauma items',''],
-  ['Trauma','Hemostatic gauze','e.g., QuikClot Combat Gauze (check the expiration date)','e'],
-  ['Trauma','Pressure bandage','e.g., 4 or 6 in. Israeli-style bandage',''],
-  ['Trauma','Chest seals','Vented, in a pair','e'],
-  ['Trauma','Trauma shears','',''],
-  ['Trauma','Nitrile gloves','A few pairs','c'],
-  ['Trauma','Permanent marker','To write the tourniquet time',''],
-  ['Trauma','Emergency blanket','',''],
-  ['Everyday injuries','Burn gel / burn dressings','For hot brass, barrels and suppressors','ce'],
-  ['Everyday injuries','Eye wash / saline','For debris and unburnt powder','e'],
-  ['Everyday injuries','Tweezers','',''],
-  ['Everyday injuries','Adhesive bandages','','c'],
-  ['Everyday injuries','Gauze pads & medical tape','','c'],
-  ['Everyday injuries','Antiseptic wipes','','ce'],
-  ['Everyday injuries','Antibiotic ointment','','e'],
-  ['Everyday injuries','Instant cold pack','','c'],
-  ['Everyday injuries','Blister care / moleskin','','c'],
-  ['Personal & situational','Personal medications','e.g., inhaler, EpiPen (check expiration dates)','e'],
-  ['Personal & situational','Emergency info card','Range address or GPS location, emergency contact, allergies. Stays on this device but is included in backups.','']
+  ['Trauma','IFAK Pouch','e.g., a belt- or bag-mounted pouch holding your trauma items',''],
+  ['Trauma','Hemostatic Gauze','e.g., QuikClot Combat Gauze (check the expiration date)','e'],
+  ['Trauma','Pressure Bandage','e.g., 4 or 6 in. Israeli-style bandage',''],
+  ['Trauma','Chest Seals','Vented, in a pair','e'],
+  ['Trauma','Trauma Shears','',''],
+  ['Trauma','Nitrile Gloves','A few pairs','c'],
+  ['Trauma','Permanent Marker','To write the tourniquet time',''],
+  ['Trauma','Emergency Blanket','',''],
+  ['Everyday Injuries','Burn Gel / Burn Dressings','For hot brass, barrels and suppressors','ce'],
+  ['Everyday Injuries','Eye Wash / Saline','For debris and unburnt powder','e'],
+  ['Everyday Injuries','Tweezers','',''],
+  ['Everyday Injuries','Adhesive Bandages','','c'],
+  ['Everyday Injuries','Gauze Pads & Medical Tape','','c'],
+  ['Everyday Injuries','Antiseptic Wipes','','ce'],
+  ['Everyday Injuries','Antibiotic Ointment','','e'],
+  ['Everyday Injuries','Instant Cold Pack','','c'],
+  ['Everyday Injuries','Blister Care / Moleskin','','c'],
+  ['Personal & Situational','Personal Medications','e.g., inhaler, EpiPen (check expiration dates)','e'],
+  ['Personal & Situational','Emergency Info Card','Range address or GPS location, emergency contact, allergies. Stays on this device but is included in backups.','']
  ]
 };
-var BAGSECS={range:['Safety','Ammo & mags','Shooting gear','Tools & upkeep','Personal'],rifle:['Ammo & mags','Shooting gear','Tools & upkeep','Safety'],med:['Trauma','Everyday injuries','Personal & situational']};
+var BAGSECS={range:['Safety','Ammo & Mags','Shooting Gear','Tools & Upkeep','Personal'],rifle:['Ammo & Mags','Shooting Gear','Tools & Upkeep','Safety'],med:['Trauma','Everyday Injuries','Personal & Situational']};
 var MEDNOTE='Gear only helps if you know how to use it. Free and low-cost Stop the Bleed classes teach tourniquets and wound packing in about an hour (stopthebleed.org). Also learn where your range keeps its own trauma kit and AED.';
 
 /* ---------- pre-range essentials ---------- */
 var ESSENTIALS=[
   ['Safety',[['eye','Eye protection'],['ear','Ear protection'],['med','Med bag (or first aid kit) packed']]],
-  ['Firearms & ammo',[['cased','Firearms are unloaded and cased for transport'],['AMMO',''],['mags','Magazines'],['flags','Chamber flags, if your range requires them']]],
-  ['Before you leave',[['open','Range is open; hours and rules checked'],['id','ID, range card or membership'],['weather','Weather checked (outdoor ranges)'],['told','Someone knows where you’re going (remote or outdoor ranges)']]]
+  ['Firearms & Ammo',[['cased','Firearms are unloaded and cased for transport'],['AMMO',''],['mags','Magazines'],['flags','Chamber flags, if your range requires them']]],
+  ['Before You Leave',[['open','Range is open; hours and rules checked'],['id','ID, range card or membership'],['weather','Weather checked (outdoor ranges)'],['told','Someone knows where you’re going (remote or outdoor ranges)']]]
 ];
 
-return {TYPES:TYPES,STYLE_BLURB:STYLE_BLURB,PARTS:PARTS,FIELDS:FIELDS,INTERVALS:INTERVALS,CL:CL,BAGTYPES:BAGTYPES,BAGROWS:BAGROWS,BAGSECS:BAGSECS,MEDNOTE:MEDNOTE,ESSENTIALS:ESSENTIALS};
+var RENAMES={"Eye protection": "Eye Protection", "Ear protection": "Ear Protection", "Brimmed hat": "Brimmed Hat", "Ammo & mags": "Ammo & Mags", "Chamber flags": "Chamber Flags", "Gun lock / cable lock": "Gun Lock / Cable Lock", "Shooting gear": "Shooting Gear", "Stapler or target clips": "Stapler or Target Clips", "Mag loader": "Mag Loader", "Spotting scope / binoculars": "Spotting Scope / Binoculars", "Shot timer": "Shot Timer", "Tools & upkeep": "Tools & Upkeep", "Hex / Torx keys": "Hex / Torx Keys", "Mini cleaning kit": "Mini Cleaning Kit", "Spare batteries": "Spare Batteries", "Lens cloth": "Lens Cloth", "Brass bag / catcher": "Brass Bag / Catcher", "Water & snacks": "Water & Snacks", "Bug spray": "Bug Spray", "Weather gear": "Weather Gear", "ID / range card": "ID / Range Card", "De-leading wipes": "De-Leading Wipes", "Trash bag": "Trash Bag", "Mag pouches": "Mag Pouches", "Rear bag / sandbags": "Rear Bag / Sandbags", "Shooting mat": "Shooting Mat", "Data book / DOPE card": "Data Book / DOPE Card", "Cleaning rod / bore snake": "Cleaning Rod / Bore Snake", "IFAK pouch": "IFAK Pouch", "Hemostatic gauze": "Hemostatic Gauze", "Pressure bandage": "Pressure Bandage", "Chest seals": "Chest Seals", "Trauma shears": "Trauma Shears", "Nitrile gloves": "Nitrile Gloves", "Permanent marker": "Permanent Marker", "Emergency blanket": "Emergency Blanket", "Everyday injuries": "Everyday Injuries", "Burn gel / burn dressings": "Burn Gel / Burn Dressings", "Eye wash / saline": "Eye Wash / Saline", "Adhesive bandages": "Adhesive Bandages", "Gauze pads & medical tape": "Gauze Pads & Medical Tape", "Antiseptic wipes": "Antiseptic Wipes", "Antibiotic ointment": "Antibiotic Ointment", "Instant cold pack": "Instant Cold Pack", "Blister care / moleskin": "Blister Care / Moleskin", "Personal & situational": "Personal & Situational", "Personal medications": "Personal Medications", "Emergency info card": "Emergency Info Card", "Left side": "Left Side", "Right side": "Right Side", "Strong side": "Strong Side", "Support side": "Support Side", "Front plate": "Front Plate", "Back plate": "Back Plate", "Mag pouch": "Mag Pouch", "Triple mag pouch": "Triple Mag Pouch", "Dump pouch": "Dump Pouch", "Rifle mag pouch": "Rifle Mag Pouch", "Pistol mag pouch": "Pistol Mag Pouch", "Chem lights": "Chem Lights"};
+return {RENAMES:RENAMES,TYPES:TYPES,STYLE_BLURB:STYLE_BLURB,PARTS:PARTS,FIELDS:FIELDS,INTERVALS:INTERVALS,CL:CL,BAGTYPES:BAGTYPES,BAGROWS:BAGROWS,BAGSECS:BAGSECS,MEDNOTE:MEDNOTE,ESSENTIALS:ESSENTIALS,GEARLOCS:GEARLOCS,GEARKINDS:GEARKINDS,GEARROWS:GEARROWS,PLATE_LEVELS:PLATE_LEVELS,PLATE_MATERIALS:PLATE_MATERIALS,PLATE_CUTS:PLATE_CUTS,POUCH_NAMES:POUCH_NAMES,PLATE_NOTE:PLATE_NOTE};
 })();
 
 /* Blammer Logbook silhouette icons (original drawings). var(--tile) = background of the tile they sit on. */
 var BL_ICONS={
+ "carrier":"<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M11 14V5h7v7q6 6 12 0V5h7v9l1 27H10z\"/><path d=\"M10 27h28M19 27v14M29 27v14M10 31h28\"/></svg>",
+ "belt":"<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M3 15h42v7H3z\"/><path d=\"M9 15l-2-9h7l2 9M8 22l1 14 4 6h3l1-20\"/><path d=\"M30 22v15h13V22M30 28h13\"/><path d=\"M23 15v7\"/></svg>",
  "ar": "<svg viewBox=\"0 2 180 52\" aria-hidden=\"true\"><g fill=\"currentColor\"><path d=\"M5 17H14L16 19H32V29H22L16 33V38Q16 40 14 40H5Q3 40 3 38V19Q3 17 5 17Z\"/><path d=\"M30 19H46V25H30Z\"/><path d=\"M44 14H86V24H44Z\"/><path d=\"M46 24H86L84 30H50Z\"/><path d=\"M54 28H63L60 44Q59 47 55 47L51 46Z\"/><path d=\"M70 28H80L82 48L73 50Z\"/><path d=\"M86 15H124V24H86Z\"/><path d=\"M124 17H166V21.8H124Z\"/><path d=\"M127 21L131 8H135L139 21Z\"/><path d=\"M166 16.5H175V22H166Z\"/><path d=\"M56 6H72Q75 6 75 9V11Q75 13 72 13H56Q53 13 53 11V9Q53 6 56 6Z\"/><path d=\"M60 12H68V15H60Z\"/></g><path d=\"M60 29Q60 37 66 37H70Q73 37 73 31\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><g fill=\"var(--tile)\"><path d=\"M90 18H120V20H90Z\"/><path d=\"M48 17H56V20H48Z\"/></g></svg>",
  "bolt": "<svg viewBox=\"0 2 196 42\" aria-hidden=\"true\"><g fill=\"currentColor\"><path d=\"M3 22Q2 17 7 17L22 18Q34 21 48 23H120V29H62Q53 29 47 35L37 39Q30 41 26 37L21 33L5 35Q2 35 2 32Z\"/><path d=\"M44 18H78V25H44Z\"/><path d=\"M78 19.5L190 21V24L78 25.5Z\"/><path d=\"M40 10H96V15H40Z\"/><path d=\"M88 9L104 6V19L88 16Z\"/><path d=\"M33 8L43 9.5V15.5L33 17Z\"/><path d=\"M62 5H68V10H62Z\"/><path d=\"M50 14H54V19H50Z\"/><path d=\"M80 14H84V19H80Z\"/><path d=\"M53 22L50 30L47 29L50 21Z\"/><path d=\"M46 31A3 3 0 1 0 52 31A3 3 0 1 0 46 31Z\"/></g><path d=\"M60 29Q60 35 66 35H70Q73 35 73 29\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><g fill=\"var(--tile)\"></g></svg>",
  "semi": "<svg viewBox=\"0 4 186 40\" aria-hidden=\"true\"><g fill=\"currentColor\"><path d=\"M4 18L20 19.5Q32 22 40 23H120V29H58L42 30.5Q28 32 16 34.5L5 37Q2 37.5 2 34.5V21Q2 18 4 18Z\"/><path d=\"M40 17H72V24H40Z\"/><path d=\"M70 17.5H118V22.5H70Z\"/><path d=\"M118 18.5H182V22.5H118Z\"/><path d=\"M111 15H117V31H111Z\"/><path d=\"M175 19L177 13H180V19Z\"/><path d=\"M44 13H50V17H44Z\"/><path d=\"M70 29H80V43H70Z\"/></g><path d=\"M56 29Q56 35 62 35H65Q68 35 68 29\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><g fill=\"var(--tile)\"></g></svg>",
@@ -458,8 +493,8 @@ var BL_ICONS={
 (function(){
 'use strict';
 var PREVIEW=!!window.BLAMMER_PREVIEW;
-var KEY=PREVIEW?'blammer-logbook-preview-v16':'blammer-logbook-v1';
-var VERSION='1.6';
+var KEY=PREVIEW?'blammer-logbook-preview-v17':'blammer-logbook-v1';
+var VERSION='1.7';
 
 /* ---------- icons ---------- */
 var I={
@@ -478,6 +513,8 @@ var I={
  range:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>',
  sup:BL_ICONS.suppressor,
  riflebag:BL_ICONS.riflebag,
+ carrier:BL_ICONS.carrier,
+ belt:BL_ICONS.belt,
  wrench:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>'
 };
 
@@ -500,6 +537,7 @@ function blank(){return {version:1,firearms:[],sessions:[],maintenance:[],bags:[
 function fix(d){
   d.sessions=d.sessions||[];d.maintenance=d.maintenance||[];d.bags=d.bags||[];d.suppressors=d.suppressors||[];d.supMaint=d.supMaint||[];
   d.suppressors.forEach(function(x){x.firearms=x.firearms||[]});
+  d.bags.forEach(function(b){(b.rows||[]).forEach(function(r){var nl=BL.RENAMES[r.label],ns=BL.RENAMES[r.sec];if(nl)r.label=nl;if(ns)r.sec=ns;})});
   d.trip=d.trip||{checks:{},bags:[]};d.trip.checks=d.trip.checks||{};d.trip.bags=d.trip.bags||[];
   d.settings=d.settings||{};if(d.settings.showSerial===undefined)d.settings.showSerial=true;
   d.firearms.forEach(function(f){if(!f.type){f.type='rifle';f.style=f.style||'ar';}});
@@ -649,16 +687,41 @@ function trimNum(v){return String(Math.round(v*100)/100)}
 /* ---------- bags ---------- */
 function bagLabel(b){return (BL.BAGTYPES[b.type]||BL.BAGTYPES.range).label}
 function rowIssue(r){
-  if(r.exp){ if(r.exp<=today()) return {lv:'bad',txt:'Expired '+fmtDate(r.exp)}; if(r.exp<=daysFromNow(30)) return {lv:'warn',txt:'Expires '+fmtDate(r.exp)}; }
+  if(r.exp){ var wp=r.kind==='plate'?'Warranty ':''; if(r.exp<=today()) return {lv:'bad',txt:(wp?'Warranty expired ':'Expired ')+fmtDate(r.exp)}; if(r.exp<=daysFromNow(wp?90:30)) return {lv:'warn',txt:wp+(wp?'expires ':'Expires ')+fmtDate(r.exp)}; }
   if(r.consumable&&r.low) return {lv:'warn',txt:'Running low'};
   return null;
 }
 function restockList(){
   var out=[];
-  db.bags.forEach(function(b){(b.rows||[]).forEach(function(r){var is=rowIssue(r);if(is)out.push({bag:b,row:r,issue:is})})});
+  db.bags.forEach(function(b){(b.rows||[]).forEach(function(r){
+    var is=rowIssue(r);if(is)out.push({bag:b,row:r,issue:is,label:r.label});
+    (r.items||[]).forEach(function(it){var i2=rowIssue(it);if(i2)out.push({bag:b,row:r,issue:i2,label:r.label+' \u203a '+it.label})});
+  })});
   return out;
 }
-function bagIconT(t){return t==='med'?I.med:t==='rifle'?'<span class="sil case">'+I.riflebag+'</span>':I.bag}
+function rowWorst(r){var is=rowIssue(r);(r.items||[]).forEach(function(it){var i2=rowIssue(it);if(i2&&(!is||i2.lv==='bad'&&is.lv!=='bad'))is=i2});return is}
+function bagIssues(b){return (b.rows||[]).reduce(function(a,r){return a+(rowIssue(r)?1:0)+(r.items||[]).filter(rowIssue).length},0)}
+function isGear(b){return !!(BL.BAGTYPES[b&&b.type]||{}).gear}
+function pf(v){v=parseFloat(v);return isNaN(v)?null:v}
+function fmtW(v,u){return (Math.round(v*10)/10)+' '+(u||'lb')}
+function gearWeight(b){
+  var base=pf(b.weightEmpty)||0, plates=0, other=0;
+  (b.rows||[]).forEach(function(r){var w=pf(r.weight);if(w){if(r.kind==='plate')plates+=w;else other+=w;}});
+  return {base:base,plates:plates,other:other,est:base+plates+other,actual:pf(b.weightActual),u:b.weightUnit==='kg'?'kg':'lb'};
+}
+function gearSummary(b){
+  var c={plate:0,mags:0,pouch:0,holster:0,item:0};
+  (b.rows||[]).forEach(function(r){var kd=r.kind||'item';if(kd==='mags')c.mags+=n(r.count)||0;else c[kd]=(c[kd]||0)+1});
+  var pl=function(v,w){return v+' '+w+(v===1?'':'s')};
+  var bits=[];
+  if(c.holster)bits.push(pl(c.holster,'holster'));
+  if(c.plate)bits.push(pl(c.plate,'plate'));
+  if(c.mags)bits.push(pl(c.mags,'mag'));
+  if(c.pouch)bits.push(pl(c.pouch,'pouch').replace('pouchs','pouches'));
+  if(c.item)bits.push(pl(c.item,'other item'));
+  return bits.join(' \u00b7 ')||'Nothing added yet';
+}
+function bagIconT(t){return t==='med'?I.med:t==='carrier'?I.carrier:t==='belt'?I.belt:t==='rifle'?'<span class="sil case">'+I.riflebag+'</span>':I.bag}
 function bagIcon(b){return bagIconT(b.type)}
 var BAG_TYPES_KEY={rifle:'rifles',pistol:'pistols',shotgun:'shotguns'};
 function bagAllows(T,f){return !!T[BAG_TYPES_KEY[ftype(f)]]}
@@ -771,14 +834,14 @@ function vHome(){
   var fs=db.firearms;
   var h=bar('Blammer Logbook',{logo:true,right:(canInstall()?'<button class="installbtn" data-act="install">Install</button>':'')+'<button class="ib" data-act="settings" aria-label="Settings">'+I.gear+'</button>'});
   h+='<main class="wrap">';
-  if(PREVIEW) h+='<div class="banner small"><b>Preview with sample data</b>This test copy is separate from your real logbook. Reset the sample data any time in Settings.</div>';
+  if(PREVIEW) h+='<div class="banner small"><b>Preview with Sample Data</b>This test copy is separate from your real logbook. Reset the sample data any time in Settings.</div>';
   var oldest=fs.reduce(function(a,f){return Math.min(a,f.created||Date.now())},Date.now());
   var due=fs.length&&(db.lastBackup?(Date.now()-db.lastBackup)>30*864e5:(Date.now()-oldest)>7*864e5);
-  if(due&&!PREVIEW) h+='<div class="banner small"><b>Back up your logbook</b>'+(db.lastBackup?'Your last backup was over a month ago.':'You haven\'t saved a backup yet.')+' <button class="btn link" data-act="settings">Save one now</button></div>';
+  if(due&&!PREVIEW) h+='<div class="banner small"><b>Back Up Your Logbook</b>'+(db.lastBackup?'Your last backup was over a month ago.':'You haven\'t saved a backup yet.')+' <button class="btn link" data-act="settings">Save one now</button></div>';
   if(!fs.length){
-    h+='<div class="empty">'+I.reticle+'<h3>No firearms yet</h3><p>Add your first blammer to start tracking rounds, parts and cleanings.</p><button class="btn primary" data-act="newFirearm">'+I.plus+'Add firearm</button></div>';
+    h+='<div class="empty">'+I.reticle+'<h3>No Firearms Yet</h3><p>Add your first blammer to start tracking rounds, parts and cleanings.</p><button class="btn primary" data-act="newFirearm">'+I.plus+'Add firearm</button></div>';
   } else {
-    h+='<h2>Your firearms</h2>';
+    h+='<h2>Your Firearms</h2>';
     fs.forEach(function(f){
       h+='<button class="card fcard" data-act="open" data-id="'+f.id+'">'+photoEl(f.photo,'thumb',fIcon(f))+'<div class="grow" style="flex:1;min-width:0"><div class="name">'+esc(f.name)+'</div><div class="small muted ell">'+esc(typeLabel(f))+'</div><div class="small muted ell">'+esc([f.caliber,[f.make,f.model].filter(Boolean).join(' ')].filter(Boolean).join(' \u00b7 ')||'No details yet')+'</div><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span class="num" style="font-weight:700">'+fmt(totalRounds(f))+'</span><span class="small muted">rounds</span>'+pillFor(worst(f))+'</div></div>'+I.chev+'</button>';
     });
@@ -793,16 +856,17 @@ function vHome(){
   if(!db.suppressors.length) h+='<p class="small muted" style="margin:0 0 10px">Track a can\'s round count across every firearm it goes on, plus its cleanings.</p>';
   h+='<button class="btn primary block addbtn" data-act="newSup">'+I.plus+'Add suppressor</button>';
   /* range bags */
-  h+='<h2>Range bags</h2>';
+  h+='<h2>Range Gear</h2>';
   var rs=restockList();
   if(rs.length) h+='<button class="alert warn alertbtn" data-act="essentials">'+I.warn+'<span><b>Restock:</b> '+rs.length+' item'+(rs.length>1?'s':'')+' running low or expiring</span></button>';
   var pr=essentialsProgress();
-  h+='<button class="card fcard" data-act="essentials"><div class="thumb">'+I.list+'</div><div class="grow" style="flex:1;min-width:0"><div class="name">Pre-range checklist</div><div class="small muted">Run through it before every trip</div><div class="meter '+(pr.done===pr.tot?'':'')+'"><i style="width:'+Math.round(pr.done/pr.tot*100)+'%"></i></div><div class="small muted num" style="margin-top:4px">'+pr.done+' of '+pr.tot+' ready</div></div>'+I.chev+'</button>';
+  h+='<button class="card fcard" data-act="essentials"><div class="thumb">'+I.list+'</div><div class="grow" style="flex:1;min-width:0"><div class="name">Pre-Range Checklist</div><div class="small muted">Run through it before every trip</div><div class="meter '+(pr.done===pr.tot?'':'')+'"><i style="width:'+Math.round(pr.done/pr.tot*100)+'%"></i></div><div class="small muted num" style="margin-top:4px">'+pr.done+' of '+pr.tot+' ready</div></div>'+I.chev+'</button>';
   db.bags.forEach(function(b){
-    var cnt=(b.rows||[]).length, iss=(b.rows||[]).filter(rowIssue).length;
-    h+='<button class="card fcard" data-act="openBag" data-bid="'+b.id+'">'+photoEl(b.photo,'thumb',bagIcon(b))+'<div class="grow" style="flex:1;min-width:0"><div class="name">'+esc(b.name)+'</div><div class="small muted">'+esc(bagLabel(b))+'</div><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span class="num" style="font-weight:700">'+cnt+'</span><span class="small muted">items</span>'+(iss?'<span class="pill warn">Restock '+iss+'</span>':'')+'</div></div>'+I.chev+'</button>';
+    var cnt=(b.rows||[]).length, iss=bagIssues(b), gear=isGear(b), w=gear?gearWeight(b):null, wv=w?(w.actual||w.est):0;
+    var stat=gear?(wv?'<span class="num" style="font-weight:700">'+esc(fmtW(wv,w.u))+'</span><span class="small muted">'+(w.actual?'loaded':'est.')+'</span>':''):'<span class="num" style="font-weight:700">'+cnt+'</span><span class="small muted">items</span>';
+    h+='<button class="card fcard" data-act="openBag" data-bid="'+b.id+'">'+photoEl(b.photo,'thumb',bagIcon(b))+'<div class="grow" style="flex:1;min-width:0"><div class="name">'+esc(b.name)+'</div><div class="small muted">'+esc(bagLabel(b))+'</div>'+(gear?'<div class="small muted ell">'+esc(gearSummary(b))+'</div>':'')+'<div style="display:flex;gap:8px;align-items:center;margin-top:6px">'+stat+(iss?'<span class="pill warn">Restock '+iss+'</span>':'')+'</div></div>'+I.chev+'</button>';
   });
-  h+='<button class="btn primary block addbtn" data-act="newBag">'+I.plus+'Add bag</button>';
+  h+='<button class="btn primary block addbtn" data-act="newBag">'+I.plus+'Add gear</button>';
   h+='</main>';
   return h;
 }
@@ -826,7 +890,7 @@ function vFirearm(){
 function tOverview(f){
   var h='', cl=f.checklist||{}, t=ftype(f), s=fstyle(f);
   if(!cl.completedAt&&!cl.dismissed){
-    h+='<div class="banner"><b>New firearm checklist</b><span class="small">Inspection, fasteners, function test, first clean and test fire.</span><div class="row" style="margin-top:10px"><button class="btn primary" data-act="checklist">'+(cl.step>0?'Continue checklist':'Start checklist')+'</button><button class="btn" data-act="dismissChecklist">Not now</button></div></div>';
+    h+='<div class="banner"><b>New Firearm Checklist</b><span class="small">Inspection, fasteners, function test, first clean and test fire.</span><div class="row" style="margin-top:10px"><button class="btn primary" data-act="checklist">'+(cl.step>0?'Continue checklist':'Start checklist')+'</button><button class="btn" data-act="dismissChecklist">Not now</button></div></div>';
   }
   if(f.photo) h+='<img class="hero" src="'+f.photo+'" alt="Photo of '+esc(f.name)+'" style="margin-bottom:12px">';
   var q=n(f.quickInterval)||500, d=n(f.deepInterval)||1000;
@@ -880,8 +944,8 @@ function sessSummary(s){
 }
 function tRange(f){
   var ss=sessionsOf(f.id).slice().sort(function(a,b){return k(a.date,a.created)<k(b.date,b.created)?1:-1});
-  var h='<h2>Range sessions</h2>';
-  if(!ss.length) return h+'<div class="card empty">'+I.range+'<h3>No sessions yet</h3><p>Log each trip to the range. Rounds fired feed every count in the app.</p><button class="btn primary" data-act="newSession">'+I.plus+'Log a session</button></div>';
+  var h='<h2>Range Sessions</h2>';
+  if(!ss.length) return h+'<div class="card empty">'+I.range+'<h3>No Sessions Yet</h3><p>Log each trip to the range. Rounds fired feed every count in the app.</p><button class="btn primary" data-act="newSession">'+I.plus+'Log a session</button></div>';
   h+='<div class="list">';
   ss.forEach(function(s){
     h+='<button class="item" data-act="editSession" data-sid="'+s.id+'"><div class="grow"><div class="t">'+fmtDate(s.date)+(s.time?' <span class="muted small">'+esc(s.time)+'</span>':'')+'</div><div class="s">'+esc(sessSummary(s)||s.notes||'')+'</div></div><div class="rt"><div class="num" style="font-weight:700">'+fmt(s.rounds)+'</div><div class="small muted">rounds</div></div></button>';
@@ -891,7 +955,7 @@ function tRange(f){
 function tMaint(f){
   var ms=maintOf(f.id).slice().sort(function(a,b){return k(a.date,a.created)<k(b.date,b.created)?1:-1});
   var h='<h2>Maintenance</h2>';
-  if(!ms.length) return h+'<div class="card empty">'+I.wrench+'<h3>No maintenance logged</h3><p>Log cleanings and part swaps. Cleaning reminders reset from here.</p><button class="btn primary" data-act="newMaint">'+I.plus+'Log maintenance</button></div>';
+  if(!ms.length) return h+'<div class="card empty">'+I.wrench+'<h3>No Maintenance Logged</h3><p>Log cleanings and part swaps. Cleaning reminders reset from here.</p><button class="btn primary" data-act="newMaint">'+I.plus+'Log maintenance</button></div>';
   h+='<div class="list">';
   ms.forEach(function(m){
     var tags=(m.deep?'<span class="pill ok">Deep clean</span> ':'')+(m.quick&&!m.deep?'<span class="pill ok">Quick clean</span> ':'')+(!m.quick&&!m.deep?'<span class="pill none">Service</span> ':'');
@@ -905,7 +969,7 @@ function tMaint(f){
 /* firearm type picker (step 1 of adding) */
 function vFirearmType(){
   var t=view.t;
-  var h=bar('New firearm',{back:true});
+  var h=bar('New Firearm',{back:true});
   h+='<main class="wrap"><div class="small muted steplbl">Step 1 of 2</div><h3 class="bigq">What kind of firearm is it?</h3><div class="typegrid">';
   Object.keys(BL.TYPES).forEach(function(k2){var T=BL.TYPES[k2];var rep={rifle:'ar',pistol:'striker',shotgun:'pump'}[k2];h+='<button class="typecard'+(t===k2?' on':'')+'" data-act="pickType" data-t="'+k2+'">'+silFor(k2,rep)+'<b>'+T.label+'</b><span>'+T.blurb+'</span></button>'});
   h+='</div>';
@@ -922,7 +986,7 @@ function vFirearmForm(){
   var v=Object.assign({},f||{},view.draft||{});
   var t=ftype(v), s=fstyle(v);
   var defs=intervalsFor(t,s);
-  var h=bar(f?'Edit firearm':'New firearm',{back:true});
+  var h=bar(f?'Edit Firearm':'New Firearm',{back:true});
   var shown=pendingPhoto===undefined?v.photo:pendingPhoto;
   h+='<main class="wrap">'+(f?'':'<div class="small muted steplbl">Step 2 of 2</div>')+'<form data-form="firearm" autocomplete="off"><input type="hidden" name="type" value="'+t+'"><input type="hidden" name="style" value="'+s+'">'+
    '<div class="card"><label>Type</label><div class="chips">'+Object.keys(BL.TYPES).map(function(x){return '<button type="button" class="chip'+(x===t?' on':'')+'" data-act="formType" data-t="'+x+'">'+BL.TYPES[x].label+'</button>'}).join('')+'</div>'+
@@ -938,7 +1002,7 @@ function vFirearmForm(){
     h+='<div class="grid2">'+[fl[i],fl[i+1]].map(function(x){return x?'<div><label for="f-'+x[0]+'">'+x[1]+'</label><input id="f-'+x[0]+'" name="'+x[0]+'" type="text" value="'+esc(v[x[0]])+'"></div>':'<div></div>'}).join('')+'</div>';
   }
   if(db.settings.showSerial) h+='<label for="f-serial">Serial number <span class="opt">optional</span></label><input id="f-serial" name="serial" type="text" value="'+esc(v.serial)+'"><div class="hint">For insurance or theft reports. Stays on this device, but is included in backup files. You can hide this field in Settings.</div>';
-  h+='</div><h2>Round counts</h2><div class="card">'+
+  h+='</div><h2>Round Counts</h2><div class="card">'+
    '<label for="f-start">Rounds fired before this logbook</label><input id="f-start" name="startRounds" type="number" inputmode="numeric" min="0" value="'+esc(isSet(v.startRounds)?v.startRounds:'')+'" placeholder="0 for a brand-new firearm">'+
    '<div class="grid2"><div><label for="f-q">Quick clean every</label><input id="f-q" name="quickInterval" type="number" inputmode="numeric" min="1" value="'+esc(v.quickInterval||defs[0])+'"></div><div><label for="f-d">Deep clean every</label><input id="f-d" name="deepInterval" type="number" inputmode="numeric" min="1" value="'+esc(v.deepInterval||defs[1])+'"></div></div><div class="hint">Rounds. Suggested for '+esc(BL.TYPES[t].styles[s].toLowerCase()+' '+BL.TYPES[t].label.toLowerCase()+'s')+': quick clean every '+fmt(defs[0])+', deep clean every '+fmt(defs[1])+'.</div>'+
    '</div><div class="formactions"><button type="button" class="btn" data-act="back">Cancel</button><button class="btn primary">'+(f?'Save':'Add firearm')+'</button></div>'+
@@ -958,7 +1022,7 @@ function supField(f,cur){
 function vSession(){
   var f=F(view.id); var s=view.sid?db.sessions.filter(function(x){return x.id===view.sid})[0]:null; var v=s||{date:today(),time:nowTime(),optics:f.optic,supId:(function(){var l=lastSupFor(f);return supsFor(f).some(function(x){return x.id===l})?l:''})()};
   var dist=s?sessDist(s):null, grp=s?sessGroup(s):null;
-  var h=bar(s?'Edit session':'Range session',{back:true});
+  var h=bar(s?'Edit Session':'Range Session',{back:true});
   h+='<main class="wrap"><form data-form="session" autocomplete="off"><div class="card">'+
    '<div class="grid2"><div><label for="s-date">Date</label><input id="s-date" name="date" type="date" required value="'+esc(v.date)+'"></div><div><label for="s-time">Time</label><input id="s-time" name="time" type="time" value="'+esc(v.time)+'"></div></div>'+
    '<label for="s-rounds">Rounds fired</label><input id="s-rounds" name="rounds" type="number" inputmode="numeric" min="0" required value="'+esc(v.rounds)+'"'+(s?'':' autofocus')+'>'+
@@ -996,7 +1060,7 @@ var GROUP_HELP='<ol><li>Find the <b>two holes farthest apart</b> in the group.</
 var pickedParts=[];
 function vMaint(){
   var f=F(view.id); var m=view.mid?db.maintenance.filter(function(x){return x.id===view.mid})[0]:null; var v=m||{date:today()};
-  var h=bar(m?'Edit maintenance':'Maintenance',{back:true});
+  var h=bar(m?'Edit Maintenance':'Maintenance',{back:true});
   h+='<main class="wrap"><form data-form="maint" autocomplete="off"><div class="card">'+
    '<label for="m-date">Date</label><input id="m-date" name="date" type="date" required value="'+esc(v.date)+'">'+
    '<label class="check" for="m-quick"><input id="m-quick" name="quick" type="checkbox"'+(v.quick?' checked':'')+'>Quick clean</label>'+
@@ -1067,18 +1131,18 @@ function vChecklist(){
 
 /* ---------- range prep ---------- */
 function vEssentials(){
-  var h=bar('Pre-range checklist',{back:true});
+  var h=bar('Pre-Range Checklist',{back:true});
   h+='<main class="wrap">';
   var rs=restockList();
   if(rs.length){
     h+='<h2>Restock</h2><div class="list">';
-    rs.forEach(function(x){h+='<button class="item" data-act="openRow" data-bid="'+x.bag.id+'" data-rid="'+x.row.id+'"><div class="grow"><div class="t">'+esc(x.row.label)+'</div><div class="s">'+esc(x.bag.name)+'</div></div><span class="pill '+x.issue.lv+'">'+esc(x.issue.txt)+'</span></button>'});
+    rs.forEach(function(x){h+='<button class="item" data-act="openRow" data-bid="'+x.bag.id+'" data-rid="'+x.row.id+'"><div class="grow"><div class="t">'+esc(x.label||x.row.label)+'</div><div class="s">'+esc(x.bag.name)+'</div></div><span class="pill '+x.issue.lv+'">'+esc(x.issue.txt)+'</span></button>'});
     h+='</div>';
   }
-  h+='<h2>Bags for this trip</h2>';
+  h+='<h2>Gear for This Trip</h2>';
   if(db.bags.length){
-    h+='<div class="chips">'+db.bags.map(function(b){return '<button class="chip'+(db.trip.bags.indexOf(b.id)>-1?' on':'')+'" data-act="tripBag" data-bid="'+b.id+'">'+esc(b.name)+'</button>'}).join('')+'</div><p class="small muted">Pick the bags you\'re bringing to add an ammo check for each firearm linked to them.</p>';
-  } else h+='<p class="small muted">Add a bag on the home screen to link firearms and get an ammo check for each one.</p>';
+    h+='<div class="chips">'+db.bags.map(function(b){return '<button class="chip'+(db.trip.bags.indexOf(b.id)>-1?' on':'')+'" data-act="tripBag" data-bid="'+b.id+'">'+esc(b.name)+'</button>'}).join('')+'</div><p class="small muted">Pick the bags and gear you\'re bringing to add an ammo check for each firearm linked to them.</p>';
+  } else h+='<p class="small muted">Add a bag or other gear on the home screen to link firearms and get an ammo check for each one.</p>';
   var pr=essentialsProgress();
   h+='<div class="progline"><span class="num"><b>'+pr.done+'</b> of '+pr.tot+' ready</span><div class="meter"><i style="width:'+Math.round(pr.done/pr.tot*100)+'%"></i></div></div>';
   essentialsItems().forEach(function(g){
@@ -1092,9 +1156,10 @@ function vEssentials(){
 function vBag(){
   var b=B(view.bid); if(!b){view={name:'home',depth:0};return vHome();}
   var T=BL.BAGTYPES[b.type]||BL.BAGTYPES.range;
+  if(T.gear) return vGear(b,T);
   var h=bar(b.name,{back:true,right:'<button class="ib" data-act="editBag" aria-label="Edit bag">'+I.edit+'</button>'});
   h+='<main class="wrap">';
-  if(b.type==='med') h+='<div class="banner"><b>Before you need it</b><span class="small">'+esc(BL.MEDNOTE)+'</span></div>';
+  if(b.type==='med') h+='<div class="banner"><b>Before You Need It</b><span class="small">'+esc(BL.MEDNOTE)+'</span></div>';
   if(b.photo) h+='<img class="hero" src="'+b.photo+'" alt="Photo of '+esc(b.name)+'" style="margin-bottom:12px">';
   if(T.pistols||T.rifles||T.shotguns){
     var fsOf=function(t){return (b.firearms||[]).map(F).filter(function(f){return f&&ftype(f)===t}).map(function(f){return f.name}).join(', ')};
@@ -1126,10 +1191,10 @@ function vBagForm(){
   var v=Object.assign({},b||{},view.draft||{});
   var type=BL.BAGTYPES[v.type]?v.type:'range', T=BL.BAGTYPES[type];
   var shown=pendingPhoto===undefined?v.photo:pendingPhoto;
-  var h=bar(b?'Edit bag':'New bag',{back:true});
+  var h=bar(b?'Edit '+(isGear(v)?'Gear':'Bag'):'New Gear',{back:true});
   h+='<main class="wrap"><form data-form="bag" autocomplete="off"><input type="hidden" name="type" value="'+type+'"><div class="card">'+
-   '<label>Bag type</label><div class="chips">'+Object.keys(BL.BAGTYPES).map(function(x){return '<button type="button" class="chip'+(x===type?' on':'')+'" data-act="bagType" data-t="'+x+'">'+BL.BAGTYPES[x].label+'</button>'}).join('')+'</div>'+
-   '<label for="b-name">Name</label><input id="b-name" name="name" type="text" required value="'+esc(v.name||'')+'" placeholder="'+(type==='med'?'e.g., Range med kit':type==='rifle'?'e.g., Long gun bag':'e.g., Pistol bay bag')+'"'+(b?'':' autofocus')+'>'+
+   '<label>Type</label><div class="chips">'+Object.keys(BL.BAGTYPES).map(function(x){return '<button type="button" class="chip'+(x===type?' on':'')+'" data-act="bagType" data-t="'+x+'">'+BL.BAGTYPES[x].label+'</button>'}).join('')+'</div>'+
+   '<label for="b-name">Name</label><input id="b-name" name="name" type="text" required value="'+esc(v.name||'')+'" placeholder="'+({med:'e.g., Range med kit',rifle:'e.g., Long gun bag',carrier:'e.g., Plate carrier',belt:'e.g., Battle belt'}[type]||'e.g., Pistol bay bag')+'"'+(b?'':' autofocus')+'>'+
    '<label>Photo</label><div class="photo-pick" id="photoBox">'+photoPicker(shown,bagIconT(type))+'</div><input id="f-photo" type="file" accept="image/*" hidden>';
   var pick=function(t,label){
     var fs=db.firearms.filter(function(f){return ftype(f)===t});
@@ -1137,16 +1202,23 @@ function vBagForm(){
     return '<label>'+label+'</label><div class="chips">'+fs.map(function(f){return '<button type="button" class="chip'+(pickedBagFirearms.indexOf(f.id)>-1?' on':'')+'" data-act="bagFirearm" data-id="'+f.id+'">'+esc(f.name)+'</button>'}).join('')+'</div>';
   };
   if(T.rifles) h+=pick('rifle','Rifle(s) in this bag');
-  if(T.pistols) h+=pick('pistol','Pistol(s) in this bag');
+  if(T.pistols) h+=pick('pistol',T.gear?'Pistol(s) carried on it':'Pistol(s) in this bag');
   if(T.shotguns) h+=pick('shotgun','Shotgun(s) in this bag');
   if(T.rifles||T.pistols||T.shotguns) h+='<div class="hint">Linked firearms get their own ammo check on the pre-range checklist.</div>';
-  if(!b) h+='<label class="check" for="b-blank" style="margin-top:10px"><input id="b-blank" name="blank" type="checkbox"'+(v.blank?' checked':'')+'>Start blank (skip the suggested list)</label>';
-  h+='</div><div class="formactions"><button type="button" class="btn" data-act="back">Cancel</button><button class="btn primary">'+(b?'Save':'Add bag')+'</button></div>'+
-   (b?'<button type="button" class="btn danger block" style="margin-top:22px" data-act="deleteBag">Delete bag</button>':'')+'</form></main>';
+  if(T.gear){
+    var wu=v.weightUnit==='kg'?'kg':'lb';
+    h+='<label>Weight unit</label><div class="seg wide">'+['lb','kg'].map(function(x){return '<button type="button" class="'+(x===wu?'on':'')+'" data-act="gearUnit" data-u="'+x+'">'+x+'</button>'}).join('')+'</div><input type="hidden" name="weightUnit" value="'+wu+'">'+
+     '<div class="grid2"><div><label for="b-we">Empty '+(type==='belt'?'belt':'carrier')+' ('+wu+')</label><input id="b-we" name="weightEmpty" type="number" inputmode="decimal" step="any" min="0" value="'+esc(v.weightEmpty)+'" placeholder="Optional"></div><div><label for="b-wa">Weighed loaded ('+wu+')</label><input id="b-wa" name="weightActual" type="number" inputmode="decimal" step="any" min="0" value="'+esc(v.weightActual)+'" placeholder="Optional"></div></div>'+
+     '<div class="hint">The app adds the empty weight to your plate and pouch weights for an estimate. If you put it on a scale fully loaded, enter that and it shows instead.</div>';
+  }
+  if(!b) h+='<label class="check" for="b-blank" style="margin-top:10px"><input id="b-blank" name="blank" type="checkbox"'+(v.blank?' checked':'')+'>'+(T.gear?'Start blank (skip the starting layout)':'Start blank (skip the suggested list)')+'</label>';
+  h+='</div><div class="formactions"><button type="button" class="btn" data-act="back">Cancel</button><button class="btn primary">'+(b?'Save':(T.gear?'Add gear':'Add bag'))+'</button></div>'+
+   (b?'<button type="button" class="btn danger block" style="margin-top:22px" data-act="deleteBag">Delete '+(isGear(b)?'gear':'bag')+'</button>':'')+'</form></main>';
   return h;
 }
 function vBagRow(){
   var b=B(view.bid); if(!b){view={name:'home',depth:0};return vHome();}
+  if(isGear(b)) return vGearRow(b);
   var r=view.rid?(b.rows||[]).filter(function(x){return x.id===view.rid})[0]:null; var v=r||{sec:view.sec||'Other'};
   var secs=(BL.BAGSECS[b.type]||[]).slice(); (b.rows||[]).forEach(function(x){if(secs.indexOf(x.sec)<0)secs.push(x.sec)});
   var h=bar(r?r.label:'Add item',{back:true});
@@ -1161,6 +1233,104 @@ function vBagRow(){
    '<div class="hint">Items that are running low, expired or expiring within 30 days show up as restock reminders.</div>'+
    '</div><div class="formactions"><button type="button" class="btn" data-act="back">Cancel</button><button class="btn primary">Save item</button></div>'+
    (r?'<button type="button" class="btn danger block" style="margin-top:22px" data-act="deleteRow">Remove item</button>':'')+'</form></main>';
+  return h;
+}
+
+/* ---------- plate carrier / belt ---------- */
+function gearLocs(b){var l=(BL.GEARLOCS[b.type]||[]).slice();(b.rows||[]).forEach(function(r){if(r.sec&&l.indexOf(r.sec)<0)l.push(r.sec)});return l}
+function gearRowSub(b,r){
+  var kd=r.kind||'item', f;
+  if(kd==='plate') return [r.value,r.level,r.material,r.cut].filter(Boolean).join(' · ')||'Tap to add plate details';
+  if(kd==='mags') return r.value||(n(r.count)?'':'Tap to set how many');
+  if(kd==='holster'){f=F(r.firearmId);return [f&&f.name,r.value].filter(Boolean).join(' · ')||'Tap to add details';}
+  if(kd==='pouch'){var it=(r.items||[]);return [r.value,it.length?it.length+' item'+(it.length>1?'s':'')+': '+it.map(function(x){return x.label}).join(', '):''].filter(Boolean).join(' · ')||'Tap to add what\'s in it';}
+  return r.value||'';
+}
+function vGear(b,T){
+  var u=b.weightUnit==='kg'?'kg':'lb';
+  var h=bar(b.name,{back:true,right:'<button class="ib" data-act="editBag" aria-label="Edit">'+I.edit+'</button>'});
+  h+='<main class="wrap">';
+  if(b.photo) h+='<img class="hero" src="'+b.photo+'" alt="Photo of '+esc(b.name)+'" style="margin-bottom:12px">';
+  var w=gearWeight(b), any=w.est>0||w.actual;
+  h+='<div class="stats"><div class="card stat"><div class="v">'+(any?esc(fmtW(w.actual||w.est,u)):'—')+'</div><div class="l">'+(w.actual?'Loaded weight (weighed)':'Loaded weight (est.)')+'</div></div><div class="card stat"><div class="v" style="font-size:18px;line-height:1.25">'+esc(gearSummary(b))+'</div><div class="l">On it</div></div></div>';
+  if(any) h+='<button class="card kvbtn" data-act="editBag" style="margin-top:10px"><dl class="kv">'+kvRows([[b.type==='belt'?'Empty belt':'Empty carrier',w.base?fmtW(w.base,u):''],['Plates',w.plates?fmtW(w.plates,u):''],['Pouches and gear',w.other?fmtW(w.other,u):''],['Estimated total',w.est?fmtW(w.est,u):''],['Weighed loaded',w.actual?fmtW(w.actual,u):'']].filter(function(x,i){return x[1]||i>=3||(i===1&&b.type==='carrier')}))+'</dl></button>';
+  else h+='<p class="small muted">Add weights to the '+(b.type==='belt'?'belt':'carrier')+' and its items (tap Edit or any item) to get a loaded weight.</p>';
+  var fsOf=function(t){return (b.firearms||[]).map(F).filter(function(f){return f&&ftype(f)===t}).map(function(f){return f.name}).join(', ')};
+  var frows=[['Rifle(s)',T.rifles&&fsOf('rifle')],['Pistol(s)',T.pistols&&fsOf('pistol')],['Shotgun(s)',T.shotguns&&fsOf('shotgun')]].filter(function(r){return r[1]});
+  h+='<h2>Firearms</h2><button class="card kvbtn" data-act="editBag">'+(frows.length?'<dl class="kv">'+kvRows(frows)+'</dl>':'<span class="small muted" style="display:block;padding:12px 14px">None linked. Tap to link the pistol you carry on it.</span>')+'</button>';
+  var locs=gearLocs(b), empty=[];
+  locs.forEach(function(loc){
+    var rows=(b.rows||[]).filter(function(r){return r.sec===loc});
+    if(!rows.length){empty.push(loc);return;}
+    h+='<h2>'+esc(loc)+'</h2><div class="list">';
+    rows.forEach(function(r){
+      var is=rowWorst(r), wt=pf(r.weight), kd=r.kind||'item';
+      var right=kd==='mags'&&n(r.count)?'<div class="rt"><div class="num" style="font-weight:700">'+n(r.count)+'</div><div class="small muted">mags</div></div>':(wt?'<div class="rt"><div class="num" style="font-weight:700">'+esc(fmtW(wt,u))+'</div></div>':'');
+      h+='<div class="brow"><button class="bmain gmain" data-act="openRow" data-bid="'+b.id+'" data-rid="'+r.id+'"><span class="blabel">'+esc(r.label)+(r.clock?' <span class="clk">@ '+esc(r.clock)+'</span>':'')+'</span><span class="bval">'+esc(gearRowSub(b,r))+'</span><span class="bmeta">'+(r.exp&&!is?'<span class="pill none">'+(kd==='plate'?'Warranty expires ':'Exp ')+fmtDate(r.exp)+'</span>':'')+(is?'<span class="pill '+is.lv+'">'+esc(is.txt)+'</span>':'')+'</span></button>'+right+
+        (r.consumable?'<button class="lowbtn'+(r.low?' on':'')+'" data-act="toggleLow" data-rid="'+r.id+'" aria-pressed="'+(r.low?'true':'false')+'">'+(r.low?'Low':'Stocked')+'</button>':'')+'</div>';
+    });
+    h+='<button class="addrow" data-act="addRow" data-sec="'+esc(loc)+'">'+I.plus+'Add to '+esc(loc)+'</button></div>';
+  });
+  h+='<h2>Add Somewhere Else</h2><div class="chips">'+empty.map(function(loc){return '<button class="chip" data-act="addRow" data-sec="'+esc(loc)+'">'+I.plus+esc(loc)+'</button>'}).join('')+'<button class="chip" data-act="addRow" data-sec="">'+I.plus+'Custom Spot</button></div>';
+  if(b.type==='carrier') h+='<div class="alert warn" style="margin-top:18px">'+I.warn+'<span>'+esc(BL.PLATE_NOTE)+'</span></div>';
+  h+='<p class="small muted">Keep it simple (2 plates, 4 mags) or tap any item to add details. Plates expiring within 90 days and pouch items that are low or expiring show up as restock reminders.</p>';
+  return h+'</main>';
+}
+function gearDraft(form){
+  var d=readForm(form), o={};
+  ['kind','label','sec','clock','value','level','material','cut','weight','made','exp','count','firearmId'].forEach(function(x){o[x]=(d[x]||'').trim?(d[x]||'').trim():d[x]});
+  o.consumable=!!d.consumable; o.low=!!d.low;
+  var idx=[];Object.keys(d).forEach(function(key){var m=key.match(/^si_label_(\d+)$/);if(m)idx.push(+m[1])});idx.sort(function(a,b){return a-b});
+  o.items=idx.map(function(i){return {id:d['si_id_'+i]||uid(),label:(d['si_label_'+i]||'').trim(),value:(d['si_value_'+i]||'').trim(),exp:d['si_exp_'+i]||'',consumable:!!d['si_cons_'+i],low:!!d['si_low_'+i]}});
+  return o;
+}
+function vGearRow(b){
+  var r=view.rid?(b.rows||[]).filter(function(x){return x.id===view.rid})[0]:null;
+  var locs=gearLocs(b);
+  var v=Object.assign({},r||{sec:view.sec===undefined?locs[0]:view.sec,kind:'item'},view.draft||{});
+  var kd=BL.GEARKINDS[v.kind]?v.kind:'item', u=b.weightUnit==='kg'?'kg':'lb';
+  var dl=function(id,list){return '<datalist id="'+id+'">'+list.map(function(x){return '<option value="'+esc(x)+'">'}).join('')+'</datalist>'};
+  var h=bar(r?r.label:'Add to '+(b.type==='belt'?'Belt':'Carrier'),{back:true});
+  h+='<main class="wrap"><form data-form="gearRow" autocomplete="off"><input type="hidden" name="kind" value="'+kd+'"><div class="card">'+
+   '<label>What is it?</label><div class="chips">'+Object.keys(BL.GEARKINDS).map(function(x){return '<button type="button" class="chip'+(x===kd?' on':'')+'" data-act="gearKind" data-k="'+x+'">'+BL.GEARKINDS[x]+'</button>'}).join('')+'</div>'+
+   '<label for="g-label">Name</label><input id="g-label" name="label" type="text" required value="'+esc(v.label)+'" placeholder="'+({plate:'e.g., Front plate',mags:'e.g., Triple mag pouch',pouch:'e.g., IFAK',holster:'e.g., Holster',item:'e.g., Chem light'}[kd])+'"'+(kd==='pouch'?' list="pouchList"':'')+(r?'':' autofocus')+'>'+(kd==='pouch'?dl('pouchList',BL.POUCH_NAMES):'')+
+   '<div class="grid2"><div><label for="g-sec">Location</label><input id="g-sec" name="sec" type="text" list="locList" value="'+esc(v.sec)+'" placeholder="e.g., Cummerbund">'+dl('locList',locs)+'</div>'+
+   (b.type==='belt'?'<div><label for="g-clock">Clock position <span class="opt">optional</span></label><input id="g-clock" name="clock" type="text" value="'+esc(v.clock)+'" placeholder="e.g., 3:00"></div>':'<div><label for="g-w">Weight ('+u+')</label><input id="g-w" name="weight" type="number" inputmode="decimal" step="any" min="0" value="'+esc(v.weight)+'" placeholder="Optional"></div>')+'</div>'+
+   (b.type==='belt'?'<label for="g-w">Weight ('+u+')</label><input id="g-w" name="weight" type="number" inputmode="decimal" step="any" min="0" value="'+esc(v.weight)+'" placeholder="Optional">':'');
+  if(kd==='plate'){
+    h+='<label for="g-val">Make / model</label><input id="g-val" name="value" type="text" value="'+esc(v.value)+'" placeholder="e.g., Hesco 3810">'+
+     '<div class="grid2"><div><label for="g-lv">Protection level</label><input id="g-lv" name="level" type="text" list="lvList" value="'+esc(v.level)+'" placeholder="e.g., Level III+">'+dl('lvList',BL.PLATE_LEVELS)+'</div><div><label for="g-mat">Material</label><input id="g-mat" name="material" type="text" list="matList" value="'+esc(v.material)+'" placeholder="e.g., Ceramic">'+dl('matList',BL.PLATE_MATERIALS)+'</div></div>'+
+     '<label for="g-cut">Size / cut</label><input id="g-cut" name="cut" type="text" list="cutList" value="'+esc(v.cut)+'" placeholder="e.g., 10 × 12 in. shooters cut">'+dl('cutList',BL.PLATE_CUTS)+
+     '<div class="grid2"><div><label for="g-made">Manufactured</label><input id="g-made" name="made" type="date" value="'+esc(v.made)+'"></div><div><label for="g-exp">Warranty expires</label><input id="g-exp" name="exp" type="date" value="'+esc(v.exp)+'"></div></div>'+
+     '<div class="hint">Many ceramic and PE plates carry about a 5-year warranty from the manufacture date on the label; steel often lasts longer. You\'ll get a reminder 90 days before the warranty expires. Levels: III/III+/IV are the older NIJ ratings; RF1–RF3 are the newer ones.</div>';
+  } else if(kd==='mags'){
+    h+='<div class="grid2"><div><label for="g-cnt">How many mags</label><input id="g-cnt" name="count" type="number" inputmode="numeric" min="0" value="'+esc(v.count)+'" placeholder="e.g., 3"></div><div><label for="g-val">What\'s in it</label><input id="g-val" name="value" type="text" value="'+esc(v.value)+'" placeholder="e.g., PMAG 30, loaded"></div></div>';
+  } else if(kd==='holster'){
+    h+='<label for="g-fa">Firearm</label><select id="g-fa" name="firearmId"><option value="">None</option>'+db.firearms.filter(function(f){return ftype(f)==='pistol'||f.id===v.firearmId}).map(function(f){return '<option value="'+f.id+'"'+(v.firearmId===f.id?' selected':'')+'>'+esc(f.name)+'</option>'}).join('')+'</select>'+
+     '<label for="g-val">Make / model</label><input id="g-val" name="value" type="text" value="'+esc(v.value)+'" placeholder="e.g., Safariland 6354DO">'+
+     '<div class="hint">Picking a pistol also links it to this '+(b.type==='belt'?'belt':'carrier')+' for the pre-range ammo check.</div>';
+  } else if(kd==='pouch'){
+    h+='<label for="g-val">Make / model</label><input id="g-val" name="value" type="text" value="'+esc(v.value)+'" placeholder="e.g., Blue Force Gear Micro Trauma Kit">';
+  } else {
+    h+='<label for="g-val">Details</label><input id="g-val" name="value" type="text" value="'+esc(v.value)+'" placeholder="Brand, model, size…">'+
+     '<label class="check" for="g-cons" style="margin-top:8px"><input id="g-cons" name="consumable" type="checkbox"'+(v.consumable?' checked':'')+'>Consumable (gets used up)</label>'+
+     '<label class="check" for="g-low" style="border-top:1px solid var(--line)"><input id="g-low" name="low" type="checkbox"'+(v.low?' checked':'')+'>Running low</label>'+
+     '<label for="g-exp">Expiration date <span class="opt">optional</span></label><input id="g-exp" name="exp" type="date" value="'+esc(v.exp)+'">';
+  }
+  h+='</div>';
+  if(kd==='pouch'){
+    var its=v.items||[];
+    h+='<h2>What\'s in It</h2><div class="card">';
+    if(!its.length) h+='<p class="small muted" style="margin:0 0 6px">Optional. List the contents to track expiration dates and restocking, e.g. tourniquet, gauze, chest seals.</p>';
+    its.forEach(function(it,i){
+      h+='<div class="subitem"><input type="hidden" name="si_id_'+i+'" value="'+esc(it.id)+'"><div class="grid2"><div><label for="si-l-'+i+'">Item</label><input id="si-l-'+i+'" name="si_label_'+i+'" type="text" value="'+esc(it.label)+'" placeholder="e.g., Tourniquet"></div><div><label for="si-v-'+i+'">Details</label><input id="si-v-'+i+'" name="si_value_'+i+'" type="text" value="'+esc(it.value)+'" placeholder="e.g., CAT Gen 7"></div></div>'+
+        '<div class="grid2"><div><label for="si-e-'+i+'">Expires</label><input id="si-e-'+i+'" name="si_exp_'+i+'" type="date" value="'+esc(it.exp)+'"></div><div class="subchecks"><label class="check"><input name="si_cons_'+i+'" type="checkbox"'+(it.consumable?' checked':'')+'>Consumable</label><label class="check"><input name="si_low_'+i+'" type="checkbox"'+(it.low?' checked':'')+'>Running low</label></div></div>'+
+        '<button type="button" class="btn link" data-act="rmSub" data-i="'+i+'">Remove</button></div>';
+    });
+    h+='<button type="button" class="addrow" data-act="addSub">'+I.plus+'Add item</button></div>';
+  }
+  h+='<div class="formactions"><button type="button" class="btn" data-act="back">Cancel</button><button class="btn primary">Save</button></div>'+
+   (r?'<button type="button" class="btn danger block" style="margin-top:22px" data-act="deleteRow">Remove from '+(b.type==='belt'?'belt':'carrier')+'</button>':'')+'</form></main>';
   return h;
 }
 
@@ -1181,7 +1351,7 @@ function vSup(){
   h+='<div class="row" style="margin-top:12px"><button class="btn" data-act="newSupMaint">'+I.wrench+'Log maintenance</button></div>';
   /* breakdown */
   var br=supBreakdown(x);
-  h+='<h2>Rounds by firearm</h2>';
+  h+='<h2>Rounds by Firearm</h2>';
   if(!br.length&&!n(x.startRounds)) h+='<div class="card pad small muted">No suppressed rounds yet. When you log a range session on a firearm this can mounts on, flip on <b>Suppressed</b> and the rounds count here too.</div>';
   else {
     h+='<div class="list">';
@@ -1216,7 +1386,7 @@ function vSupForm(){
   var x=view.xid?SP(view.xid):null;
   var v=Object.assign({},x||{},view.draft||{});
   var shown=pendingPhoto===undefined?v.photo:pendingPhoto;
-  var h=bar(x?'Edit suppressor':'New suppressor',{back:true});
+  var h=bar(x?'Edit Suppressor':'New Suppressor',{back:true});
   h+='<main class="wrap"><form data-form="sup" autocomplete="off"><div class="card">'+
    '<label for="x-name">Name</label><input id="x-name" name="name" type="text" required value="'+esc(v.name)+'" placeholder="e.g., The Hush Puppy"'+(x?'':' autofocus')+'>'+
    '<label>Photo</label><div class="photo-pick" id="photoBox">'+photoPicker(shown,supIcon())+'</div><input id="f-photo" type="file" accept="image/*" hidden>'+
@@ -1224,10 +1394,10 @@ function vSupForm(){
    '<div class="grid2"><div><label for="x-make">Make</label><input id="x-make" name="make" type="text" value="'+esc(v.make)+'"></div><div><label for="x-model">Model</label><input id="x-model" name="model" type="text" value="'+esc(v.model)+'"></div></div>'+
    '<label for="x-pur">Purchased</label><input id="x-pur" name="purchased" type="date" value="'+esc(v.purchased)+'">';
   if(db.settings.showSerial) h+='<label for="x-serial">Serial number <span class="opt">optional</span></label><input id="x-serial" name="serial" type="text" value="'+esc(v.serial)+'"><div class="hint">Stays on this device, but is included in backup files.</div>';
-  h+='</div><h2>Mounts on</h2><div class="card">';
+  h+='</div><h2>Mounts On</h2><div class="card">';
   if(db.firearms.length) h+='<div class="chips">'+db.firearms.map(function(f){return '<button type="button" class="chip'+(pickedSupFirearms.indexOf(f.id)>-1?' on':'')+'" data-act="supFirearm" data-id="'+f.id+'">'+esc(f.name)+'</button>'}).join('')+'</div><div class="hint">These firearms get a <b>Suppressed</b> switch on their range sessions, and it remembers your last choice.</div>';
   else h+='<p class="small muted" style="margin:0">Add a firearm first, then link it here.</p>';
-  h+='</div><h2>Round count</h2><div class="card">'+
+  h+='</div><h2>Round Count</h2><div class="card">'+
    '<label for="x-start">Rounds through it before this logbook</label><input id="x-start" name="startRounds" type="number" inputmode="numeric" min="0" value="'+esc(isSet(v.startRounds)?v.startRounds:'')+'" placeholder="0 for a new can">'+
    '<div class="grid2"><div><label for="x-ci">Clean every (rounds)</label><input id="x-ci" name="cleanInterval" type="number" inputmode="numeric" min="0" value="'+esc(v.cleanInterval||'')+'" placeholder="Optional"></div><div><label for="x-life">Rated life (rounds)</label><input id="x-life" name="ratedLife" type="number" inputmode="numeric" min="0" value="'+esc(v.ratedLife||'')+'" placeholder="Optional"></div></div>'+
    '<div class="hint">Check your maker\'s manual. Sealed centerfire cans often need little cleaning; rimfire and take-apart cans are often cleaned every 500–1,000 rounds. Leave blank for no reminder.</div>'+
@@ -1239,7 +1409,7 @@ function vSupForm(){
 function vSupMaint(){
   var x=SP(view.xid); if(!x){view={name:'home',depth:0};return vHome();}
   var m=view.mid?db.supMaint.filter(function(y){return y.id===view.mid})[0]:null; var v=m||{date:today(),cleaned:true};
-  var h=bar(m?'Edit maintenance':'Suppressor maintenance',{back:true});
+  var h=bar(m?'Edit Maintenance':'Suppressor Maintenance',{back:true});
   h+='<main class="wrap"><form data-form="supMaint" autocomplete="off"><div class="card">'+
    '<label for="sm-date">Date</label><input id="sm-date" name="date" type="date" required value="'+esc(v.date)+'">'+
    '<label class="check" for="sm-clean"><input id="sm-clean" name="cleaned" type="checkbox"'+(v.cleaned?' checked':'')+'>Cleaned (resets the cleaning reminder)</label>'+
@@ -1258,12 +1428,12 @@ function vSettings(){
   var count=db.firearms.length, ss=db.sessions.length, ms=db.maintenance.length;
   h+='<main class="wrap">';
   h+='<div class="card pad"><b>Your data stays on this device.</b><p class="small muted" style="margin:6px 0 0">Nothing is uploaded anywhere. That also means clearing your browser data or losing the device erases it, so save a backup file now and then and keep a copy somewhere safe.</p></div>';
-  h+='<h2>On this device</h2><div class="card"><dl class="kv"><dt>Firearms</dt><dd class="num">'+count+'</dd><dt>Range sessions</dt><dd class="num">'+ss+'</dd><dt>Maintenance entries</dt><dd class="num">'+ms+'</dd><dt>Suppressors</dt><dd class="num">'+db.suppressors.length+'</dd><dt>Bags</dt><dd class="num">'+db.bags.length+'</dd><dt>Last backup</dt><dd>'+(db.lastBackup?fmtDate(localDate(new Date(db.lastBackup))):'<span class="muted">Never</span>')+'</dd></dl></div>';
-  h+='<h2>Backup file</h2><div class="row"><button class="btn primary" data-act="export">Save backup</button><label class="btn" for="importFile" style="margin:0;color:var(--text)">Restore backup</label></div><input type="file" id="importFile" accept="application/json,.json" hidden>';
+  h+='<h2>On This Device</h2><div class="card"><dl class="kv"><dt>Firearms</dt><dd class="num">'+count+'</dd><dt>Range sessions</dt><dd class="num">'+ss+'</dd><dt>Maintenance entries</dt><dd class="num">'+ms+'</dd><dt>Suppressors</dt><dd class="num">'+db.suppressors.length+'</dd><dt>Range gear</dt><dd class="num">'+db.bags.length+'</dd><dt>Last backup</dt><dd>'+(db.lastBackup?fmtDate(localDate(new Date(db.lastBackup))):'<span class="muted">Never</span>')+'</dd></dl></div>';
+  h+='<h2>Backup File</h2><div class="row"><button class="btn primary" data-act="export">Save backup</button><label class="btn" for="importFile" style="margin:0;color:var(--text)">Restore backup</label></div><input type="file" id="importFile" accept="application/json,.json" hidden>';
   if(PREVIEW) h+='<p class="small muted">Saving files is blocked in this preview. It works in the installed app.</p>';
   h+='<p class="small muted">Restoring lets you <b>merge</b> a backup into this device (to combine your phone and PC logs) or <b>replace</b> everything (to move to a new phone).</p>';
   h+='<h2>Privacy</h2><div class="card pad"><label class="check" for="set-serial" style="padding-top:0"><input id="set-serial" type="checkbox" data-set="serial"'+(db.settings.showSerial?' checked':'')+'>Show serial number field</label><p class="small muted" style="margin:0">Serial numbers are optional, for insurance or theft reports. They stay on this device but are included in backup files. Turn this off to hide the field; you\'ll be asked whether to delete any already saved.</p></div>';
-  h+='<h2>Install on your phone</h2><div class="card pad small"><p style="margin:0 0 8px"><b>Android (Chrome):</b> menu \u22ee, then Install app or Add to Home screen.</p><p style="margin:0"><b>iPhone (Safari):</b> Share button, then Add to Home Screen. Always open it from the icon; data saved in Safari\'s tab and in the icon are kept separately.</p></div>';
+  h+='<h2>Install on Your Phone</h2><div class="card pad small"><p style="margin:0 0 8px"><b>Android (Chrome):</b> menu \u22ee, then Install app or Add to Home screen.</p><p style="margin:0"><b>iPhone (Safari):</b> Share button, then Add to Home Screen. Always open it from the icon; data saved in Safari\'s tab and in the icon are kept separately.</p></div>';
   h+='<h2>Support Blammer Logbook</h2><div class="card pad support"><p style="margin:0 0 12px">Blammer Logbook is free, with no ads and no accounts. If it\'s saved you a headache (or a gas ring), you can buy a round to help keep it that way.</p><a class="btn primary block" href="https://ko-fi.com/blammerlogbook" target="_blank" rel="noopener">Buy a Round on Ko-fi</a><p class="small muted" style="margin:10px 0 0">Opens ko-fi.com in your browser. Totally optional; the app stays free either way.</p><p class="ainote">Designed by a beginner shooter who wanted a better way to track his gear, built with the help of AI. If you\'d rather not support AI-assisted work, that\'s completely fine; the app is free for everyone either way.</p></div>';
   if(PREVIEW) h+='<h2>Preview</h2><button class="btn block" data-act="resetSample">Reset sample data</button>';
   h+='<p class="small muted" style="margin-top:24px">Blammer Logbook v'+VERSION+' \u00b7 Built with AI assistance. Tips are always optional.</p></main>';
@@ -1320,8 +1490,17 @@ document.addEventListener('click',function(e){
     case 'editBag': var eb=B(view.bid); pendingPhoto=undefined; pickedBagFirearms=(eb.firearms||[]).slice(); go({name:'bagForm',bid:view.bid}); break;
     case 'bagType': var bd=readForm(el.closest('form')); bd.type=el.dataset.t; bd.blank=!!bd.blank; view.draft=bd; keepView(); render(); break;
     case 'bagFirearm': var bi=pickedBagFirearms.indexOf(el.dataset.id); if(bi>-1)pickedBagFirearms.splice(bi,1);else pickedBagFirearms.push(el.dataset.id); el.classList.toggle('on'); break;
-    case 'deleteBag': var db1=B(view.bid); ask('Delete '+db1.name+'?','This removes the bag and its item list. Your firearms aren\'t affected.','Delete',true).then(function(ok){if(!ok)return;tomb(db1.id);db.bags=db.bags.filter(function(x){return x.id!==db1.id});db.trip.bags=db.trip.bags.filter(function(x){return x!==db1.id});save();view={name:'home',depth:0};keepView();render(true);toast('Bag deleted')}); break;
+    case 'deleteBag': var db1=B(view.bid); ask('Delete '+db1.name+'?','This removes it and its item list. Your firearms aren\'t affected.','Delete',true).then(function(ok){if(!ok)return;tomb(db1.id);db.bags=db.bags.filter(function(x){return x.id!==db1.id});db.trip.bags=db.trip.bags.filter(function(x){return x!==db1.id});save();view={name:'home',depth:0};keepView();render(true);toast('Bag deleted')}); break;
     case 'openRow': go({name:'bagRow',bid:el.dataset.bid,rid:el.dataset.rid}); break;
+    case 'gearKind': case 'addSub': case 'rmSub':
+      var gdr=gearDraft(el.closest('form'));
+      if(a==='gearKind') gdr.kind=el.dataset.k;
+      if(a==='addSub') gdr.items.push({id:uid(),label:'',value:'',exp:'',consumable:false,low:false});
+      if(a==='rmSub') gdr.items.splice(+el.dataset.i,1);
+      view.draft=gdr; keepView(); var gy=window.scrollY; render(); window.scrollTo(0,gy);
+      if(a==='addSub'){var last=root.querySelectorAll('[name^="si_label_"]');if(last.length)last[last.length-1].focus();}
+      break;
+    case 'gearUnit': var gu=readForm(el.closest('form')); gu.weightUnit=el.dataset.u; gu.blank=!!gu.blank; view.draft=gu; keepView(); render(); break;
     case 'addRow': go({name:'bagRow',bid:view.bid,sec:el.dataset.sec}); break;
     case 'toggleLow': var b2=B(view.bid), r2=(b2.rows||[]).filter(function(x){return x.id===el.dataset.rid})[0]; if(r2){r2.low=!r2.low;touch(b2);save();render();} break;
     case 'deleteRow': var b3=B(view.bid); ask('Remove this item?','It will be removed from '+b3.name+'.','Remove',true).then(function(ok){if(!ok)return;b3.rows=b3.rows.filter(function(x){return x.id!==view.rid});touch(b3);save();back();toast('Item removed')}); break;
@@ -1447,17 +1626,18 @@ document.addEventListener('submit',function(e){
     if(!d.name){toast('Give the bag a name');return;}
     var b=view.bid?B(view.bid):null, bt=BL.BAGTYPES[d.type]?d.type:'range';
     if(!b){
-      b={id:uid(),created:Date.now(),rows:d.blank?[]:(BL.BAGROWS[bt]||[]).map(function(x){return {id:uid(),sec:x[0],label:x[1],hint:x[2],value:'',consumable:x[3].indexOf('c')>-1,low:false,exp:''}})};
+      b={id:uid(),created:Date.now(),rows:d.blank?[]:BL.BAGTYPES[bt].gear?(BL.GEARROWS[bt]||[]).map(function(x){return {id:uid(),sec:x[0],kind:x[1],label:x[2],count:x[3]||'',value:'',consumable:false,low:false,exp:''}}):(BL.BAGROWS[bt]||[]).map(function(x){return {id:uid(),sec:x[0],label:x[1],hint:x[2],value:'',consumable:x[3].indexOf('c')>-1,low:false,exp:''}})};
       db.bags.push(b);
     }
     b.type=bt; b.name=d.name;
     var T=BL.BAGTYPES[bt];
     b.firearms=pickedBagFirearms.filter(function(id){var ff=F(id);return ff&&bagAllows(T,ff)});
+    if(T.gear){b.weightUnit=d.weightUnit==='kg'?'kg':'lb';b.weightEmpty=isSet(d.weightEmpty)?pf(d.weightEmpty):'';b.weightActual=isSet(d.weightActual)?pf(d.weightActual):'';}
     if(pendingPhoto!==undefined) b.photo=pendingPhoto||'';
     touch(b);
     if(!save())return;
     pendingPhoto=undefined;
-    if(!view.bid){view={name:'home',depth:0};keepView();go({name:'bag',bid:b.id});toast('Bag added');}
+    if(!view.bid){view={name:'home',depth:0};keepView();go({name:'bag',bid:b.id});toast(T.gear?'Gear added':'Bag added');}
     else {back();toast('Saved');}
   }
   if(type==='sup'){
@@ -1480,6 +1660,21 @@ document.addEventListener('submit',function(e){
     sm.date=d.date; sm.cleaned=!!d.cleaned; sm.partsReplaced=d.partsReplaced||''; sm.products=d.products||''; sm.notes=d.notes||'';
     touch(sm);
     if(save()){ back(); toast('Maintenance saved'); }
+  }
+  if(type==='gearRow'){
+    var gb=B(view.bid), gr=view.rid?(gb.rows||[]).filter(function(x){return x.id===view.rid})[0]:null, gd=gearDraft(form);
+    if(!gd.label){toast('Give it a name');return;}
+    if(!gr){gr={id:uid()};gb.rows=gb.rows||[];gb.rows.push(gr);}
+    var gk=BL.GEARKINDS[gd.kind]?gd.kind:'item';
+    gr.kind=gk; gr.label=gd.label; gr.sec=gd.sec||'Other'; gr.clock=gd.clock||''; gr.value=gd.value||''; gr.weight=isSet(gd.weight)?pf(gd.weight):'';
+    ['level','material','cut','made','firearmId'].forEach(function(x){gr[x]=gd[x]||''});
+    gr.count=gk==='mags'&&isSet(gd.count)?n(gd.count):'';
+    gr.exp=(gk==='plate'||gk==='item')?(gd.exp||''):'';
+    gr.consumable=gk==='item'&&gd.consumable; gr.low=gr.consumable&&gd.low;
+    gr.items=gk==='pouch'?gd.items.filter(function(it){return it.label}):[];
+    if(gk==='holster'&&gr.firearmId&&F(gr.firearmId)){gb.firearms=gb.firearms||[];if(gb.firearms.indexOf(gr.firearmId)<0)gb.firearms.push(gr.firearmId);}
+    touch(gb);
+    if(save()){ back(); toast('Saved'); }
   }
   if(type==='bagRow'){
     var bb=B(view.bid); var r=view.rid?(bb.rows||[]).filter(function(x){return x.id===view.rid})[0]:null;
@@ -1565,7 +1760,7 @@ function mergeIn(inc){
 }
 function chooseRestore(d){
   return new Promise(function(res){
-    var s=scrim('<div class="dialog" role="dialog" aria-modal="true"><h3>Restore this backup?</h3><p>It has '+d.firearms.length+' firearm(s), '+(d.sessions||[]).length+' range session(s), '+(d.maintenance||[]).length+' maintenance entr'+((d.maintenance||[]).length===1?'y':'ies')+', '+(d.suppressors||[]).length+' suppressor(s) and '+(d.bags||[]).length+' bag(s).</p>'+
+    var s=scrim('<div class="dialog" role="dialog" aria-modal="true"><h3>Restore this backup?</h3><p>It has '+d.firearms.length+' firearm(s), '+(d.sessions||[]).length+' range session(s), '+(d.maintenance||[]).length+' maintenance entr'+((d.maintenance||[]).length===1?'y':'ies')+', '+(d.suppressors||[]).length+' suppressor(s) and '+(d.bags||[]).length+' range gear item(s).</p>'+
       '<button class="btn primary block" data-r="merge">Merge with this device</button><p class="small" style="margin:6px 0 14px">Adds anything new and keeps the latest version of entries changed on both. Nothing here is lost.</p>'+
       '<button class="btn danger block" data-r="replace">Replace everything</button><p class="small" style="margin:6px 0 14px">Erases this device\'s logbook and uses only the backup.</p>'+
       '<button class="btn block" data-r="">Cancel</button></div>');
