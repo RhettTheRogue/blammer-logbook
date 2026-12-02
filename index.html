@@ -494,7 +494,7 @@ var BL_ICONS={
 'use strict';
 var PREVIEW=!!window.BLAMMER_PREVIEW;
 var KEY=PREVIEW?'blammer-logbook-preview-v17':'blammer-logbook-v1';
-var VERSION='1.7.1';
+var VERSION='1.7.2';
 
 /* ---------- icons ---------- */
 var I={
@@ -532,7 +532,7 @@ window.addEventListener('appinstalled',function(){deferredInstall=null;isStandal
 function canInstall(){return !PREVIEW&&!isStandalone&&(!!deferredInstall||isIOS)}
 
 /* ---------- storage ---------- */
-var db=load();
+var db=blank(), ready=false;
 function blank(){return {version:1,firearms:[],sessions:[],maintenance:[],bags:[],suppressors:[],supMaint:[],trip:{checks:{},bags:[]},settings:{showSerial:true},lastBackup:null}}
 function fix(d){
   d.sessions=d.sessions||[];d.maintenance=d.maintenance||[];d.bags=d.bags||[];d.suppressors=d.suppressors||[];d.supMaint=d.supMaint||[];
@@ -543,17 +543,90 @@ function fix(d){
   d.firearms.forEach(function(f){if(!f.type){f.type='rifle';f.style=f.style||'ar';}});
   return d;
 }
-function load(){
+/* v1.7.2: the logbook lives in IndexedDB (large quota). Photos are kept in their own store and
+   referenced from records as 'ph:<id>'; PHOTOS holds them in memory as data URLs. Backups still
+   carry photos inline as data URLs. localStorage is only read once to migrate older data, and is
+   the fallback if IndexedDB is unavailable. */
+var IDBNAME=PREVIEW?'blammer-logbook-preview':'blammer-logbook';
+var idb=null, storeMode='local', PHOTOS={};
+function loadLocal(){
   try{var s=localStorage.getItem(KEY); if(s){var d=JSON.parse(s); if(d&&Array.isArray(d.firearms))return fix(d);}}catch(e){}
-  if(PREVIEW&&window.BLAMMER_SAMPLE){var smp=fix(window.BLAMMER_SAMPLE());try{localStorage.setItem(KEY,JSON.stringify(smp))}catch(e){}return smp;}
-  return blank();
+  return null;
 }
-var persistAsked=false;
-function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(db));}
+function idbOpen(){
+  return new Promise(function(res){
+    try{
+      if(!window.indexedDB) return res(null);
+      var r=indexedDB.open(IDBNAME,1), done=false, fin=function(v){if(!done){done=true;res(v)}};
+      r.onupgradeneeded=function(){var d=r.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('photos'))d.createObjectStore('photos');};
+      r.onsuccess=function(){fin(r.result)}; r.onerror=function(){fin(null)}; r.onblocked=function(){fin(null)};
+      setTimeout(function(){fin(null)},4000);
+    }catch(e){res(null)}
+  });
+}
+function idbTx(stores,mode,work){
+  return new Promise(function(res,rej){
+    var tx=idb.transaction(stores,mode), out={};
+    work(tx,out);
+    tx.oncomplete=function(){res(out)}; tx.onerror=function(){rej(tx.error)}; tx.onabort=function(){rej(tx.error||new Error('aborted'))};
+  });
+}
+function idbRead(){
+  return idbTx(['kv','photos'],'readonly',function(tx,out){
+    var g=tx.objectStore('kv').get('db'); g.onsuccess=function(){out.db=g.result};
+    out.photos={}; var c=tx.objectStore('photos').openCursor();
+    c.onsuccess=function(){var cur=c.result;if(cur){out.photos[cur.key]=cur.value;cur.continue();}};
+  });
+}
+var PHOTO_LISTS=['firearms','bags','suppressors','ammo'];
+function eachPhoto(d,fn){
+  PHOTO_LISTS.forEach(function(l){(d[l]||[]).forEach(function(r){
+    if(typeof r.photo==='string') fn(r.photo,function(v){r.photo=v});
+    if(Array.isArray(r.photos)) r.photos.forEach(function(v,i){fn(v,function(nv){r.photos[i]=nv})});
+  })});
+}
+function photoSrc(v){if(!v)return '';if(v.indexOf('ph:')===0)return PHOTOS[v.slice(3)]||'';return v}
+function exportCopy(){var c=JSON.parse(JSON.stringify(db));eachPhoto(c,function(v,set){if(v&&v.indexOf('ph:')===0)set(PHOTOS[v.slice(3)]||'')});return c}
+var persistAsked=false, saveChain=Promise.resolve(), saveFailed=false;
+function askPersist(){if(!persistAsked&&navigator.storage&&navigator.storage.persist){persistAsked=true;try{navigator.storage.persist();}catch(e){}}}
+function saveLocal(){
+  try{localStorage.setItem(KEY,JSON.stringify(exportCopy()));}
   catch(e){toast('Could not save: storage is full. Try a smaller photo or delete old entries.');return false;}
-  if(!persistAsked&&navigator.storage&&navigator.storage.persist){persistAsked=true;try{navigator.storage.persist();}catch(e){}}
   return true;
+}
+function idbWrite(){
+  var fresh={}, refs={};
+  eachPhoto(db,function(v,set){ if(v&&v.indexOf('data:')===0){var id='p'+uid();PHOTOS[id]=v;fresh[id]=v;set('ph:'+id);} });
+  eachPhoto(db,function(v){ if(v&&v.indexOf('ph:')===0)refs[v.slice(3)]=1; });
+  var gone=Object.keys(PHOTOS).filter(function(id){return !refs[id]});
+  var snap=JSON.stringify(db);
+  return idbTx(['kv','photos'],'readwrite',function(tx){
+    var ps=tx.objectStore('photos');
+    Object.keys(fresh).forEach(function(id){ps.put(fresh[id],id)});
+    gone.forEach(function(id){ps.delete(id)});
+    tx.objectStore('kv').put(snap,'db');
+  }).then(function(){gone.forEach(function(id){delete PHOTOS[id]});saveFailed=false;});
+}
+function save(){
+  askPersist();
+  if(storeMode!=='idb') return saveLocal();
+  saveChain=saveChain.then(idbWrite).catch(function(e){console.error(e);if(!saveFailed){saveFailed=true;toast('Could not save. Your device may be out of storage space.');}});
+  return true;
+}
+function whenSaved(){return saveChain}
+function boot(){
+  idbOpen().then(function(h){
+    idb=h;
+    if(!idb){ storeMode='local'; db=loadLocal()||(PREVIEW&&window.BLAMMER_SAMPLE?fix(window.BLAMMER_SAMPLE()):blank()); return; }
+    storeMode='idb';
+    return idbRead().then(function(out){
+      if(out.db){ db=fix(JSON.parse(out.db)); PHOTOS=out.photos||{}; return; }
+      var old=loadLocal();
+      db=old||(PREVIEW&&window.BLAMMER_SAMPLE?fix(window.BLAMMER_SAMPLE()):blank());
+      if(old||PREVIEW){ save(); return whenSaved(); }
+    });
+  }).catch(function(e){console.error(e);storeMode='local';db=loadLocal()||blank();})
+  .then(function(){ready=true;keepView();render();});
 }
 function touch(o){if(o)o.updated=Date.now();}
 function tomb(id){db.deleted=db.deleted||{};db.deleted[id]=Date.now();}
@@ -795,13 +868,14 @@ function info(title,html){
   s.addEventListener('click',function(e){if(e.target.closest('[data-r]')||e.target===s)s.remove();});
   s.querySelector('[data-r]').focus();
 }
-function photoEl(src,cls,icon){return src?'<img class="'+cls+'" src="'+src+'" alt="">':'<div class="'+cls+'">'+(icon||I.reticle)+'</div>'}
+function photoEl(src,cls,icon){src=photoSrc(src);return src?'<img class="'+cls+'" src="'+src+'" alt="">':'<div class="'+cls+'">'+(icon||I.reticle)+'</div>'}
 function pillFor(lv){return lv==='bad'?'<span class="pill bad">Needs attention</span>':lv==='warn'?'<span class="pill warn">Coming due</span>':'<span class="pill ok">Good</span>'}
 function readForm(form){var d={};new FormData(form).forEach(function(v,key){d[key]=typeof v==='string'?v:v});return d}
 function kvRows(rows){return rows.map(function(r){return '<dt>'+esc(r[0])+'</dt><dd>'+(isSet(r[1])&&r[1]!==''?esc(r[1]):'<span class="muted">Not set</span>')+'</dd>'}).join('')}
 
 /* ---------- views ---------- */
 function render(scroll){
+  if(!ready) return;
   var h='';
   try{
     switch(view.name){
@@ -828,6 +902,7 @@ function render(scroll){
   if(scroll)window.scrollTo(0,0);
   var first=root.querySelector('[autofocus]'); if(first&&!('ontouchstart' in window))first.focus();
   if(view.name==='session')updateMoa();
+  if(view.name==='settings'||view.name==='backup')fillStorage();
 }
 
 function vHome(){
@@ -892,7 +967,7 @@ function tOverview(f){
   if(!cl.completedAt&&!cl.dismissed){
     h+='<div class="banner"><b>New Firearm Checklist</b><span class="small">Inspection, fasteners, function test, first clean and test fire.</span><div class="row" style="margin-top:10px"><button class="btn primary" data-act="checklist">'+(cl.step>0?'Continue checklist':'Start checklist')+'</button><button class="btn" data-act="dismissChecklist">Not now</button></div></div>';
   }
-  if(f.photo) h+='<img class="hero" src="'+f.photo+'" alt="Photo of '+esc(f.name)+'" style="margin-bottom:12px">';
+  if(f.photo) h+='<img class="hero" src="'+photoSrc(f.photo)+'" alt="Photo of '+esc(f.name)+'" style="margin-bottom:12px">';
   var q=n(f.quickInterval)||500, d=n(f.deepInterval)||1000;
   h+='<div class="stats"><div class="card stat"><div class="v">'+fmt(totalRounds(f))+'</div><div class="l">Total rounds</div></div><div class="card stat"><div class="v">'+sessionsOf(f.id).length+'</div><div class="l">Range sessions</div></div>'+
      statMeter(sinceClean(f,false),q,'Since last clean')+statMeter(sinceClean(f,true),d,'Since deep clean')+'</div>';
@@ -1160,7 +1235,7 @@ function vBag(){
   var h=bar(b.name,{back:true,right:'<button class="ib" data-act="editBag" aria-label="Edit bag">'+I.edit+'</button>'});
   h+='<main class="wrap">';
   if(b.type==='med') h+='<div class="banner"><b>Before You Need It</b><span class="small">'+esc(BL.MEDNOTE)+'</span></div>';
-  if(b.photo) h+='<img class="hero" src="'+b.photo+'" alt="Photo of '+esc(b.name)+'" style="margin-bottom:12px">';
+  if(b.photo) h+='<img class="hero" src="'+photoSrc(b.photo)+'" alt="Photo of '+esc(b.name)+'" style="margin-bottom:12px">';
   if(T.pistols||T.rifles||T.shotguns){
     var fsOf=function(t){return (b.firearms||[]).map(F).filter(function(f){return f&&ftype(f)===t}).map(function(f){return f.name}).join(', ')};
     var rows=[];
@@ -1250,7 +1325,7 @@ function vGear(b,T){
   var u=b.weightUnit==='kg'?'kg':'lb';
   var h=bar(b.name,{back:true,right:'<button class="ib" data-act="editBag" aria-label="Edit">'+I.edit+'</button>'});
   h+='<main class="wrap">';
-  if(b.photo) h+='<img class="hero" src="'+b.photo+'" alt="Photo of '+esc(b.name)+'" style="margin-bottom:12px">';
+  if(b.photo) h+='<img class="hero" src="'+photoSrc(b.photo)+'" alt="Photo of '+esc(b.name)+'" style="margin-bottom:12px">';
   var w=gearWeight(b), any=w.est>0||w.actual;
   h+='<div class="stats"><div class="card stat"><div class="v">'+(any?esc(fmtW(w.actual||w.est,u)):'—')+'</div><div class="l">'+(w.actual?'Loaded weight (weighed)':'Loaded weight (est.)')+'</div></div><div class="card stat"><div class="v" style="font-size:18px;line-height:1.25">'+esc(gearSummary(b))+'</div><div class="l">On it</div></div></div>';
   if(any) h+='<button class="card kvbtn" data-act="editBag" style="margin-top:10px"><dl class="kv">'+kvRows([[b.type==='belt'?'Empty belt':'Empty carrier',w.base?fmtW(w.base,u):''],['Plates',w.plates?fmtW(w.plates,u):''],['Pouches and gear',w.other?fmtW(w.other,u):''],['Estimated total',w.est?fmtW(w.est,u):''],['Weighed loaded',w.actual?fmtW(w.actual,u):'']].filter(function(x,i){return x[1]||i>=3||(i===1&&b.type==='carrier')}))+'</dl></button>';
@@ -1339,7 +1414,7 @@ function vSup(){
   var x=SP(view.xid); if(!x){view={name:'home',depth:0};return vHome();}
   var h=bar(x.name,{back:true,right:'<button class="ib" data-act="editSup" aria-label="Edit suppressor">'+I.edit+'</button>'});
   h+='<main class="wrap">';
-  if(x.photo) h+='<img class="hero" src="'+x.photo+'" alt="Photo of '+esc(x.name)+'" style="margin-bottom:12px">';
+  if(x.photo) h+='<img class="hero" src="'+photoSrc(x.photo)+'" alt="Photo of '+esc(x.name)+'" style="margin-bottom:12px">';
   var ci=n(x.cleanInterval), life=n(x.ratedLife);
   h+='<div class="stats"><div class="card stat"><div class="v">'+fmt(supTotal(x))+'</div><div class="l">Total rounds</div></div><div class="card stat"><div class="v">'+supSessions(x).length+'</div><div class="l">Suppressed sessions</div></div>'+
     (ci?statMeter(supSinceClean(x),ci,'Since last clean'):'<div class="card stat"><div class="v">'+fmt(supSinceClean(x))+'</div><div class="l">Since last clean</div></div>')+
@@ -1429,6 +1504,7 @@ function vSettings(){
   h+='<main class="wrap">';
   h+='<div class="card pad"><b>Your data stays on this device.</b><p class="small muted" style="margin:6px 0 0">Nothing is uploaded anywhere. That also means clearing your browser data or losing the device erases it, so save a backup file now and then and keep a copy somewhere safe.</p></div>';
   h+='<h2>On This Device</h2><div class="card"><dl class="kv"><dt>Firearms</dt><dd class="num">'+count+'</dd><dt>Range sessions</dt><dd class="num">'+ss+'</dd><dt>Maintenance entries</dt><dd class="num">'+ms+'</dd><dt>Suppressors</dt><dd class="num">'+db.suppressors.length+'</dd><dt>Range gear</dt><dd class="num">'+db.bags.length+'</dd><dt>Last backup</dt><dd>'+(db.lastBackup?fmtDate(localDate(new Date(db.lastBackup))):'<span class="muted">Never</span>')+'</dd></dl></div>';
+  h+='<h2>Storage</h2><div class="card pad small" id="storeInfo">'+(storeMode==='idb'?'Checking storage\u2026':'<b>Limited storage.</b> This browser only allows about 5 MB here, roughly 25 photos. Save backups often.')+'</div>';
   h+='<h2>Backup File</h2><div class="row"><button class="btn primary" data-act="export">Save backup</button><label class="btn" for="importFile" style="margin:0;color:var(--text)">Restore backup</label></div><input type="file" id="importFile" accept="application/json,.json" hidden>';
   if(PREVIEW) h+='<p class="small muted">Saving files is blocked in this preview. It works in the installed app.</p>';
   h+='<p class="small muted">Restoring lets you <b>merge</b> a backup into this device (to combine your phone and PC logs) or <b>replace</b> everything (to move to a new phone).</p>';
@@ -1440,6 +1516,17 @@ function vSettings(){
   return h;
 }
 
+function fmtBytes(b){return b>=1073741824?(Math.round(b/107374182.4)/10)+' GB':b>=1048576?(Math.round(b/104857.6)/10)+' MB':Math.max(1,Math.round(b/1024))+' KB'}
+function fillStorage(){
+  var el=document.getElementById('storeInfo'); if(!el||storeMode!=='idb')return;
+  var nPh=Object.keys(PHOTOS).length, mine=JSON.stringify(db).length+Object.keys(PHOTOS).reduce(function(a,id){return a+PHOTOS[id].length},0);
+  var put=function(usage,quota){
+    var html='<dl class="kv" style="margin:0"><dt>Logbook size</dt><dd class="num">'+fmtBytes(mine)+'</dd><dt>Photos</dt><dd class="num">'+nPh+'</dd>'+(quota?'<dt>Free space for the app</dt><dd class="num">'+fmtBytes(Math.max(0,quota-usage))+'</dd>':'')+'</dl>';
+    if(quota){var pct=Math.min(100,usage/quota*100);html+='<div class="meter'+(pct>80?' warn':'')+'" style="margin-top:10px"><i style="width:'+Math.max(1,Math.round(pct))+'%"></i></div>';}
+    el.innerHTML=html;
+  };
+  if(navigator.storage&&navigator.storage.estimate) navigator.storage.estimate().then(function(e){put(e.usage||0,e.quota||0)}).catch(function(){put(0,0)}); else put(0,0);
+}
 /* ---------- actions ---------- */
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]'); if(!el)return;
@@ -1717,7 +1804,7 @@ function refreshPhoto(){
 /* backup */
 function doExport(){
   var name='blammer-logbook-backup-'+today()+'.json';
-  var blob=new Blob([JSON.stringify(db)],{type:'application/json'});
+  var blob=new Blob([JSON.stringify(exportCopy())],{type:'application/json'});
   var done=function(){db.lastBackup=Date.now();save();render();toast('Backup saved');};
   try{
     var file=new File([blob],name,{type:'application/json'});
@@ -1785,8 +1872,7 @@ function doImport(file){
 }
 
 /* boot */
-keepView();
-render();
+boot();
 function showUpdate(){
   if(document.querySelector('.updbar'))return;
   var b=document.createElement('div');b.className='updbar';b.setAttribute('role','status');
