@@ -239,6 +239,25 @@ main:has(.addbtn:last-child){padding-bottom:calc(32px + env(safe-area-inset-bott
 
 .stackbtns{display:flex;flex-direction:column;gap:8px;margin-top:14px}
 .stackbtns .btn{flex:none}
+/* v1.6 silhouettes */
+.thumb{--tile:var(--olive-soft)}
+.sil{display:grid;place-items:center;line-height:0}
+.thumb .sil svg,.typecard .sil svg{width:100%;height:100%}
+.thumb .sil.long{width:68px;height:30px}
+.thumb .sil.pist{width:54px;height:40px}
+.thumb .sil.can{width:64px;height:16px}
+.thumb .sil.case{width:56px;height:32px}
+.photo-pick .thumb .sil.long{width:84px;height:36px}
+.photo-pick .thumb .sil.pist{width:66px;height:50px}
+.photo-pick .thumb .sil.can{width:80px;height:20px}
+.photo-pick .thumb .sil.case{width:70px;height:40px}
+.typecard{--tile:var(--card)}
+.typecard .sil{color:var(--accent);margin-bottom:6px;justify-content:start}
+.typecard .sil.long{width:110px;height:34px}
+.typecard .sil.pist{width:58px;height:40px}
+.typecard.on{--tile:var(--olive-soft)}
+.top .logo{display:grid;place-items:center;width:28px;height:28px;flex:none;color:#E3E6D3;margin-right:2px}
+.top .logo svg{width:26px;height:26px}
 </style>
 </head>
 <body>
@@ -258,9 +277,9 @@ var STYLE_BLURB={
 };
 /* parts: [name, inspectMonths] — inspectMonths for parts you inspect rather than wear out by round count */
 var PARTS={
-  'rifle.ar':[['Barrel'],['Buffer Spring and Weight'],['Muzzle Device'],['Suppressor'],['Bolt Carrier Group'],['Extractor / Extractor Spring'],['Ejector / Ejector Spring'],['Gas Rings'],['Trigger'],['Gas System'],['Charging Handle',6]],
-  'rifle.bolt':[['Barrel'],['Bolt'],['Firing Pin Spring'],['Extractor'],['Trigger'],['Scope Rings / Bases',6],['Action Screws',6],['Muzzle Device'],['Suppressor']],
-  'rifle.semi':[['Barrel'],['Bolt / Bolt Carrier'],['Recoil Spring'],['Extractor'],['Gas System / Piston'],['Trigger'],['Muzzle Device'],['Suppressor'],['Charging Handle',6]],
+  'rifle.ar':[['Barrel'],['Buffer Spring and Weight'],['Muzzle Device'],['Bolt Carrier Group'],['Extractor / Extractor Spring'],['Ejector / Ejector Spring'],['Gas Rings'],['Trigger'],['Gas System'],['Charging Handle',6]],
+  'rifle.bolt':[['Barrel'],['Bolt'],['Firing Pin Spring'],['Extractor'],['Trigger'],['Scope Rings / Bases',6],['Action Screws',6],['Muzzle Device']],
+  'rifle.semi':[['Barrel'],['Bolt / Bolt Carrier'],['Recoil Spring'],['Extractor'],['Gas System / Piston'],['Trigger'],['Muzzle Device'],['Charging Handle',6]],
   'pistol.striker':[['Barrel'],['Slide',6],['Recoil Spring / Guide Rod'],['Striker Spring'],['Extractor'],['Slide Release',6],['Trigger'],['Magazine Springs'],['Sights / Optic',6]],
   'pistol.hammer':[['Barrel'],['Slide',6],['Recoil Spring / Guide Rod'],['Firing Pin Spring'],['Hammer Spring (Mainspring)'],['Extractor'],['Slide Release',6],['Trigger'],['Magazine Springs'],['Sights / Optic',6]],
   'shotgun.pump':[['Barrel'],['Choke Tubes',6],['Action Bars',6],['Extractor'],['Firing Pin Spring'],['Magazine Tube Spring'],['Trigger Group']],
@@ -334,9 +353,9 @@ var CL={
 
 /* ---------- bags ---------- */
 var BAGTYPES={
-  range:{label:'Range bag',pistols:true,rifles:false},
-  rifle:{label:'Rifle bag',pistols:true,rifles:true},
-  med:{label:'Med bag',pistols:false,rifles:false}
+  range:{label:'Range bag',pistols:true,rifles:false,shotguns:false},
+  rifle:{label:'Rifle bag',pistols:true,rifles:true,shotguns:true},
+  med:{label:'Med bag',pistols:false,rifles:false,shotguns:false}
 };
 /* rows: [section, label, hint, flags] flags: c = consumable, e = has an expiration date */
 var BAGROWS={
@@ -422,11 +441,25 @@ var ESSENTIALS=[
 return {TYPES:TYPES,STYLE_BLURB:STYLE_BLURB,PARTS:PARTS,FIELDS:FIELDS,INTERVALS:INTERVALS,CL:CL,BAGTYPES:BAGTYPES,BAGROWS:BAGROWS,BAGSECS:BAGSECS,MEDNOTE:MEDNOTE,ESSENTIALS:ESSENTIALS};
 })();
 
+/* Blammer Logbook silhouette icons (original drawings). var(--tile) = background of the tile they sit on. */
+var BL_ICONS={
+ "ar": "<svg viewBox=\"0 2 180 52\" aria-hidden=\"true\"><g fill=\"currentColor\"><path d=\"M5 17H14L16 19H32V29H22L16 33V38Q16 40 14 40H5Q3 40 3 38V19Q3 17 5 17Z\"/><path d=\"M30 19H46V25H30Z\"/><path d=\"M44 14H86V24H44Z\"/><path d=\"M46 24H86L84 30H50Z\"/><path d=\"M54 28H63L60 44Q59 47 55 47L51 46Z\"/><path d=\"M70 28H80L82 48L73 50Z\"/><path d=\"M86 15H124V24H86Z\"/><path d=\"M124 17H166V21.8H124Z\"/><path d=\"M127 21L131 8H135L139 21Z\"/><path d=\"M166 16.5H175V22H166Z\"/><path d=\"M56 6H72Q75 6 75 9V11Q75 13 72 13H56Q53 13 53 11V9Q53 6 56 6Z\"/><path d=\"M60 12H68V15H60Z\"/></g><path d=\"M60 29Q60 37 66 37H70Q73 37 73 31\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><g fill=\"var(--tile)\"><path d=\"M90 18H120V20H90Z\"/><path d=\"M48 17H56V20H48Z\"/></g></svg>",
+ "bolt": "<svg viewBox=\"0 2 196 42\" aria-hidden=\"true\"><g fill=\"currentColor\"><path d=\"M3 22Q2 17 7 17L22 18Q34 21 48 23H120V29H62Q53 29 47 35L37 39Q30 41 26 37L21 33L5 35Q2 35 2 32Z\"/><path d=\"M44 18H78V25H44Z\"/><path d=\"M78 19.5L190 21V24L78 25.5Z\"/><path d=\"M40 10H96V15H40Z\"/><path d=\"M88 9L104 6V19L88 16Z\"/><path d=\"M33 8L43 9.5V15.5L33 17Z\"/><path d=\"M62 5H68V10H62Z\"/><path d=\"M50 14H54V19H50Z\"/><path d=\"M80 14H84V19H80Z\"/><path d=\"M53 22L50 30L47 29L50 21Z\"/><path d=\"M46 31A3 3 0 1 0 52 31A3 3 0 1 0 46 31Z\"/></g><path d=\"M60 29Q60 35 66 35H70Q73 35 73 29\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><g fill=\"var(--tile)\"></g></svg>",
+ "semi": "<svg viewBox=\"0 4 186 40\" aria-hidden=\"true\"><g fill=\"currentColor\"><path d=\"M4 18L20 19.5Q32 22 40 23H120V29H58L42 30.5Q28 32 16 34.5L5 37Q2 37.5 2 34.5V21Q2 18 4 18Z\"/><path d=\"M40 17H72V24H40Z\"/><path d=\"M70 17.5H118V22.5H70Z\"/><path d=\"M118 18.5H182V22.5H118Z\"/><path d=\"M111 15H117V31H111Z\"/><path d=\"M175 19L177 13H180V19Z\"/><path d=\"M44 13H50V17H44Z\"/><path d=\"M70 29H80V43H70Z\"/></g><path d=\"M56 29Q56 35 62 35H65Q68 35 68 29\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><g fill=\"var(--tile)\"></g></svg>",
+ "striker": "<svg viewBox=\"2 4 116 74\" aria-hidden=\"true\"><g fill=\"currentColor\"><path d=\"M10 14H108Q112 14 112 18V30H8V16Q8 14 10 14Z\"/><path d=\"M104 10H108V14H104Z\"/><path d=\"M14 10H21V14H14Z\"/><path d=\"M14 30H106L104 37H58Q54 37 52 40L50 43H22Q16 37 14 30Z\"/><path d=\"M22 40L50 40L44 70Q43 75 38 75H22Q17 75 18 70Z\"/></g><path d=\"M52 37Q50 50 64 49Q72 48 72 37\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M60 38Q59 43 61 45\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><g fill=\"var(--tile)\"><path d=\"M16 17H17.5V27H16Z\"/><path d=\"M20 17H21.5V27H20Z\"/><path d=\"M24 17H25.5V27H24Z\"/><path d=\"M56 17H78V22H56Z\"/></g></svg>",
+ "hammer": "<svg viewBox=\"2 4 116 74\" aria-hidden=\"true\"><g fill=\"currentColor\"><path d=\"M14 16H108Q111 16 111 19V28H14Z\"/><path d=\"M104 12H108V16H104Z\"/><path d=\"M16 12H22V16H16Z\"/><path d=\"M8 17L15 15L17 24L10 26Q5 23 8 17Z\"/><path d=\"M14 28Q5 29 5 34L18 34Z\"/><path d=\"M14 28H110V34H56Q52 34 50 38H20Z\"/><path d=\"M20 36H48L42 70Q41 75 36 75H22Q17 75 18 70Z\"/></g><path d=\"M48 34Q47 48 58 47Q66 46 64 34\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><path d=\"M54 35Q53 40 55 42\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><g fill=\"var(--tile)\"><path d=\"M19 18H20.5V26H19Z\"/><path d=\"M23 18H24.5V26H23Z\"/><path d=\"M27 18H28.5V26H27Z\"/><circle cx=\"31\" cy=\"44\" r=\"1.7\"/><circle cx=\"27\" cy=\"64\" r=\"1.7\"/><circle cx=\"33.5\" cy=\"52\" r=\"1.1\"/><circle cx=\"29.5\" cy=\"56\" r=\"1.1\"/></g></svg>",
+ "pump": "<svg viewBox=\"0 2 196 44\" aria-hidden=\"true\"><g fill=\"currentColor\"><path d=\"M3 22Q2 17 7 17L22 19Q34 22 46 24V31Q38 33 30 37L24 40Q19 42 15 39L4 37Q2 36 2 33Z\"/><path d=\"M44 18H78V31H44Z\"/><path d=\"M78 18.5H190V23.5H78Z\"/><path d=\"M78 16.8H188V18.2H78Z\"/><path d=\"M78 25H148V30H78Z\"/><path d=\"M144 24H150V31H144Z\"/><path d=\"M92 23.5H128Q131 23.5 131 26.5V30Q131 33 128 33H92Q89 33 89 30V26.5Q89 23.5 92 23.5Z\"/><path d=\"M186 15A1.8 1.8 0 1 0 189.6 15A1.8 1.8 0 1 0 186 15Z\"/></g><path d=\"M52 31Q52 37 58 37H62Q65 37 65 31\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><g fill=\"var(--tile)\"><path d=\"M96 26H124V26.8H96Z\"/><path d=\"M96 29H124V29.8H96Z\"/><path d=\"M54 22H70V23.5H54Z\"/></g></svg>",
+ "sgsemi": "<svg viewBox=\"0 2 196 44\" aria-hidden=\"true\"><g fill=\"currentColor\"><path d=\"M3 22Q2 17 7 17L22 19Q34 22 46 24V31Q38 33 30 37L24 40Q19 42 15 39L4 37Q2 36 2 33Z\"/><path d=\"M44 18H80V31H44Z\"/><path d=\"M80 18.5H190V23.5H80Z\"/><path d=\"M80 16.8H188V18.2H80Z\"/><path d=\"M80 25H140V30H80Z\"/><path d=\"M136 24H142V31H136Z\"/><path d=\"M84 23.5H128Q131 23.5 131 26V29.5Q131 32 128 32H84Z\"/><path d=\"M66 30H75V33.5H66Z\"/><path d=\"M186 15A1.8 1.8 0 1 0 189.6 15A1.8 1.8 0 1 0 186 15Z\"/></g><path d=\"M52 31Q52 37 58 37H62Q65 37 65 31\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><g fill=\"var(--tile)\"><path d=\"M54 22H72V23.5H54Z\"/></g></svg>",
+ "brk": "<svg viewBox=\"0 2 196 44\" aria-hidden=\"true\"><g fill=\"currentColor\"><path d=\"M3 22Q2 17 7 17L22 19Q34 22 44 24V31Q38 33 30 37L24 40Q19 42 15 39L4 37Q2 36 2 33Z\"/><path d=\"M42 17H64Q68 17 68 21V29Q68 32 64 32H42Z\"/><path d=\"M66 16.5H190V21H66Z\"/><path d=\"M66 22H190V26.5H66Z\"/><path d=\"M70 26H100Q103 26 103 29V30Q103 33 100 33H72Z\"/><path d=\"M186 14.5A1.6 1.6 0 1 0 189.2 14.5A1.6 1.6 0 1 0 186 14.5Z\"/></g><path d=\"M50 32Q50 38 56 38H59Q62 38 62 32\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.6\" stroke-linecap=\"round\"/><g fill=\"var(--tile)\"><path d=\"M68 21.2H188V21.8H68Z\"/></g></svg>",
+ "suppressor": "<svg viewBox=\"2 7 114 26\" aria-hidden=\"true\"><g fill=\"currentColor\"><path d=\"M4 15.2L8.5 12.2H17V27.8H8.5L4 24.8Z\"/><path d=\"M16 11.5H113Q114 11.5 114 12.5V27.5Q114 28.5 113 28.5H16Z\"/></g><g fill=\"var(--tile)\"><path d=\"M8.3 12.8H9.3V27.2H8.3Z\"/><path d=\"M12.8 12.8H13.6V27.2H12.8Z\"/><path d=\"M20 13.6L22.4 13.6L31.4 26.4L29 26.4Z\"/><path d=\"M27 13.6L29.4 13.6L38.4 26.4L36 26.4Z\"/><path d=\"M34 13.6L36.4 13.6L45.4 26.4L43 26.4Z\"/><path d=\"M41 13.6L43.4 13.6L52.4 26.4L50 26.4Z\"/><path d=\"M48 13.6L50.4 13.6L59.4 26.4L57 26.4Z\"/><path d=\"M66 11.9H67.1V28.1H66Z\"/></g></svg>",
+ "riflebag": "<svg viewBox=\"0 9 48 27\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\" aria-hidden=\"true\"><rect x=\"2\" y=\"18\" width=\"44\" height=\"15\" rx=\"4\"/><path d=\"M18 18v-3a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3M6 25.5h36\"/></svg>"
+};
+
 (function(){
 'use strict';
 var PREVIEW=!!window.BLAMMER_PREVIEW;
-var KEY=PREVIEW?'blammer-logbook-preview-v15':'blammer-logbook-v1';
-var VERSION='1.5';
+var KEY=PREVIEW?'blammer-logbook-preview-v16':'blammer-logbook-v1';
+var VERSION='1.6';
 
 /* ---------- icons ---------- */
 var I={
@@ -443,8 +476,15 @@ var I={
  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>',
  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
  range:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>',
+ sup:BL_ICONS.suppressor,
+ riflebag:BL_ICONS.riflebag,
  wrench:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>'
 };
+
+var SIL={'rifle.ar':'ar','rifle.bolt':'bolt','rifle.semi':'semi','pistol.striker':'striker','pistol.hammer':'hammer','shotgun.pump':'pump','shotgun.semi':'sgsemi','shotgun.brk':'brk'};
+function silFor(t,s){var key=SIL[t+'.'+s]||'ar';return '<span class="sil '+(t==='pistol'?'pist':'long')+'">'+BL_ICONS[key]+'</span>'}
+function fIcon(f){return silFor(ftype(f),fstyle(f))}
+function supIcon(){return '<span class="sil can">'+I.sup+'</span>'}
 
 /* ---------- install ---------- */
 var deferredInstall=null;
@@ -456,9 +496,10 @@ function canInstall(){return !PREVIEW&&!isStandalone&&(!!deferredInstall||isIOS)
 
 /* ---------- storage ---------- */
 var db=load();
-function blank(){return {version:1,firearms:[],sessions:[],maintenance:[],bags:[],trip:{checks:{},bags:[]},settings:{showSerial:true},lastBackup:null}}
+function blank(){return {version:1,firearms:[],sessions:[],maintenance:[],bags:[],suppressors:[],supMaint:[],trip:{checks:{},bags:[]},settings:{showSerial:true},lastBackup:null}}
 function fix(d){
-  d.sessions=d.sessions||[];d.maintenance=d.maintenance||[];d.bags=d.bags||[];
+  d.sessions=d.sessions||[];d.maintenance=d.maintenance||[];d.bags=d.bags||[];d.suppressors=d.suppressors||[];d.supMaint=d.supMaint||[];
+  d.suppressors.forEach(function(x){x.firearms=x.firearms||[]});
   d.trip=d.trip||{checks:{},bags:[]};d.trip.checks=d.trip.checks||{};d.trip.bags=d.trip.bags||[];
   d.settings=d.settings||{};if(d.settings.showSerial===undefined)d.settings.showSerial=true;
   d.firearms.forEach(function(f){if(!f.type){f.type='rifle';f.style=f.style||'ar';}});
@@ -493,6 +534,7 @@ function fmt(v){return Number(v||0).toLocaleString()}
 function fmtDate(d){if(!d)return '';var p=d.split('-');return +p[1]+'/'+(+p[2])+'/'+p[0]}
 function F(id){for(var i=0;i<db.firearms.length;i++)if(db.firearms[i].id===id)return db.firearms[i];return null}
 function B(id){for(var i=0;i<db.bags.length;i++)if(db.bags[i].id===id)return db.bags[i];return null}
+function SP(id){if(!id)return null;for(var i=0;i<db.suppressors.length;i++)if(db.suppressors[i].id===id)return db.suppressors[i];return null}
 
 /* ---------- firearm types ---------- */
 function ftype(f){var t=f&&f.type;return BL.TYPES[t]?t:'rifle'}
@@ -520,7 +562,36 @@ function lastClean(f,deepOnly){
   ms.sort(function(a,b){return k(a.date,a.created)<k(b.date,b.created)?1:-1});
   return ms[0]||null;
 }
-function sinceClean(f,deepOnly){var m=lastClean(f,deepOnly), tot=totalRounds(f);return m?tot-roundsUpTo(f,k(m.date,m.created)):tot;}
+var SUP_WEIGHT=1.5;
+function wRounds(s){return n(s.rounds)*(SP(s.supId)?SUP_WEIGHT:1)}
+function sinceClean(f,deepOnly){
+  var m=lastClean(f,deepOnly), key=m?k(m.date,m.created):null;
+  var r=(m?0:n(f.startRounds))+sessionsOf(f.id).filter(function(s){return !key||k(s.date,s.created)>key}).reduce(function(a,s){return a+wRounds(s)},0);
+  return Math.round(r);
+}
+function hasSuppressed(f){return sessionsOf(f.id).some(function(s){return SP(s.supId)})}
+function supsFor(f){return db.suppressors.filter(function(x){return (x.firearms||[]).indexOf(f.id)>-1})}
+
+/* ---------- suppressor math ---------- */
+function supSessions(x){return db.sessions.filter(function(s){return s.supId===x.id})}
+function supMaintOf(x){return db.supMaint.filter(function(m){return m.supId===x.id})}
+function supTotal(x){return n(x.startRounds)+supSessions(x).reduce(function(a,s){return a+n(s.rounds)},0)}
+function supUpTo(x,key){return n(x.startRounds)+supSessions(x).filter(function(s){return k(s.date,s.created)<=key}).reduce(function(a,s){return a+n(s.rounds)},0)}
+function supLastClean(x){var ms=supMaintOf(x).filter(function(m){return m.cleaned});ms.sort(function(a,b){return k(a.date,a.created)<k(b.date,b.created)?1:-1});return ms[0]||null}
+function supSinceClean(x){var m=supLastClean(x),t=supTotal(x);return m?t-supUpTo(x,k(m.date,m.created)):t}
+function supAlerts(x){
+  var out=[], ci=n(x.cleanInterval), life=n(x.ratedLife);
+  if(ci){var sc=supSinceClean(x),lv=level(sc,ci);if(lv==='bad')out.push({lv:'bad',txt:'Cleaning due: '+fmt(sc)+' rounds since the last one (every '+fmt(ci)+')'});else if(lv==='warn')out.push({lv:'warn',txt:'Cleaning coming up: '+fmt(sc)+' of '+fmt(ci)+' rounds'});}
+  if(life){var u=supTotal(x),l2=level(u,life);if(l2==='bad')out.push({lv:'bad',txt:'Past its rated life ('+fmt(u)+' / '+fmt(life)+' rounds)'});else if(l2==='warn')out.push({lv:'warn',txt:'At '+Math.round(u/life*100)+'% of its rated life ('+fmt(life-u)+' rounds left)'});}
+  out.sort(function(a,b){return (a.lv==='bad'?0:1)-(b.lv==='bad'?0:1)});
+  return out;
+}
+function supWorst(x){var a=supAlerts(x);return a.length?a[0].lv:'ok'}
+function supBreakdown(x){
+  var by={},order=[];
+  supSessions(x).forEach(function(s){if(!(s.firearmId in by)){by[s.firearmId]=0;order.push(s.firearmId)}by[s.firearmId]+=n(s.rounds)});
+  return order.map(function(id){return {f:F(id),rounds:by[id]}}).filter(function(r){return r.f}).sort(function(a,b){return b.rounds-a.rounds});
+}
 function partUsed(f,p){
   if(!p.installed) return totalRounds(f)+n(p.startRounds);
   var from=p.installedAt?k(p.installed,p.installedAt):null;
@@ -587,7 +658,10 @@ function restockList(){
   db.bags.forEach(function(b){(b.rows||[]).forEach(function(r){var is=rowIssue(r);if(is)out.push({bag:b,row:r,issue:is})})});
   return out;
 }
-function bagIcon(b){return b.type==='med'?I.med:I.bag}
+function bagIconT(t){return t==='med'?I.med:t==='rifle'?'<span class="sil case">'+I.riflebag+'</span>':I.bag}
+function bagIcon(b){return bagIconT(b.type)}
+var BAG_TYPES_KEY={rifle:'rifles',pistol:'pistols',shotgun:'shotguns'};
+function bagAllows(T,f){return !!T[BAG_TYPES_KEY[ftype(f)]]}
 
 /* ---------- trip essentials ---------- */
 function tripFirearms(){
@@ -630,7 +704,7 @@ window.addEventListener('popstate',function(e){view=e.state||{name:'home',depth:
 var root=document.getElementById('app');
 function bar(title,opts){
   opts=opts||{};
-  var left=opts.back?'<button class="ib" data-act="back" aria-label="Back">'+I.back+'</button>':'';
+  var left=opts.back?'<button class="ib" data-act="back" aria-label="Back">'+I.back+'</button>':(opts.logo?'<span class="logo" aria-hidden="true">'+I.reticle+'</span>':'');
   return '<header class="top"><div class="wrap"><div style="display:flex;align-items:center;gap:6px;width:100%;min-width:0">'+left+'<h1>'+esc(title)+'</h1>'+(opts.right||'')+'</div></div>'+(opts.tabs?'<div class="wrap"><nav class="tabs">'+opts.tabs+'</nav></div>':'')+'</header>';
 }
 function toast(msg){
@@ -681,6 +755,9 @@ function render(scroll){
       case 'bag': h=vBag();break;
       case 'bagForm': h=vBagForm();break;
       case 'bagRow': h=vBagRow();break;
+      case 'sup': h=vSup();break;
+      case 'supForm': h=vSupForm();break;
+      case 'supMaint': h=vSupMaint();break;
       default: h=vHome();
     }
   }catch(e){console.error(e);view={name:'home',depth:0};h=vHome();}
@@ -692,7 +769,7 @@ function render(scroll){
 
 function vHome(){
   var fs=db.firearms;
-  var h=bar('Blammer Logbook',{right:(canInstall()?'<button class="installbtn" data-act="install">Install</button>':'')+'<button class="ib" data-act="settings" aria-label="Settings">'+I.gear+'</button>'});
+  var h=bar('Blammer Logbook',{logo:true,right:(canInstall()?'<button class="installbtn" data-act="install">Install</button>':'')+'<button class="ib" data-act="settings" aria-label="Settings">'+I.gear+'</button>'});
   h+='<main class="wrap">';
   if(PREVIEW) h+='<div class="banner small"><b>Preview with sample data</b>This test copy is separate from your real logbook. Reset the sample data any time in Settings.</div>';
   var oldest=fs.reduce(function(a,f){return Math.min(a,f.created||Date.now())},Date.now());
@@ -703,10 +780,18 @@ function vHome(){
   } else {
     h+='<h2>Your firearms</h2>';
     fs.forEach(function(f){
-      h+='<button class="card fcard" data-act="open" data-id="'+f.id+'">'+photoEl(f.photo,'thumb')+'<div class="grow" style="flex:1;min-width:0"><div class="name">'+esc(f.name)+'</div><div class="small muted ell">'+esc(typeLabel(f))+'</div><div class="small muted ell">'+esc([f.caliber,[f.make,f.model].filter(Boolean).join(' ')].filter(Boolean).join(' \u00b7 ')||'No details yet')+'</div><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span class="num" style="font-weight:700">'+fmt(totalRounds(f))+'</span><span class="small muted">rounds</span>'+pillFor(worst(f))+'</div></div>'+I.chev+'</button>';
+      h+='<button class="card fcard" data-act="open" data-id="'+f.id+'">'+photoEl(f.photo,'thumb',fIcon(f))+'<div class="grow" style="flex:1;min-width:0"><div class="name">'+esc(f.name)+'</div><div class="small muted ell">'+esc(typeLabel(f))+'</div><div class="small muted ell">'+esc([f.caliber,[f.make,f.model].filter(Boolean).join(' ')].filter(Boolean).join(' \u00b7 ')||'No details yet')+'</div><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span class="num" style="font-weight:700">'+fmt(totalRounds(f))+'</span><span class="small muted">rounds</span>'+pillFor(worst(f))+'</div></div>'+I.chev+'</button>';
     });
     h+='<button class="btn primary block addbtn" data-act="newFirearm">'+I.plus+'Add firearm</button>';
   }
+  /* suppressors */
+  h+='<h2>Suppressors</h2>';
+  db.suppressors.forEach(function(x){
+    var on=(x.firearms||[]).map(F).filter(Boolean).map(function(f){return f.name}).join(', ');
+    h+='<button class="card fcard" data-act="openSup" data-xid="'+x.id+'">'+photoEl(x.photo,'thumb',supIcon())+'<div class="grow" style="flex:1;min-width:0"><div class="name">'+esc(x.name)+'</div><div class="small muted ell">'+esc([x.caliber,[x.make,x.model].filter(Boolean).join(' ')].filter(Boolean).join(' \u00b7 ')||'No details yet')+'</div><div class="small muted ell">'+(on?'On '+esc(on):'Not linked to a firearm yet')+'</div><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><span class="num" style="font-weight:700">'+fmt(supTotal(x))+'</span><span class="small muted">rounds</span>'+pillFor(supWorst(x))+'</div></div>'+I.chev+'</button>';
+  });
+  if(!db.suppressors.length) h+='<p class="small muted" style="margin:0 0 10px">Track a can\'s round count across every firearm it goes on, plus its cleanings.</p>';
+  h+='<button class="btn primary block addbtn" data-act="newSup">'+I.plus+'Add suppressor</button>';
   /* range bags */
   h+='<h2>Range bags</h2>';
   var rs=restockList();
@@ -747,6 +832,7 @@ function tOverview(f){
   var q=n(f.quickInterval)||500, d=n(f.deepInterval)||1000;
   h+='<div class="stats"><div class="card stat"><div class="v">'+fmt(totalRounds(f))+'</div><div class="l">Total rounds</div></div><div class="card stat"><div class="v">'+sessionsOf(f.id).length+'</div><div class="l">Range sessions</div></div>'+
      statMeter(sinceClean(f,false),q,'Since last clean')+statMeter(sinceClean(f,true),d,'Since deep clean')+'</div>';
+  if(hasSuppressed(f)) h+='<p class="small muted" style="margin:10px 0 0">Suppressed rounds count 1.5\u00d7 toward cleanings, since a can pushes more fouling back into the action.</p>';
   var al=alertsFor(f);
   h+='<h2>Status</h2>';
   if(!al.length) h+='<div class="alert ok">'+I.ok+'<span>Nothing due. Cleanings, parts and inspections are within their intervals.</span></div>';
@@ -754,6 +840,8 @@ function tOverview(f){
   h+='<div class="row" style="margin-top:12px"><button class="btn" data-act="newMaint">'+I.wrench+'Log maintenance</button></div>';
   var rows=[['Type',typeLabel(f)],[calLabel(t),f.caliber],['Make',f.make],['Model',f.model],['Purchased / assembled',fmtDate(f.purchased)]];
   fieldsFor(t,s).forEach(function(x){rows.push([x[1],f[x[0]]])});
+  var cans=supsFor(f).map(function(x){return x.name}).join(', ');
+  if(cans) rows.push(['Suppressor(s)',cans]);
   if(db.settings.showSerial) rows.push(['Serial number',f.serial]);
   rows.push(['Rounds before logbook',isSet(f.startRounds)?fmt(f.startRounds):''],['Quick clean every',fmt(q)+' rounds'],['Deep clean every',fmt(d)+' rounds']);
   h+='<h2>Profile</h2><div class="card"><dl class="kv">'+kvRows(rows)+'</dl></div>';
@@ -787,6 +875,7 @@ function sessSummary(s){
   if(d)bits.push('@ '+trimNum(d.v)+' '+d.u);
   if(g)bits.push(trimNum(g.v)+' '+g.u+(s.shots?' ('+s.shots+' shots)':'')+(a?' \u2248 '+n2(a.moa)+' MOA':''));
   if(s.malfunctions)bits.push('malf: '+s.malfunctions);
+  var cx=SP(s.supId); if(cx)bits.unshift('Suppressed ('+cx.name+')');
   return bits.join(' \u00b7 ');
 }
 function tRange(f){
@@ -818,11 +907,11 @@ function vFirearmType(){
   var t=view.t;
   var h=bar('New firearm',{back:true});
   h+='<main class="wrap"><div class="small muted steplbl">Step 1 of 2</div><h3 class="bigq">What kind of firearm is it?</h3><div class="typegrid">';
-  Object.keys(BL.TYPES).forEach(function(k2){var T=BL.TYPES[k2];h+='<button class="typecard'+(t===k2?' on':'')+'" data-act="pickType" data-t="'+k2+'"><b>'+T.label+'</b><span>'+T.blurb+'</span></button>'});
+  Object.keys(BL.TYPES).forEach(function(k2){var T=BL.TYPES[k2];var rep={rifle:'ar',pistol:'striker',shotgun:'pump'}[k2];h+='<button class="typecard'+(t===k2?' on':'')+'" data-act="pickType" data-t="'+k2+'">'+silFor(k2,rep)+'<b>'+T.label+'</b><span>'+T.blurb+'</span></button>'});
   h+='</div>';
   if(t){
     h+='<h3 class="bigq" style="margin-top:22px">Which style?</h3><div class="typegrid">';
-    Object.keys(BL.TYPES[t].styles).forEach(function(s){var blurb=BL.STYLE_BLURB[(t==='shotgun'&&s==='semi')?'semi_sg':s]||'';h+='<button class="typecard" data-act="pickStyle" data-s="'+s+'"><b>'+BL.TYPES[t].styles[s]+'</b><span>'+blurb+'</span></button>'});
+    Object.keys(BL.TYPES[t].styles).forEach(function(s){var blurb=BL.STYLE_BLURB[(t==='shotgun'&&s==='semi')?'semi_sg':s]||'';h+='<button class="typecard" data-act="pickStyle" data-s="'+s+'">'+silFor(t,s)+'<b>'+BL.TYPES[t].styles[s]+'</b><span>'+blurb+'</span></button>'});
     h+='</div><p class="small muted">The style sets the starting parts list, profile fields and new firearm checklist. You can change it later.</p>';
   }
   return h+'</main>';
@@ -841,7 +930,7 @@ function vFirearmForm(){
    (f&&(t!==ftype(f)||s!==fstyle(f))?'<div class="hint">Changing the type keeps everything you\'ve entered. When you save, you can add any standard parts for the new type.</div>':'')+
    '</div><div class="card" style="margin-top:12px">'+
    '<label for="f-name">Blammer name</label><input id="f-name" name="name" type="text" required value="'+esc(v.name)+'" placeholder="e.g., Ol\' Reliable"'+(f?'':' autofocus')+'>'+
-   '<label>Photo</label><div class="photo-pick" id="photoBox">'+photoPicker(shown,I.reticle)+'</div><input id="f-photo" type="file" accept="image/*" hidden>'+
+   '<label>Photo</label><div class="photo-pick" id="photoBox">'+photoPicker(shown,silFor(t,s))+'</div><input id="f-photo" type="file" accept="image/*" hidden>'+
    '<div class="grid2"><div><label for="f-cal">'+calLabel(t)+'</label><input id="f-cal" name="caliber" type="text" value="'+esc(v.caliber)+'" placeholder="'+(t==='shotgun'?'12 ga':t==='pistol'?'9mm':'5.56')+'"></div><div><label for="f-pur">Purchased / assembled</label><input id="f-pur" name="purchased" type="date" value="'+esc(v.purchased)+'"></div></div>'+
    '<div class="grid2"><div><label for="f-make">Make</label><input id="f-make" name="make" type="text" value="'+esc(v.make)+'"></div><div><label for="f-model">Model</label><input id="f-model" name="model" type="text" value="'+esc(v.model)+'"></div></div>';
   var fl=fieldsFor(t,s);
@@ -859,8 +948,15 @@ function vFirearmForm(){
 }
 function photoPicker(shown,icon){return photoEl(shown,'thumb',icon)+'<div class="row" style="flex:1"><label class="btn" for="f-photo" style="margin:0;color:var(--text)">'+I.cam+(shown?'Change':'Add photo')+'</label>'+(shown?'<button type="button" class="btn" data-act="removePhoto">Remove</button>':'')+'</div>'}
 
+function lastSupFor(f){var ss=sessionsOf(f.id).slice().sort(function(a,b){return k(a.date,a.created)<k(b.date,b.created)?1:-1});return ss.length?(ss[0].supId||''):''}
+function supField(f,cur){
+  var cands=supsFor(f); var c0=SP(cur); if(c0&&cands.indexOf(c0)<0)cands.push(c0);
+  if(!cands.length) return '';
+  if(cands.length===1){var x=cands[0];return '<label class="check" for="s-sup" style="margin-top:8px"><input id="s-sup" name="supId" type="checkbox" value="'+x.id+'"'+(cur===x.id?' checked':'')+'>Suppressed <span class="muted">('+esc(x.name)+')</span></label>';}
+  return '<label for="s-sup">Suppressor</label><select id="s-sup" name="supId"><option value="">Not suppressed</option>'+cands.map(function(x){return '<option value="'+x.id+'"'+(cur===x.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</select>';
+}
 function vSession(){
-  var f=F(view.id); var s=view.sid?db.sessions.filter(function(x){return x.id===view.sid})[0]:null; var v=s||{date:today(),time:nowTime(),optics:f.optic};
+  var f=F(view.id); var s=view.sid?db.sessions.filter(function(x){return x.id===view.sid})[0]:null; var v=s||{date:today(),time:nowTime(),optics:f.optic,supId:(function(){var l=lastSupFor(f);return supsFor(f).some(function(x){return x.id===l})?l:''})()};
   var dist=s?sessDist(s):null, grp=s?sessGroup(s):null;
   var h=bar(s?'Edit session':'Range session',{back:true});
   h+='<main class="wrap"><form data-form="session" autocomplete="off"><div class="card">'+
@@ -868,6 +964,7 @@ function vSession(){
    '<label for="s-rounds">Rounds fired</label><input id="s-rounds" name="rounds" type="number" inputmode="numeric" min="0" required value="'+esc(v.rounds)+'"'+(s?'':' autofocus')+'>'+
    '<label for="s-ammo">Ammo used</label><input id="s-ammo" name="ammo" type="text" value="'+esc(v.ammo)+'" placeholder="e.g., Federal 55gr FMJ">'+
    '<div class="grid2"><div><label for="s-optics">Optics</label><input id="s-optics" name="optics" type="text" value="'+esc(v.optics)+'"></div><div><label for="s-zero">Optics zeroed at</label><input id="s-zero" name="zero" type="text" value="'+esc(v.zero)+'" placeholder="50 yd"></div></div>'+
+   supField(f,v.supId||'')+
    '</div><h2>Group</h2><div class="card">'+
    '<div class="grid2"><div><label for="s-dist">Distance</label><div class="unit"><input id="s-dist" name="distNum" type="number" inputmode="decimal" step="any" min="0" value="'+(dist?esc(trimNum(dist.v)):'')+'" placeholder="100"><select name="distUnit" aria-label="Distance unit"><option value="yd"'+(dist&&dist.u==='m'?'':' selected')+'>yd</option><option value="m"'+(dist&&dist.u==='m'?' selected':'')+'>m</option></select></div></div>'+
    '<div><label for="s-group">Group size <button type="button" class="helpbtn" data-act="groupHelp" aria-label="How to measure group size">?</button></label><div class="unit"><input id="s-group" name="groupNum" type="number" inputmode="decimal" step="any" min="0" value="'+(grp?esc(trimNum(grp.v)):'')+'" placeholder="1.5"><select name="groupUnit" aria-label="Group size unit"><option value="in"'+(grp&&grp.u==='cm'?'':' selected')+'>in</option><option value="cm"'+(grp&&grp.u==='cm'?' selected':'')+'>cm</option></select></div></div></div>'+
@@ -999,12 +1096,12 @@ function vBag(){
   h+='<main class="wrap">';
   if(b.type==='med') h+='<div class="banner"><b>Before you need it</b><span class="small">'+esc(BL.MEDNOTE)+'</span></div>';
   if(b.photo) h+='<img class="hero" src="'+b.photo+'" alt="Photo of '+esc(b.name)+'" style="margin-bottom:12px">';
-  if(T.pistols||T.rifles){
+  if(T.pistols||T.rifles||T.shotguns){
     var fsOf=function(t){return (b.firearms||[]).map(F).filter(function(f){return f&&ftype(f)===t}).map(function(f){return f.name}).join(', ')};
     var rows=[];
     if(T.rifles) rows.push(['Rifle(s)',fsOf('rifle')]);
     if(T.pistols) rows.push(['Pistol(s)',fsOf('pistol')]);
-    var sg=fsOf('shotgun'); if(sg) rows.push(['Shotgun(s)',sg]);
+    var sg=fsOf('shotgun'); if(T.shotguns||sg) rows.push(['Shotgun(s)',sg]);
     h+='<h2>Firearms</h2><button class="card kvbtn" data-act="editBag"><dl class="kv">'+kvRows(rows)+'</dl></button>';
   }
   var secs=(BL.BAGSECS[b.type]||[]).slice();
@@ -1033,7 +1130,7 @@ function vBagForm(){
   h+='<main class="wrap"><form data-form="bag" autocomplete="off"><input type="hidden" name="type" value="'+type+'"><div class="card">'+
    '<label>Bag type</label><div class="chips">'+Object.keys(BL.BAGTYPES).map(function(x){return '<button type="button" class="chip'+(x===type?' on':'')+'" data-act="bagType" data-t="'+x+'">'+BL.BAGTYPES[x].label+'</button>'}).join('')+'</div>'+
    '<label for="b-name">Name</label><input id="b-name" name="name" type="text" required value="'+esc(v.name||'')+'" placeholder="'+(type==='med'?'e.g., Range med kit':type==='rifle'?'e.g., Long gun bag':'e.g., Pistol bay bag')+'"'+(b?'':' autofocus')+'>'+
-   '<label>Photo</label><div class="photo-pick" id="photoBox">'+photoPicker(shown,type==='med'?I.med:I.bag)+'</div><input id="f-photo" type="file" accept="image/*" hidden>';
+   '<label>Photo</label><div class="photo-pick" id="photoBox">'+photoPicker(shown,bagIconT(type))+'</div><input id="f-photo" type="file" accept="image/*" hidden>';
   var pick=function(t,label){
     var fs=db.firearms.filter(function(f){return ftype(f)===t});
     if(!fs.length) return '<label>'+label+'</label><p class="small muted" style="margin:0">No '+BL.TYPES[t].label.toLowerCase()+'s in your logbook yet.</p>';
@@ -1041,7 +1138,8 @@ function vBagForm(){
   };
   if(T.rifles) h+=pick('rifle','Rifle(s) in this bag');
   if(T.pistols) h+=pick('pistol','Pistol(s) in this bag');
-  if(T.rifles||T.pistols) h+='<div class="hint">Linked firearms get their own ammo check on the pre-range checklist.</div>';
+  if(T.shotguns) h+=pick('shotgun','Shotgun(s) in this bag');
+  if(T.rifles||T.pistols||T.shotguns) h+='<div class="hint">Linked firearms get their own ammo check on the pre-range checklist.</div>';
   if(!b) h+='<label class="check" for="b-blank" style="margin-top:10px"><input id="b-blank" name="blank" type="checkbox"'+(v.blank?' checked':'')+'>Start blank (skip the suggested list)</label>';
   h+='</div><div class="formactions"><button type="button" class="btn" data-act="back">Cancel</button><button class="btn primary">'+(b?'Save':'Add bag')+'</button></div>'+
    (b?'<button type="button" class="btn danger block" style="margin-top:22px" data-act="deleteBag">Delete bag</button>':'')+'</form></main>';
@@ -1066,13 +1164,101 @@ function vBagRow(){
   return h;
 }
 
+/* ---------- suppressors ---------- */
+function vSup(){
+  var x=SP(view.xid); if(!x){view={name:'home',depth:0};return vHome();}
+  var h=bar(x.name,{back:true,right:'<button class="ib" data-act="editSup" aria-label="Edit suppressor">'+I.edit+'</button>'});
+  h+='<main class="wrap">';
+  if(x.photo) h+='<img class="hero" src="'+x.photo+'" alt="Photo of '+esc(x.name)+'" style="margin-bottom:12px">';
+  var ci=n(x.cleanInterval), life=n(x.ratedLife);
+  h+='<div class="stats"><div class="card stat"><div class="v">'+fmt(supTotal(x))+'</div><div class="l">Total rounds</div></div><div class="card stat"><div class="v">'+supSessions(x).length+'</div><div class="l">Suppressed sessions</div></div>'+
+    (ci?statMeter(supSinceClean(x),ci,'Since last clean'):'<div class="card stat"><div class="v">'+fmt(supSinceClean(x))+'</div><div class="l">Since last clean</div></div>')+
+    (life?statMeter(supTotal(x),life,'Of rated life ('+fmt(life)+')'):'')+'</div>';
+  var al=supAlerts(x);
+  h+='<h2>Status</h2>';
+  if(!al.length) h+='<div class="alert ok">'+I.ok+'<span>'+(ci||life?'Nothing due.':'No reminders set. Add a cleaning interval or rated life to get alerts.')+'</span></div>';
+  al.forEach(function(a){h+='<div class="alert '+a.lv+'">'+I.warn+'<span>'+esc(a.txt)+'</span></div>'});
+  h+='<div class="row" style="margin-top:12px"><button class="btn" data-act="newSupMaint">'+I.wrench+'Log maintenance</button></div>';
+  /* breakdown */
+  var br=supBreakdown(x);
+  h+='<h2>Rounds by firearm</h2>';
+  if(!br.length&&!n(x.startRounds)) h+='<div class="card pad small muted">No suppressed rounds yet. When you log a range session on a firearm this can mounts on, flip on <b>Suppressed</b> and the rounds count here too.</div>';
+  else {
+    h+='<div class="list">';
+    var tot=supTotal(x)||1;
+    br.forEach(function(r){h+='<button class="item" data-act="open" data-id="'+r.f.id+'"><div class="grow"><div class="t">'+esc(r.f.name)+'</div><div class="meter"><i style="width:'+Math.round(r.rounds/tot*100)+'%"></i></div></div><div class="rt"><div class="num" style="font-weight:700">'+fmt(r.rounds)+'</div><div class="small muted">rounds</div></div></button>'});
+    if(n(x.startRounds)) h+='<div class="item"><div class="grow"><div class="t">Before this logbook</div></div><div class="rt"><div class="num" style="font-weight:700">'+fmt(x.startRounds)+'</div><div class="small muted">rounds</div></div></div>';
+    h+='</div>';
+  }
+  /* profile */
+  var rows=[['Rated for',x.caliber],['Make',x.make],['Model',x.model],['Mounts on',(x.firearms||[]).map(F).filter(Boolean).map(function(f){return f.name}).join(', ')],['Mount',x.mount],['Purchased',fmtDate(x.purchased)]];
+  if(db.settings.showSerial) rows.push(['Serial number',x.serial]);
+  rows.push(['Rounds before logbook',isSet(x.startRounds)?fmt(x.startRounds):''],['Clean every',ci?fmt(ci)+' rounds':''],['Rated life',life?fmt(life)+' rounds':'']);
+  h+='<h2>Profile</h2><div class="card"><dl class="kv">'+kvRows(rows)+'</dl></div>';
+  if(x.notes) h+='<div class="card pad small" style="margin-top:10px;white-space:pre-wrap">'+esc(x.notes)+'</div>';
+  /* maintenance */
+  var ms=supMaintOf(x).slice().sort(function(a,b){return k(a.date,a.created)<k(b.date,b.created)?1:-1});
+  h+='<h2>Maintenance</h2>';
+  if(!ms.length) h+='<div class="card pad small muted">No maintenance logged. Log cleanings, inspections and part swaps (mount, wipes, end cap) here.</div>';
+  else {
+    h+='<div class="list">';
+    ms.forEach(function(m){
+      var sub=[m.partsReplaced&&('Replaced: '+m.partsReplaced),m.products,m.notes].filter(Boolean).join(' · ');
+      h+='<button class="item" data-act="editSupMaint" data-mid="'+m.id+'"><div class="grow"><div class="t">'+fmtDate(m.date)+' '+(m.cleaned?'<span class="pill ok">Cleaned</span>':'<span class="pill none">Service</span>')+'</div><div class="s">'+esc(sub)+'</div></div><div class="rt"><div class="num" style="font-weight:700">'+fmt(supUpTo(x,k(m.date,m.created)))+'</div><div class="small muted">at service</div></div></button>';
+    });
+    h+='</div>';
+  }
+  h+='</main><button class="fab" data-act="newSupMaint">'+I.plus+'Maintenance</button>';
+  return h;
+}
+var pickedSupFirearms=[];
+function vSupForm(){
+  var x=view.xid?SP(view.xid):null;
+  var v=Object.assign({},x||{},view.draft||{});
+  var shown=pendingPhoto===undefined?v.photo:pendingPhoto;
+  var h=bar(x?'Edit suppressor':'New suppressor',{back:true});
+  h+='<main class="wrap"><form data-form="sup" autocomplete="off"><div class="card">'+
+   '<label for="x-name">Name</label><input id="x-name" name="name" type="text" required value="'+esc(v.name)+'" placeholder="e.g., The Hush Puppy"'+(x?'':' autofocus')+'>'+
+   '<label>Photo</label><div class="photo-pick" id="photoBox">'+photoPicker(shown,supIcon())+'</div><input id="f-photo" type="file" accept="image/*" hidden>'+
+   '<div class="grid2"><div><label for="x-cal">Rated for</label><input id="x-cal" name="caliber" type="text" value="'+esc(v.caliber)+'" placeholder="e.g., 5.56 / .30 cal"></div><div><label for="x-mount">Mount</label><input id="x-mount" name="mount" type="text" value="'+esc(v.mount)+'" placeholder="Direct thread, QD…"></div></div>'+
+   '<div class="grid2"><div><label for="x-make">Make</label><input id="x-make" name="make" type="text" value="'+esc(v.make)+'"></div><div><label for="x-model">Model</label><input id="x-model" name="model" type="text" value="'+esc(v.model)+'"></div></div>'+
+   '<label for="x-pur">Purchased</label><input id="x-pur" name="purchased" type="date" value="'+esc(v.purchased)+'">';
+  if(db.settings.showSerial) h+='<label for="x-serial">Serial number <span class="opt">optional</span></label><input id="x-serial" name="serial" type="text" value="'+esc(v.serial)+'"><div class="hint">Stays on this device, but is included in backup files.</div>';
+  h+='</div><h2>Mounts on</h2><div class="card">';
+  if(db.firearms.length) h+='<div class="chips">'+db.firearms.map(function(f){return '<button type="button" class="chip'+(pickedSupFirearms.indexOf(f.id)>-1?' on':'')+'" data-act="supFirearm" data-id="'+f.id+'">'+esc(f.name)+'</button>'}).join('')+'</div><div class="hint">These firearms get a <b>Suppressed</b> switch on their range sessions, and it remembers your last choice.</div>';
+  else h+='<p class="small muted" style="margin:0">Add a firearm first, then link it here.</p>';
+  h+='</div><h2>Round count</h2><div class="card">'+
+   '<label for="x-start">Rounds through it before this logbook</label><input id="x-start" name="startRounds" type="number" inputmode="numeric" min="0" value="'+esc(isSet(v.startRounds)?v.startRounds:'')+'" placeholder="0 for a new can">'+
+   '<div class="grid2"><div><label for="x-ci">Clean every (rounds)</label><input id="x-ci" name="cleanInterval" type="number" inputmode="numeric" min="0" value="'+esc(v.cleanInterval||'')+'" placeholder="Optional"></div><div><label for="x-life">Rated life (rounds)</label><input id="x-life" name="ratedLife" type="number" inputmode="numeric" min="0" value="'+esc(v.ratedLife||'')+'" placeholder="Optional"></div></div>'+
+   '<div class="hint">Check your maker\'s manual. Sealed centerfire cans often need little cleaning; rimfire and take-apart cans are often cleaned every 500–1,000 rounds. Leave blank for no reminder.</div>'+
+   '<label for="x-notes">Notes</label><textarea id="x-notes" name="notes">'+esc(v.notes)+'</textarea>'+
+   '</div><div class="formactions"><button type="button" class="btn" data-act="back">Cancel</button><button class="btn primary">'+(x?'Save':'Add suppressor')+'</button></div>'+
+   (x?'<button type="button" class="btn danger block" style="margin-top:22px" data-act="deleteSup">Delete suppressor</button>':'')+'</form></main>';
+  return h;
+}
+function vSupMaint(){
+  var x=SP(view.xid); if(!x){view={name:'home',depth:0};return vHome();}
+  var m=view.mid?db.supMaint.filter(function(y){return y.id===view.mid})[0]:null; var v=m||{date:today(),cleaned:true};
+  var h=bar(m?'Edit maintenance':'Suppressor maintenance',{back:true});
+  h+='<main class="wrap"><form data-form="supMaint" autocomplete="off"><div class="card">'+
+   '<label for="sm-date">Date</label><input id="sm-date" name="date" type="date" required value="'+esc(v.date)+'">'+
+   '<label class="check" for="sm-clean"><input id="sm-clean" name="cleaned" type="checkbox"'+(v.cleaned?' checked':'')+'>Cleaned (resets the cleaning reminder)</label>'+
+   '<div class="hint">Rounds at this service: <b class="num">'+fmt(m?supUpTo(x,k(m.date,m.created)):supTotal(x))+'</b></div>'+
+   '<label for="sm-parts">Parts replaced</label><input id="sm-parts" name="partsReplaced" type="text" value="'+esc(v.partsReplaced)+'" placeholder="e.g., Mount, wipes, end cap">'+
+   '<label for="sm-prod">Products used</label><input id="sm-prod" name="products" type="text" value="'+esc(v.products)+'" placeholder="e.g., Ultrasonic, solvent soak">'+
+   '<label for="sm-notes">Notes</label><textarea id="sm-notes" name="notes">'+esc(v.notes)+'</textarea>'+
+   '</div><div class="formactions"><button type="button" class="btn" data-act="back">Cancel</button><button class="btn primary">Save</button></div>'+
+   (m?'<button type="button" class="btn danger block" style="margin-top:22px" data-act="deleteSupMaint">Delete entry</button>':'')+'</form></main>';
+  return h;
+}
+
 /* ---------- settings ---------- */
 function vSettings(){
   var h=bar('Settings',{back:true});
   var count=db.firearms.length, ss=db.sessions.length, ms=db.maintenance.length;
   h+='<main class="wrap">';
   h+='<div class="card pad"><b>Your data stays on this device.</b><p class="small muted" style="margin:6px 0 0">Nothing is uploaded anywhere. That also means clearing your browser data or losing the device erases it, so save a backup file now and then and keep a copy somewhere safe.</p></div>';
-  h+='<h2>On this device</h2><div class="card"><dl class="kv"><dt>Firearms</dt><dd class="num">'+count+'</dd><dt>Range sessions</dt><dd class="num">'+ss+'</dd><dt>Maintenance entries</dt><dd class="num">'+ms+'</dd><dt>Bags</dt><dd class="num">'+db.bags.length+'</dd><dt>Last backup</dt><dd>'+(db.lastBackup?fmtDate(localDate(new Date(db.lastBackup))):'<span class="muted">Never</span>')+'</dd></dl></div>';
+  h+='<h2>On this device</h2><div class="card"><dl class="kv"><dt>Firearms</dt><dd class="num">'+count+'</dd><dt>Range sessions</dt><dd class="num">'+ss+'</dd><dt>Maintenance entries</dt><dd class="num">'+ms+'</dd><dt>Suppressors</dt><dd class="num">'+db.suppressors.length+'</dd><dt>Bags</dt><dd class="num">'+db.bags.length+'</dd><dt>Last backup</dt><dd>'+(db.lastBackup?fmtDate(localDate(new Date(db.lastBackup))):'<span class="muted">Never</span>')+'</dd></dl></div>';
   h+='<h2>Backup file</h2><div class="row"><button class="btn primary" data-act="export">Save backup</button><label class="btn" for="importFile" style="margin:0;color:var(--text)">Restore backup</label></div><input type="file" id="importFile" accept="application/json,.json" hidden>';
   if(PREVIEW) h+='<p class="small muted">Saving files is blocked in this preview. It works in the installed app.</p>';
   h+='<p class="small muted">Restoring lets you <b>merge</b> a backup into this device (to combine your phone and PC logs) or <b>replace</b> everything (to move to a new phone).</p>';
@@ -1121,7 +1307,7 @@ document.addEventListener('click',function(e){
     case 'clstep': var to=+el.dataset.to; f.checklist.step=to; touch(f); save(); view.step=to; keepView(); render(true); break;
     case 'clfinish': if(!f.checklist.completedAt){f.checklist.completedAt=today();f.checklist.step=0;touch(f);save();toast('Checklist complete');} go({name:'firearm',id:f.id,tab:'overview'},true); break;
     case 'fast': var st=f.checklist.fasteners[el.dataset.k]=f.checklist.fasteners[el.dataset.k]||{}; st[el.dataset.f]=st[el.dataset.f]===el.dataset.v?'':el.dataset.v; touch(f); save(); render(); break;
-    case 'deleteFirearm': ask('Delete '+f.name+'?','This removes the firearm and all of its range sessions, maintenance and parts. It can\'t be undone.','Delete',true).then(function(ok){if(!ok)return;tomb(f.id);db.sessions.concat(db.maintenance).forEach(function(x){if(x.firearmId===f.id)tomb(x.id)});db.firearms=db.firearms.filter(function(x){return x.id!==f.id});db.sessions=db.sessions.filter(function(x){return x.firearmId!==f.id});db.maintenance=db.maintenance.filter(function(x){return x.firearmId!==f.id});db.bags.forEach(function(b){if((b.firearms||[]).indexOf(f.id)>-1){b.firearms=b.firearms.filter(function(x){return x!==f.id});touch(b);}});save();view={name:'home',depth:0};keepView();render(true);toast('Firearm deleted')}); break;
+    case 'deleteFirearm': ask('Delete '+f.name+'?','This removes the firearm and all of its range sessions, maintenance and parts.'+(hasSuppressed(f)?' Its suppressed rounds will also come off your suppressor\'s count.':'')+' It can\'t be undone.','Delete',true).then(function(ok){if(!ok)return;tomb(f.id);db.sessions.concat(db.maintenance).forEach(function(x){if(x.firearmId===f.id)tomb(x.id)});db.firearms=db.firearms.filter(function(x){return x.id!==f.id});db.sessions=db.sessions.filter(function(x){return x.firearmId!==f.id});db.maintenance=db.maintenance.filter(function(x){return x.firearmId!==f.id});db.bags.concat(db.suppressors).forEach(function(b){if((b.firearms||[]).indexOf(f.id)>-1){b.firearms=b.firearms.filter(function(x){return x!==f.id});touch(b);}});save();view={name:'home',depth:0};keepView();render(true);toast('Firearm deleted')}); break;
     case 'deleteSession': ask('Delete this session?','Its rounds will be removed from every count.','Delete',true).then(function(ok){if(!ok)return;tomb(view.sid);db.sessions=db.sessions.filter(function(x){return x.id!==view.sid});save();back();toast('Session deleted')}); break;
     case 'deleteMaint': ask('Delete this entry?','Cleaning reminders will count from the previous cleaning.','Delete',true).then(function(ok){if(!ok)return;tomb(view.mid);db.maintenance=db.maintenance.filter(function(x){return x.id!==view.mid});save();back();toast('Entry deleted')}); break;
     case 'deletePart': ask('Remove this part?','It will no longer be tracked.','Remove',true).then(function(ok){if(!ok)return;f.parts=f.parts.filter(function(x){return x.id!==view.pid});touch(f);save();back();toast('Part removed')}); break;
@@ -1139,6 +1325,15 @@ document.addEventListener('click',function(e){
     case 'addRow': go({name:'bagRow',bid:view.bid,sec:el.dataset.sec}); break;
     case 'toggleLow': var b2=B(view.bid), r2=(b2.rows||[]).filter(function(x){return x.id===el.dataset.rid})[0]; if(r2){r2.low=!r2.low;touch(b2);save();render();} break;
     case 'deleteRow': var b3=B(view.bid); ask('Remove this item?','It will be removed from '+b3.name+'.','Remove',true).then(function(ok){if(!ok)return;b3.rows=b3.rows.filter(function(x){return x.id!==view.rid});touch(b3);save();back();toast('Item removed')}); break;
+    /* suppressors */
+    case 'newSup': pendingPhoto=undefined; pickedSupFirearms=[]; go({name:'supForm'}); break;
+    case 'openSup': go({name:'sup',xid:el.dataset.xid}); break;
+    case 'editSup': var ex=SP(view.xid); pendingPhoto=undefined; pickedSupFirearms=(ex.firearms||[]).slice(); go({name:'supForm',xid:view.xid}); break;
+    case 'supFirearm': var si=pickedSupFirearms.indexOf(el.dataset.id); if(si>-1)pickedSupFirearms.splice(si,1);else pickedSupFirearms.push(el.dataset.id); el.classList.toggle('on'); break;
+    case 'newSupMaint': go({name:'supMaint',xid:view.xid}); break;
+    case 'editSupMaint': go({name:'supMaint',xid:view.xid,mid:el.dataset.mid}); break;
+    case 'deleteSupMaint': ask('Delete this entry?','The cleaning reminder will count from the previous cleaning.','Delete',true).then(function(ok){if(!ok)return;tomb(view.mid);db.supMaint=db.supMaint.filter(function(x){return x.id!==view.mid});save();back();toast('Entry deleted')}); break;
+    case 'deleteSup': var dx=SP(view.xid); ask('Delete '+dx.name+'?','This removes the suppressor and its maintenance log. Range sessions stay on your firearms but are no longer marked suppressed.','Delete',true).then(function(ok){if(!ok)return;tomb(dx.id);db.supMaint.forEach(function(m){if(m.supId===dx.id)tomb(m.id)});db.supMaint=db.supMaint.filter(function(m){return m.supId!==dx.id});db.sessions.forEach(function(s){if(s.supId===dx.id){s.supId='';touch(s);}});db.suppressors=db.suppressors.filter(function(x){return x.id!==dx.id});save();view={name:'home',depth:0};keepView();render(true);toast('Suppressor deleted')}); break;
     /* settings */
     case 'export': doExport(); break;
     case 'resetSample': ask('Reset sample data?','The preview goes back to its starting sample firearms and bags.','Reset').then(function(ok){if(!ok)return;db=fix(window.BLAMMER_SAMPLE());save();view={name:'home',depth:0};keepView();render(true);toast('Sample data reset')}); break;
@@ -1159,8 +1354,8 @@ document.addEventListener('change',function(e){
   if(t.dataset&&t.dataset.set==='serial'){
     db.settings.showSerial=t.checked; save();
     if(!t.checked){
-      var withSerial=db.firearms.filter(function(f){return f.serial});
-      if(withSerial.length) ask('Delete saved serial numbers too?','The field is now hidden. '+withSerial.length+' firearm'+(withSerial.length>1?'s have':' has')+' a serial number saved on this device. Delete '+(withSerial.length>1?'them':'it')+'?','Delete',true,'Keep').then(function(ok){if(ok){withSerial.forEach(function(f){f.serial='';touch(f)});save();toast('Serial numbers deleted')}else toast('Field hidden; saved numbers kept')});
+      var withSerial=db.firearms.concat(db.suppressors).filter(function(f){return f.serial});
+      if(withSerial.length) ask('Delete saved serial numbers too?','The field is now hidden. '+withSerial.length+' item'+(withSerial.length>1?'s have':' has')+' a serial number saved on this device. Delete '+(withSerial.length>1?'them':'it')+'?','Delete',true,'Keep').then(function(ok){if(ok){withSerial.forEach(function(f){f.serial='';touch(f)});save();toast('Serial numbers deleted')}else toast('Field hidden; saved numbers kept')});
       else toast('Serial number field hidden');
     } else toast('Serial number field shown');
   }
@@ -1222,6 +1417,7 @@ document.addEventListener('submit',function(e){
     if(!sx){sx={id:uid(),firearmId:f.id,created:Date.now()};db.sessions.push(sx);}
     ['date','time','ammo','optics','zero','malfunctions','notes'].forEach(function(x){sx[x]=d[x]||''});
     sx.rounds=n(d.rounds);
+    sx.supId=SP(d.supId)?d.supId:'';
     sx.distNum=isSet(d.distNum)?+d.distNum:''; sx.distUnit=d.distUnit==='m'?'m':'yd';
     sx.groupNum=isSet(d.groupNum)?+d.groupNum:''; sx.groupUnit=d.groupUnit==='cm'?'cm':'in';
     sx.shots=isSet(d.shots)?n(d.shots):'';
@@ -1256,13 +1452,34 @@ document.addEventListener('submit',function(e){
     }
     b.type=bt; b.name=d.name;
     var T=BL.BAGTYPES[bt];
-    b.firearms=pickedBagFirearms.filter(function(id){var ff=F(id);return ff&&((T.pistols&&ftype(ff)==='pistol')||(T.rifles&&ftype(ff)==='rifle'))});
+    b.firearms=pickedBagFirearms.filter(function(id){var ff=F(id);return ff&&bagAllows(T,ff)});
     if(pendingPhoto!==undefined) b.photo=pendingPhoto||'';
     touch(b);
     if(!save())return;
     pendingPhoto=undefined;
     if(!view.bid){view={name:'home',depth:0};keepView();go({name:'bag',bid:b.id});toast('Bag added');}
     else {back();toast('Saved');}
+  }
+  if(type==='sup'){
+    if(!d.name){toast('Give it a name');return;}
+    var x=view.xid?SP(view.xid):null, isNewX=!x;
+    if(!x){x={id:uid(),created:Date.now()};db.suppressors.push(x);}
+    ['name','caliber','mount','make','model','purchased','serial','notes'].forEach(function(y){if(y in d)x[y]=d[y]||''});
+    x.startRounds=isSet(d.startRounds)?n(d.startRounds):''; x.cleanInterval=n(d.cleanInterval)||''; x.ratedLife=n(d.ratedLife)||'';
+    x.firearms=pickedSupFirearms.filter(function(id){return F(id)});
+    if(pendingPhoto!==undefined) x.photo=pendingPhoto||'';
+    touch(x);
+    if(!save())return;
+    pendingPhoto=undefined;
+    if(isNewX){view={name:'home',depth:0};keepView();go({name:'sup',xid:x.id});toast('Suppressor added');}
+    else {back();toast('Saved');}
+  }
+  if(type==='supMaint'){
+    var sx2=SP(view.xid), sm=view.mid?db.supMaint.filter(function(y){return y.id===view.mid})[0]:null;
+    if(!sm){sm={id:uid(),supId:sx2.id,created:Date.now()};db.supMaint.push(sm);}
+    sm.date=d.date; sm.cleaned=!!d.cleaned; sm.partsReplaced=d.partsReplaced||''; sm.products=d.products||''; sm.notes=d.notes||'';
+    touch(sm);
+    if(save()){ back(); toast('Maintenance saved'); }
   }
   if(type==='bagRow'){
     var bb=B(view.bid); var r=view.rid?(bb.rows||[]).filter(function(x){return x.id===view.rid})[0]:null;
@@ -1292,10 +1509,14 @@ function readPhoto(file){
 }
 function refreshPhoto(){
   var box=document.getElementById('photoBox'); if(!box)return;
-  var owner=view.name==='bagForm'?(view.bid?B(view.bid):null):(view.id?F(view.id):null);
+  var isBag=view.name==='bagForm', isSup=view.name==='supForm';
+  var owner=isBag?(view.bid?B(view.bid):null):isSup?SP(view.xid):(view.id?F(view.id):null);
   var shown=pendingPhoto===undefined?(owner&&owner.photo):pendingPhoto;
-  var isBag=view.name==='bagForm', bt=isBag?((view.draft&&view.draft.type)||(owner&&owner.type)):'';
-  box.innerHTML=photoPicker(shown,isBag?(bt==='med'?I.med:I.bag):I.reticle);
+  var icon;
+  if(isBag) icon=bagIconT((view.draft&&view.draft.type)||(owner&&owner.type));
+  else if(isSup) icon=supIcon();
+  else {var fv=Object.assign({},owner||{},view.draft||{});icon=fIcon(fv);}
+  box.innerHTML=photoPicker(shown,icon);
 }
 
 /* backup */
@@ -1334,6 +1555,9 @@ function mergeIn(inc){
   db.sessions=list(db.sessions,inc.sessions).filter(function(x){return ids[x.firearmId]});
   db.maintenance=list(db.maintenance,inc.maintenance).filter(function(x){return ids[x.firearmId]});
   db.bags=list(db.bags,inc.bags);
+  db.suppressors=list(db.suppressors,inc.suppressors);
+  var xids={}; db.suppressors.forEach(function(x){xids[x.id]=1});
+  db.supMaint=list(db.supMaint,inc.supMaint).filter(function(m){return xids[m.supId]});
   db.deleted=del;
   db.lastBackup=Math.max(db.lastBackup||0,inc.lastBackup||0)||null;
   fix(db);
@@ -1341,7 +1565,7 @@ function mergeIn(inc){
 }
 function chooseRestore(d){
   return new Promise(function(res){
-    var s=scrim('<div class="dialog" role="dialog" aria-modal="true"><h3>Restore this backup?</h3><p>It has '+d.firearms.length+' firearm(s), '+(d.sessions||[]).length+' range session(s), '+(d.maintenance||[]).length+' maintenance entr'+((d.maintenance||[]).length===1?'y':'ies')+' and '+(d.bags||[]).length+' bag(s).</p>'+
+    var s=scrim('<div class="dialog" role="dialog" aria-modal="true"><h3>Restore this backup?</h3><p>It has '+d.firearms.length+' firearm(s), '+(d.sessions||[]).length+' range session(s), '+(d.maintenance||[]).length+' maintenance entr'+((d.maintenance||[]).length===1?'y':'ies')+', '+(d.suppressors||[]).length+' suppressor(s) and '+(d.bags||[]).length+' bag(s).</p>'+
       '<button class="btn primary block" data-r="merge">Merge with this device</button><p class="small" style="margin:6px 0 14px">Adds anything new and keeps the latest version of entries changed on both. Nothing here is lost.</p>'+
       '<button class="btn danger block" data-r="replace">Replace everything</button><p class="small" style="margin:6px 0 14px">Erases this device\'s logbook and uses only the backup.</p>'+
       '<button class="btn block" data-r="">Cancel</button></div>');
@@ -1354,7 +1578,7 @@ function doImport(file){
   r.onload=function(){
     var d; try{d=JSON.parse(r.result);}catch(e){toast('That file isn\'t a Blammer Logbook backup');return;}
     if(!d||!Array.isArray(d.firearms)){toast('That file isn\'t a Blammer Logbook backup');return;}
-    d.sessions=d.sessions||[]; d.maintenance=d.maintenance||[]; d.bags=d.bags||[];
+    d.sessions=d.sessions||[]; d.maintenance=d.maintenance||[]; d.bags=d.bags||[]; d.suppressors=d.suppressors||[]; d.supMaint=d.supMaint||[];
     chooseRestore(d).then(function(mode){
       var fin=function(msg){save();view={name:'home',depth:0};keepView();render(true);toast(msg);};
       if(mode==='merge'){var st=mergeIn(d);fin(st.added||st.updated||st.removed?'Merged: '+st.added+' added, '+st.updated+' updated'+(st.removed?', '+st.removed+' removed':''):'Nothing new to merge: this device already has everything in that backup');}
