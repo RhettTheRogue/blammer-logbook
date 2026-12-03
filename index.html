@@ -304,6 +304,31 @@ main:has(.addbtn:last-child){padding-bottom:calc(32px + env(safe-area-inset-bott
 .warnhint{display:flex;gap:6px;align-items:flex-start;color:var(--warn)}
 .warnhint svg{width:16px;height:16px;flex:none;margin-top:1px}
 .chip.locked{opacity:.85;outline:2px dashed var(--warn);outline-offset:-2px}
+/* v1.9 home tabs */
+.wrap.hasbnav{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:6px max(6px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -2px 10px rgba(0,0,0,.06)}
+.bnav button{flex:1;max-width:120px;border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font:inherit;font-size:12.5px;font-weight:600;letter-spacing:.02em;cursor:pointer;border-radius:12px}
+.bnav button.on{color:var(--olive)}
+.bnav button.on .bico{background:var(--olive-soft)}
+.bico{position:relative;display:grid;place-items:center;width:56px;height:30px;border-radius:999px;--tile:var(--olive-soft)}
+.bnav button:not(.on) .bico{--tile:var(--card)}
+.bico>svg{width:22px;height:22px}
+.bico .sil.long{width:40px;height:18px}
+.bico .sil svg{width:100%;height:100%}
+.badge{position:absolute;top:-3px;right:6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+.tbadge{display:inline-block;min-width:18px;height:18px;padding:0 5px;margin-left:2px;border-radius:999px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center;vertical-align:1px}
+body:has(.bnav) .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+.quick{margin-bottom:12px}
+.quick .btn{flex:1}
+.attn{align-items:center}
+.attn .dot{width:10px;height:10px;border-radius:50%;flex:none;margin-right:4px;background:var(--warn)}
+.attn .dot.bad{background:var(--bad)}
+.attn>svg{width:18px;height:18px;color:var(--muted);flex:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bnav button.on{color:#B9C48A}}
+:root[data-theme="dark"] .bnav button.on{color:#B9C48A}
+.attn.more{display:none}
+html:has(.bnav){scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+main.wrap.hasbnav{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 </style>
 </head>
 <body>
@@ -536,7 +561,7 @@ var BL_ICONS={
 'use strict';
 var PREVIEW=!!window.BLAMMER_PREVIEW;
 var KEY=PREVIEW?'blammer-logbook-preview-v18':'blammer-logbook-v1';
-var VERSION='1.8';
+var VERSION='1.9';
 
 /* ---------- icons ---------- */
 var I={
@@ -557,6 +582,7 @@ var I={
  riflebag:BL_ICONS.riflebag,
  carrier:BL_ICONS.carrier,
  ammo:BL_ICONS.ammo,
+ pulse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>',
  belt:BL_ICONS.belt,
  wrench:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>'
 };
@@ -908,6 +934,59 @@ function lastLoadFor(f){
   var m=ammoFor(f); return m.length?m[0].id:'';
 }
 
+/* ---------- home tabs (v1.9) ---------- */
+var HOME_TABS=[['firearms','Firearms',function(){return '<span class="sil long">'+BL_ICONS.ar+'</span>'}],['ammo','Ammo',function(){return I.ammo}],['gear','Gear',function(){return I.bag}],['status','Status',function(){return I.pulse}]];
+function uiGet(k){try{return (JSON.parse(localStorage.getItem('blammer-ui')||'{}'))[k]}catch(e){return null}}
+function uiSet(k,v){try{var o=JSON.parse(localStorage.getItem('blammer-ui')||'{}');o[k]=v;localStorage.setItem('blammer-ui',JSON.stringify(o))}catch(e){}}
+function tabStyle(){return 'bottom'}
+function attentionItems(){
+  var out=[];
+  var grp=function(title,list,act,attr){if(!list.length)return;var lv=list.some(function(a){return a.lv==='bad'})?'bad':'warn';out.push({lv:lv,title:title,txt:list[0].txt+(list.length>1?' (+'+(list.length-1)+' more)':''),act:act,attr:attr})};
+  db.firearms.forEach(function(f){grp(f.name,alertsFor(f),'open','data-id="'+f.id+'"')});
+  db.suppressors.forEach(function(x){grp(x.name,supAlerts(x),'openSup','data-xid="'+x.id+'"')});
+  var byBag={};
+  restockList().forEach(function(r){
+    if(r.ammo) out.push({lv:r.issue.lv,title:r.label,txt:'Ammo running low: '+r.issue.txt,act:'openAmmo',attr:'data-aid="'+r.ammo.id+'"'});
+    else {(byBag[r.bag.id]=byBag[r.bag.id]||[]).push(r);}
+  });
+  Object.keys(byBag).forEach(function(bid){var rs=byBag[bid],b=B(bid);out.push({lv:rs.some(function(r){return r.issue.lv==='bad'})?'bad':'warn',title:b.name,txt:'Restock: '+rs.map(function(r){return r.label}).join(', '),act:'openBag',attr:'data-bid="'+bid+'"'})});
+  out.sort(function(a,b){return (a.lv==='bad'?0:1)-(b.lv==='bad'?0:1)});
+  return out;
+}
+function tabBadge(t){return t==='status'?attentionItems().length:0}
+function hStatus(){
+  var h='', items=attentionItems();
+  if(!db.firearms.length) return '<div class="empty">'+I.reticle+'<h3>Welcome to Blammer Logbook</h3><p>Add your first blammer to start tracking rounds, parts and cleanings.</p><button class="btn primary" data-act="newFirearm">'+I.plus+'Add firearm</button></div>';
+  h+='<div class="row quick"><button class="btn primary" data-act="quickSession">'+I.plus+'Log session</button><button class="btn" data-act="quickMaint">'+I.wrench+'Log cleaning</button></div>';
+  var since=localDate(new Date(Date.now()-30*864e5)), r30=db.sessions.filter(function(x){return x.date>=since}).reduce(function(t,x){return t+n(x.rounds)},0);
+  var onhand=db.ammo.reduce(function(t,a){return t+Math.max(0,ammoOnHand(a))},0);
+  h+='<div class="stats"><div class="card stat"><div class="v">'+fmt(r30)+'</div><div class="l">Rounds, last 30 days</div></div><div class="card stat"><div class="v">'+(db.ammo.length?fmt(onhand):'—')+'</div><div class="l">Ammo on hand</div></div></div>';
+  h+='<h2>Needs Attention</h2>';
+  if(!items.length) h+='<div class="alert ok">'+I.ok+'<span>All good. Nothing is due.</span></div>';
+  else {
+    h+='<div class="list">';
+    items.forEach(function(it,ix){h+='<button class="item attn'+(ix>=6&&!view.allAttn?' more':'')+'" data-act="'+it.act+'" '+it.attr+'><span class="dot '+it.lv+'"></span><div class="grow"><div class="t">'+esc(it.title)+'</div><div class="s">'+esc(it.txt)+'</div></div>'+I.chev+'</button>'});
+    h+='</div>';
+    if(items.length>6&&!view.allAttn) h+='<button class="btn link" data-act="allAttn" style="margin-top:6px">Show all '+items.length+'</button>';
+  }
+  var pr=essentialsProgress();
+  h+='<h2>Before Your Next Trip</h2><button class="card fcard" data-act="essentials"><div class="thumb">'+I.list+'</div><div class="grow" style="flex:1;min-width:0"><div class="name">Pre-Range Checklist</div><div class="small muted">Run through it before every trip</div><div class="meter"><i style="width:'+Math.round(pr.done/pr.tot*100)+'%"></i></div><div class="small muted num" style="margin-top:4px">'+pr.done+' of '+pr.tot+' ready</div></div>'+I.chev+'</button>';
+  var rec=db.sessions.map(function(x){return {t:'s',x:x,key:k(x.date,x.created)}}).concat(db.maintenance.map(function(x){return {t:'m',x:x,key:k(x.date,x.created)}})).sort(function(a,b){return a.key<b.key?1:-1}).slice(0,5);
+  if(rec.length){
+    h+='<h2>Recent Activity</h2><div class="list">';
+    rec.forEach(function(r){var f=F(r.x.firearmId);if(!f)return;
+      if(r.t==='s') h+='<button class="item" data-act="editSession" data-id="'+f.id+'" data-sid="'+r.x.id+'"><div class="grow"><div class="t">'+esc(f.name)+' · range</div><div class="s">'+fmtDate(r.x.date)+(r.x.ammo?' · '+esc(ammoSummary(r.x)):'')+'</div></div><div class="rt"><div class="num" style="font-weight:700">'+fmt(r.x.rounds)+'</div><div class="small muted">rounds</div></div></button>';
+      else h+='<button class="item" data-act="editMaintFrom" data-id="'+f.id+'" data-mid="'+r.x.id+'"><div class="grow"><div class="t">'+esc(f.name)+' · '+(r.x.deep?'deep clean':r.x.quick?'quick clean':'maintenance')+'</div><div class="s">'+fmtDate(r.x.date)+(r.x.partsReplaced?' · '+esc(r.x.partsReplaced):'')+'</div></div></button>';
+    });
+    h+='</div>';
+  }
+  return h;
+}
+function pickFirearm(title){
+  if(db.firearms.length===1) return Promise.resolve(db.firearms[0].id);
+  return choose(title,'',db.firearms.map(function(f){return [f.id,f.name]}).concat([['','Cancel','link']]));
+}
+
 /* ---------- trip essentials ---------- */
 function tripFirearms(){
   var ids=[];
@@ -1021,14 +1100,27 @@ function render(scroll){
   if(view.name==='settings'||view.name==='backup')fillStorage();
 }
 
+function homeTab(){var t=view.tab||uiGet('tab')||'firearms';return HOME_TABS.some(function(x){return x[0]===t})?t:'firearms'}
 function vHome(){
+  var tab=homeTab(), style=tabStyle();
   var fs=db.firearms;
-  var h=bar('Blammer Logbook',{logo:true,right:(canInstall()?'<button class="installbtn" data-act="install">Install</button>':'')+'<button class="ib" data-act="settings" aria-label="Settings">'+I.gear+'</button>'});
-  h+='<main class="wrap">';
+  var tabsHtml=style==='top'?HOME_TABS.map(function(t){var bd=tabBadge(t[0]);return '<button class="tab'+(t[0]===tab?' on':'')+'" data-act="homeTab" data-tab="'+t[0]+'">'+t[1]+(bd?' <span class="tbadge">'+bd+'</span>':'')+'</button>'}).join(''):'';
+  var h=bar('Blammer Logbook',{logo:true,tabs:tabsHtml||null,right:(canInstall()?'<button class="installbtn" data-act="install">Install</button>':'')+'<button class="ib" data-act="settings" aria-label="Settings">'+I.gear+'</button>'});
+  h+='<main class="wrap'+(style==='bottom'?' hasbnav':'')+'">';
   if(PREVIEW) h+='<div class="banner small"><b>Preview with Sample Data</b>This test copy is separate from your real logbook. Reset the sample data any time in Settings.</div>';
   var oldest=fs.reduce(function(a,f){return Math.min(a,f.created||Date.now())},Date.now());
   var due=fs.length&&(db.lastBackup?(Date.now()-db.lastBackup)>30*864e5:(Date.now()-oldest)>7*864e5);
   if(due&&!PREVIEW) h+='<div class="banner small"><b>Back Up Your Logbook</b>'+(db.lastBackup?'Your last backup was over a month ago.':'You haven\'t saved a backup yet.')+' <button class="btn link" data-act="settings">Save one now</button></div>';
+  if(tab==='status') h+=hStatus();
+  if(tab==='firearms') h+=hFirearms();
+  if(tab==='ammo') h+=hAmmo();
+  if(tab==='gear') h+=hGear();
+  h+='</main>';
+  if(style==='bottom') h+='<nav class="bnav" aria-label="Sections">'+HOME_TABS.map(function(t){var bd=tabBadge(t[0]);return '<button class="'+(t[0]===tab?'on':'')+'" data-act="homeTab" data-tab="'+t[0]+'"'+(t[0]===tab?' aria-current="page"':'')+'><span class="bico">'+t[2]()+(bd?'<span class="badge">'+bd+'</span>':'')+'</span><span>'+t[1]+'</span></button>'}).join('')+'</nav>';
+  return h;
+}
+function hFirearms(){
+  var fs=db.firearms, h='';
   if(!fs.length){
     h+='<div class="empty">'+I.reticle+'<h3>No Firearms Yet</h3><p>Add your first blammer to start tracking rounds, parts and cleanings.</p><button class="btn primary" data-act="newFirearm">'+I.plus+'Add firearm</button></div>';
   } else {
@@ -1046,6 +1138,10 @@ function vHome(){
   });
   if(!db.suppressors.length) h+='<p class="small muted" style="margin:0 0 10px">Track a can\'s round count across every firearm it goes on, plus its cleanings.</p>';
   h+='<button class="btn primary block addbtn" data-act="newSup">'+I.plus+'Add suppressor</button>';
+  return h;
+}
+function hAmmo(){
+  var h='';
   /* ammo */
   h+='<h2>Ammo</h2>';
   ammoGroups().forEach(function(g){
@@ -1058,10 +1154,14 @@ function vHome(){
   });
   if(!db.ammo.length) h+='<p class="small muted" style="margin:0 0 10px">Track each load you shoot. Range sessions take rounds out of stock automatically, and later versions will compare which load shoots best.</p>';
   h+='<button class="btn primary block addbtn" data-act="newAmmo">'+I.plus+'Add ammo</button>';
+  return h;
+}
+function hGear(){
+  var h='';
   /* range bags */
   h+='<h2>Range Gear</h2>';
-  var rs=restockList();
-  if(rs.length) h+='<button class="alert warn alertbtn" data-act="essentials">'+I.warn+'<span><b>Restock:</b> '+rs.length+' item'+(rs.length>1?'s':'')+' running low or expiring</span></button>';
+  var rb=restockList().filter(function(r){return !r.ammo});
+  if(rb.length) h+='<button class="alert warn alertbtn" data-act="essentials">'+I.warn+'<span><b>Restock:</b> '+rb.length+' item'+(rb.length>1?'s':'')+' running low or expiring</span></button>';
   var pr=essentialsProgress();
   h+='<button class="card fcard" data-act="essentials"><div class="thumb">'+I.list+'</div><div class="grow" style="flex:1;min-width:0"><div class="name">Pre-Range Checklist</div><div class="small muted">Run through it before every trip</div><div class="meter '+(pr.done===pr.tot?'':'')+'"><i style="width:'+Math.round(pr.done/pr.tot*100)+'%"></i></div><div class="small muted num" style="margin-top:4px">'+pr.done+' of '+pr.tot+' ready</div></div>'+I.chev+'</button>';
   db.bags.forEach(function(b){
@@ -1070,7 +1170,6 @@ function vHome(){
     h+='<button class="card fcard" data-act="openBag" data-bid="'+b.id+'">'+photoEl(b.photo,'thumb',bagIcon(b))+'<div class="grow" style="flex:1;min-width:0"><div class="name">'+esc(b.name)+'</div><div class="small muted">'+esc(bagLabel(b))+'</div>'+(gear?'<div class="small muted ell">'+esc(gearSummary(b))+'</div>':'')+'<div style="display:flex;gap:8px;align-items:center;margin-top:6px">'+stat+(iss?'<span class="pill warn">Restock '+iss+'</span>':'')+'</div></div>'+I.chev+'</button>';
   });
   h+='<button class="btn primary block addbtn" data-act="newBag">'+I.plus+'Add gear</button>';
-  h+='</main>';
   return h;
 }
 
@@ -1825,6 +1924,12 @@ document.addEventListener('click',function(e){
     case 'editFirearm': pendingPhoto=undefined; go({name:'firearmForm',id:view.id}); break;
     case 'open': go({name:'firearm',id:el.dataset.id,tab:'overview'}); break;
     case 'tab': view.tab=el.dataset.tab; keepView(); render(true); break;
+    case 'allAttn': view.allAttn=true; keepView(); render(); break;
+    case 'homeTab': view.tab=el.dataset.tab; uiSet('tab',view.tab); keepView(); render(true); window.scrollTo(0,0); break;
+    case 'quickSession': pickFirearm('Log a session for\u2026').then(function(id){if(id)go({name:'session',id:id})}); break;
+    case 'quickMaint': pickFirearm('Log a cleaning for\u2026').then(function(id){if(id){pickedParts=[];go({name:'maint',id:id})}}); break;
+    case 'editMaintFrom': go({name:'maint',id:el.dataset.id,mid:el.dataset.mid}); break;
+    case 'tabStyle': uiSet('tabStyle',el.dataset.s); render(); toast((el.dataset.s==='top'?'Top':'Bottom')+' tabs on. Go back to see them.'); break;
     case 'newSession': go({name:'session',id:view.id}); break;
     case 'editSession': go({name:'session',id:el.dataset.id||view.id,sid:el.dataset.sid}); break;
     case 'groupHelp': info('How to measure group size',GROUP_HELP); break;
