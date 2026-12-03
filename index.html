@@ -330,6 +330,17 @@ body:has(.bnav) .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 html:has(.bnav){scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 main.wrap.hasbnav{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 .theme-seg{width:100%}.theme-seg button{flex:1}
+/* v1.10 malfunctions */
+.mrow{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.mrow:first-child{border-top:0;padding-top:0;margin-top:0}
+.mrow .btn.link{padding:4px 0;color:var(--bad)}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.stepper button{width:40px;height:44px;border:0;background:var(--stripe);color:var(--text);font-size:22px;font-weight:600;cursor:pointer}
+.stepper input{width:46px;height:44px;border:0;border-radius:0;text-align:center;padding:0;background:var(--card);-moz-appearance:textfield}
+.stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.rel-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rel-big{font-size:28px;font-weight:700}
 </style>
 </head>
 <body>
@@ -454,6 +465,9 @@ var AMMO_PURPOSES=['Practice','Match','Defense','Hunting'];
 /* ammo many ranges ban; flag a load to get reminders */
 var AMMO_RESTRICT=[['steelcore','Steel core'],['ap','Armor piercing'],['tracer','Tracer'],['incendiary','Incendiary'],['blackpowder','Black powder'],['steel','Steel case or bi-metal jacket'],['other','Other non-conventional']];
 var RANGE_NOTE='Many ranges ban steel-core, armor-piercing, incendiary, tracer, black powder and other non-conventional ammo, and indoor ranges often ban steel-case or bi-metal rounds too. Check your range\'s rules before you bring it. Many ranges test with a magnet: steel core and bi-metal jackets stick.';
+/* malfunction types: [key, label, common causes] */
+var MALF_TYPES=[["ftf", "Failure to feed", "Often the magazine (weak spring or bent feed lips) or a dry, dirty gun. Try a different mag first."], ["ftfire", "Failure to fire / light strike", "Hard primers in some ammo, a dirty firing pin channel, or a weak striker or hammer spring. After a click, keep it pointed downrange for 30 seconds before clearing in case it's a hangfire."], ["ftx", "Failure to extract", "Usually the extractor or its spring, or a dirty chamber. Inspect the extractor and clean the chamber."], ["fte", "Failure to eject / stovepipe", "A weak extractor or ejector, low gas, underpowered ammo, or (on pistols) a loose grip."], ["dbl", "Double feed", "Often the magazine, or a failure to extract hiding underneath."], ["bo", "Bolt override (AR)", "Almost always the magazine: worn feed lips or a weak spring."], ["lock", "Failed to lock back on empty", "Usually the magazine follower or spring, or a thumb resting on the slide stop."], ["oob", "Out of battery", "A dirty chamber, out-of-spec ammo or a weak recoil spring. Never force the action closed on a live round."], ["short", "Short stroke (pump)", "Usually technique: run the pump all the way back and forward, firmly."], ["hang", "Hangfire", "Delayed ignition. Keep the muzzle pointed downrange for 30 seconds after a click before opening the action."], ["squib", "Squib", "DANGER"], ["other", "Other", ""]];
+var SQUIB_NOTE='A squib can leave a bullet stuck in the barrel. Stop shooting, unload, and check the bore before firing again. Firing behind a stuck bullet can destroy the firearm and injure you.';
 var PHOTO_SLOTS=['Box','Ballistics / Back'];
 var PLATE_NOTE='Inspect your plates after any drop or fall. Replace any plate with damage or signs of wear, since either can compromise its protection. Ceramic plates can crack inside without it showing.';
 /* rows: [section, label, hint, flags] flags: c = consumable, e = has an expiration date */
@@ -538,7 +552,7 @@ var ESSENTIALS=[
 ];
 
 var RENAMES={"Eye protection": "Eye Protection", "Ear protection": "Ear Protection", "Brimmed hat": "Brimmed Hat", "Ammo & mags": "Ammo & Mags", "Chamber flags": "Chamber Flags", "Gun lock / cable lock": "Gun Lock / Cable Lock", "Shooting gear": "Shooting Gear", "Stapler or target clips": "Stapler or Target Clips", "Mag loader": "Mag Loader", "Spotting scope / binoculars": "Spotting Scope / Binoculars", "Shot timer": "Shot Timer", "Tools & upkeep": "Tools & Upkeep", "Hex / Torx keys": "Hex / Torx Keys", "Mini cleaning kit": "Mini Cleaning Kit", "Spare batteries": "Spare Batteries", "Lens cloth": "Lens Cloth", "Brass bag / catcher": "Brass Bag / Catcher", "Water & snacks": "Water & Snacks", "Bug spray": "Bug Spray", "Weather gear": "Weather Gear", "ID / range card": "ID / Range Card", "De-leading wipes": "De-Leading Wipes", "Trash bag": "Trash Bag", "Mag pouches": "Mag Pouches", "Rear bag / sandbags": "Rear Bag / Sandbags", "Shooting mat": "Shooting Mat", "Data book / DOPE card": "Data Book / DOPE Card", "Cleaning rod / bore snake": "Cleaning Rod / Bore Snake", "IFAK pouch": "IFAK Pouch", "Hemostatic gauze": "Hemostatic Gauze", "Pressure bandage": "Pressure Bandage", "Chest seals": "Chest Seals", "Trauma shears": "Trauma Shears", "Nitrile gloves": "Nitrile Gloves", "Permanent marker": "Permanent Marker", "Emergency blanket": "Emergency Blanket", "Everyday injuries": "Everyday Injuries", "Burn gel / burn dressings": "Burn Gel / Burn Dressings", "Eye wash / saline": "Eye Wash / Saline", "Adhesive bandages": "Adhesive Bandages", "Gauze pads & medical tape": "Gauze Pads & Medical Tape", "Antiseptic wipes": "Antiseptic Wipes", "Antibiotic ointment": "Antibiotic Ointment", "Instant cold pack": "Instant Cold Pack", "Blister care / moleskin": "Blister Care / Moleskin", "Personal & situational": "Personal & Situational", "Personal medications": "Personal Medications", "Emergency info card": "Emergency Info Card", "Left side": "Left Side", "Right side": "Right Side", "Strong side": "Strong Side", "Support side": "Support Side", "Front plate": "Front Plate", "Back plate": "Back Plate", "Mag pouch": "Mag Pouch", "Triple mag pouch": "Triple Mag Pouch", "Dump pouch": "Dump Pouch", "Rifle mag pouch": "Rifle Mag Pouch", "Pistol mag pouch": "Pistol Mag Pouch", "Chem lights": "Chem Lights"};
-return {CALIBERS:CALIBERS,CASE_TYPES:CASE_TYPES,AMMO_RESTRICT:AMMO_RESTRICT,RANGE_NOTE:RANGE_NOTE,AMMO_BRANDS:AMMO_BRANDS,BULLET_TYPES:BULLET_TYPES,AMMO_PURPOSES:AMMO_PURPOSES,PHOTO_SLOTS:PHOTO_SLOTS,RENAMES:RENAMES,TYPES:TYPES,STYLE_BLURB:STYLE_BLURB,PARTS:PARTS,FIELDS:FIELDS,INTERVALS:INTERVALS,CL:CL,BAGTYPES:BAGTYPES,BAGROWS:BAGROWS,BAGSECS:BAGSECS,MEDNOTE:MEDNOTE,ESSENTIALS:ESSENTIALS,GEARLOCS:GEARLOCS,GEARKINDS:GEARKINDS,GEARROWS:GEARROWS,PLATE_LEVELS:PLATE_LEVELS,PLATE_MATERIALS:PLATE_MATERIALS,PLATE_CUTS:PLATE_CUTS,POUCH_NAMES:POUCH_NAMES,PLATE_NOTE:PLATE_NOTE};
+return {MALF_TYPES:MALF_TYPES,SQUIB_NOTE:SQUIB_NOTE,CALIBERS:CALIBERS,CASE_TYPES:CASE_TYPES,AMMO_RESTRICT:AMMO_RESTRICT,RANGE_NOTE:RANGE_NOTE,AMMO_BRANDS:AMMO_BRANDS,BULLET_TYPES:BULLET_TYPES,AMMO_PURPOSES:AMMO_PURPOSES,PHOTO_SLOTS:PHOTO_SLOTS,RENAMES:RENAMES,TYPES:TYPES,STYLE_BLURB:STYLE_BLURB,PARTS:PARTS,FIELDS:FIELDS,INTERVALS:INTERVALS,CL:CL,BAGTYPES:BAGTYPES,BAGROWS:BAGROWS,BAGSECS:BAGSECS,MEDNOTE:MEDNOTE,ESSENTIALS:ESSENTIALS,GEARLOCS:GEARLOCS,GEARKINDS:GEARKINDS,GEARROWS:GEARROWS,PLATE_LEVELS:PLATE_LEVELS,PLATE_MATERIALS:PLATE_MATERIALS,PLATE_CUTS:PLATE_CUTS,POUCH_NAMES:POUCH_NAMES,PLATE_NOTE:PLATE_NOTE};
 })();
 
 /* Blammer Logbook silhouette icons (original drawings). var(--tile) = background of the tile they sit on. */
@@ -565,8 +579,8 @@ var BL_ICONS={
 (function(){
 'use strict';
 var PREVIEW=!!window.BLAMMER_PREVIEW;
-var KEY=PREVIEW?'blammer-logbook-preview-v18':'blammer-logbook-v1';
-var VERSION='1.9.1';
+var KEY=PREVIEW?'blammer-logbook-preview-v110':'blammer-logbook-v1';
+var VERSION='1.10';
 
 /* ---------- icons ---------- */
 var I={
@@ -626,7 +640,7 @@ function fix(d){
    referenced from records as 'ph:<id>'; PHOTOS holds them in memory as data URLs. Backups still
    carry photos inline as data URLs. localStorage is only read once to migrate older data, and is
    the fallback if IndexedDB is unavailable. */
-var IDBNAME=PREVIEW?'blammer-logbook-preview-v18':'blammer-logbook';
+var IDBNAME=PREVIEW?'blammer-logbook-preview-v110':'blammer-logbook';
 var idb=null, storeMode='local', PHOTOS={};
 function loadLocal(){
   try{var s=localStorage.getItem(KEY); if(s){var d=JSON.parse(s); if(d&&Array.isArray(d.firearms))return fix(d);}}catch(e){}
@@ -792,6 +806,8 @@ function inspDue(f,p){var m=n(p.inspectMonths);if(!m)return null;return addMonth
 function inspLevel(due){if(!due)return 'none';var t=today();return t>=due?'bad':due<=daysFromNow(14)?'warn':'ok'}
 function alertsFor(f){
   var out=[];
+  var sq=lastSquib(f); if(sq) out.push({lv:'bad',txt:'Squib logged '+fmtDate(sq.date)+'. Make sure the bore was checked and clear before firing again.'});
+  var tr=recentTrend(f); if(tr.count>=TREND_COUNT) out.push({lv:'warn',txt:tr.count+' malfunctions in the last '+fmt(tr.rounds)+' rounds. Check the Reliability section for common causes, or try another magazine or load.'});
   var cs=sessionsOf(f.id).filter(function(s){return sessLines(s).some(function(l){var a=AM(l.ammoId);return a&&a.corrosive})}).sort(function(a,b){return k(a.date,a.created)<k(b.date,b.created)?1:-1});
   if(cs.length){var lc=lastClean(f,false);if(!lc||lc.date<cs[0].date)out.push({lv:'bad',txt:'Corrosive ammo fired '+fmtDate(cs[0].date)+'. Clean it the same day to prevent rust.'});}
   var q=n(f.quickInterval)||500, d=n(f.deepInterval)||1000;
@@ -1004,6 +1020,51 @@ function hStatus(){
 function pickFirearm(title){
   if(db.firearms.length===1) return Promise.resolve(db.firearms[0].id);
   return choose(title,'',db.firearms.map(function(f){return [f.id,f.name]}).concat([['','Cancel','link']]));
+}
+
+/* ---------- malfunctions (v1.10) ---------- */
+var TREND_ROUNDS=200, TREND_COUNT=3;
+function MT(k2){for(var i=0;i<BL.MALF_TYPES.length;i++)if(BL.MALF_TYPES[i][0]===k2)return BL.MALF_TYPES[i];return BL.MALF_TYPES[BL.MALF_TYPES.length-1]}
+function sessMalfs(s){return Array.isArray(s.malfs)?s.malfs:[]}
+function malfCount(s){return sessMalfs(s).reduce(function(t,m){return t+(n(m.count)||0)},0)}
+function trackedRounds(f){return sessionsOf(f.id).reduce(function(t,s){return t+n(s.rounds)},0)}
+function per1k(c,r){return r?Math.round(c/r*10000)/10:0}
+function malfStats(list){
+  var tot=0,byType={},byMag={};
+  list.forEach(function(m){var c=n(m.count)||0;tot+=c;byType[m.type]=(byType[m.type]||0)+c;if(m.mag){var key=m.mag.trim();byMag[key]=(byMag[key]||0)+c}});
+  return {tot:tot,byType:byType,byMag:byMag};
+}
+function firearmMalfs(f){var out=[];sessionsOf(f.id).forEach(function(s){sessMalfs(s).forEach(function(m){out.push(m)})});return out}
+function magLabels(f){var l=[];firearmMalfs(f).forEach(function(m){if(m.mag&&l.indexOf(m.mag)<0)l.push(m.mag)});return l}
+function recentTrend(f){
+  var ss=sessionsOf(f.id).slice().sort(function(a,b){return k(a.date,a.created)<k(b.date,b.created)?1:-1}), r=0, c=0;
+  for(var i=0;i<ss.length&&r<TREND_ROUNDS;i++){r+=n(ss[i].rounds);c+=malfCount(ss[i]);}
+  return {rounds:r,count:c};
+}
+function lastSquib(f){
+  var ss=sessionsOf(f.id).slice().sort(function(a,b){return k(a.date,a.created)<k(b.date,b.created)?1:-1});
+  return ss.length&&sessMalfs(ss[0]).some(function(m){return m.type==='squib'})?ss[0]:null;
+}
+function ammoMalfsBy(a){
+  var by={};
+  db.sessions.forEach(function(s){
+    var tl=sessLines(s).filter(function(l){return l.ammoId});
+    sessMalfs(s).forEach(function(m){var id=m.ammoId||(tl.length===1?tl[0].ammoId:'');if(id===a.id)by[s.firearmId]=(by[s.firearmId]||0)+(n(m.count)||0)});
+  });
+  return by;
+}
+function reliabilityCard(f){
+  var list=firearmMalfs(f), st=malfStats(list), r=trackedRounds(f);
+  var h='<h2>Reliability</h2>';
+  if(!r) return h+'<div class="card pad small muted">Log range sessions to see how reliably this firearm runs.</div>';
+  h+='<div class="card pad"><div class="rel-head"><span class="num rel-big">'+fmt(st.tot)+'</span><span>malfunction'+(st.tot===1?'':'s')+' in <b class="num">'+fmt(r)+'</b> logged rounds</span></div>'+
+    '<div class="small muted" style="margin-top:2px">'+(st.tot?per1k(st.tot,r)+' per 1,000 rounds':'Clean so far')+'</div>';
+  var types=Object.keys(st.byType).sort(function(a,b){return st.byType[b]-st.byType[a]});
+  if(types.length) h+='<dl class="kv" style="margin-top:10px">'+types.map(function(t){return '<dt>'+esc(MT(t)[1])+'</dt><dd class="num">'+fmt(st.byType[t])+'</dd>'}).join('')+'</dl>';
+  var mags=Object.keys(st.byMag).sort(function(a,b){return st.byMag[b]-st.byMag[a]});
+  if(mags.length) h+='<div class="small" style="font-weight:600;margin:12px 0 4px">By magazine</div><dl class="kv">'+mags.map(function(m){return '<dt>'+esc(m)+'</dt><dd class="num">'+fmt(st.byMag[m])+'</dd>'}).join('')+'</dl>'+(mags.length>1&&st.byMag[mags[0]]>=2*(st.byMag[mags[1]]||0)&&st.byMag[mags[0]]>=2?'<p class="small muted" style="margin:6px 0 0">'+esc(mags[0])+' has the most problems. Try retiring it for a few sessions to see if they stop.</p>':'');
+  if(types.length){var top=MT(types[0]);if(top[2]&&top[2]!=='DANGER')h+='<p class="small muted" style="margin:10px 0 0"><b>Common causes of '+esc(top[1].toLowerCase())+':</b> '+esc(top[2])+'</p>';}
+  return h+'</div>';
 }
 
 /* ---------- trip essentials ---------- */
@@ -1229,6 +1290,7 @@ function tOverview(f){
   if(cans) rows.push(['Suppressor(s)',cans]);
   if(db.settings.showSerial) rows.push(['Serial number',f.serial]);
   rows.push(['Rounds before logbook',isSet(f.startRounds)?fmt(f.startRounds):''],['Quick clean every',fmt(q)+' rounds'],['Deep clean every',fmt(d)+' rounds']);
+  h+=reliabilityCard(f);
   h+='<h2>Profile</h2><div class="card"><dl class="kv">'+kvRows(rows)+'</dl></div>';
   if(cl.completedAt) h+='<p class="small muted">New firearm checklist completed '+fmtDate(cl.completedAt)+'. <button class="btn link" data-act="checklist">View</button></p>';
   else if(cl.dismissed) h+='<p class="small muted">New firearm checklist not done. <button class="btn link" data-act="checklist">Run it now</button></p>';
@@ -1259,7 +1321,7 @@ function sessSummary(s){
   var asum=ammoSummary(s); if(asum)bits.push(asum);
   if(d)bits.push('@ '+trimNum(d.v)+' '+d.u);
   if(g)bits.push(trimNum(g.v)+' '+g.u+(s.shots?' ('+s.shots+' shots)':'')+(a?' \u2248 '+n2(a.moa)+' MOA':''));
-  if(s.malfunctions)bits.push('malf: '+s.malfunctions);
+  var mc=malfCount(s); if(mc)bits.push(mc+' malfunction'+(mc>1?'s':'')); else if(s.malfunctions)bits.push('malf: '+s.malfunctions);
   var cx=SP(s.supId); if(cx)bits.unshift('Suppressed ('+cx.name+')');
   return bits.join(' \u00b7 ');
 }
@@ -1346,6 +1408,9 @@ function sessDraft(form){
   Object.keys(d).forEach(function(key){var m=key.match(/^al_rounds_(\d+)$/);if(m)idx.push(+m[1])});idx.sort(function(a,b){return a-b});
   d.ammoLines=idx.map(function(i){return {ammoId:d['al_id_'+i]||'',name:(d['al_name_'+i]||'').trim(),rounds:d['al_rounds_'+i]}});
   idx.forEach(function(i){delete d['al_id_'+i];delete d['al_name_'+i];delete d['al_rounds_'+i]});
+  var mi=[];Object.keys(d).forEach(function(key){var m=key.match(/^mf_type_(\d+)$/);if(m)mi.push(+m[1])});mi.sort(function(a,b){return a-b});
+  d.malfs=mi.map(function(i){return {type:d['mf_type_'+i],count:d['mf_count_'+i],ammoId:d['mf_ammo_'+i]||'',mag:(d['mf_mag_'+i]||'').trim(),note:(d['mf_note_'+i]||'').trim()}});
+  Object.keys(d).forEach(function(key){if(/^mf_/.test(key))delete d[key]});
   return d;
 }
 function ammoOptions(f,cur){
@@ -1354,6 +1419,26 @@ function ammoOptions(f,cur){
   var h='<option value=""'+(cur?'':' selected')+'>Other / not tracked</option>';
   if(mine.length) h+='<optgroup label="'+esc(f.caliber||'This caliber')+'">'+mine.map(opt).join('')+'</optgroup>';
   if(others.length) h+='<optgroup label="Other loads">'+others.map(opt).join('')+'</optgroup>';
+  return h;
+}
+function malfFields(f,v,lines){
+  var ms=v.malfs||[], tracked=lines.filter(function(l){return AM(l.ammoId)}), mags=magLabels(f);
+  var h='';
+  if(!ms.length) h+='<p class="small muted" style="margin:0">No malfunctions? Leave this empty and the session counts as clean.</p>';
+  ms.forEach(function(m,i){
+    var t=MT(m.type||'ftf');
+    h+='<div class="mrow">'+
+      '<div class="aline-top"><label for="mf-t-'+i+'">Malfunction'+(ms.length>1?' '+(i+1):'')+'</label><button type="button" class="btn link" data-act="rmMalf" data-i="'+i+'">Remove</button></div>'+
+      '<div class="mgrid"><select id="mf-t-'+i+'" name="mf_type_'+i+'" data-mf="1">'+BL.MALF_TYPES.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===t[0]?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select>'+
+      '<div class="stepper"><button type="button" data-act="mfStep" data-i="'+i+'" data-d="-1" aria-label="One fewer">−</button><input id="mf-c-'+i+'" name="mf_count_'+i+'" type="number" inputmode="numeric" min="1" value="'+esc(m.count||1)+'" aria-label="How many"><button type="button" data-act="mfStep" data-i="'+i+'" data-d="1" aria-label="One more">+</button></div></div>'+
+      (t[2]==='DANGER'?'<div class="alert bad" style="margin-top:8px">'+I.warn+'<span><b>Squib.</b> '+esc(BL.SQUIB_NOTE)+'</span></div>':t[2]?'<div class="hint">'+esc(t[2])+'</div>':'')+
+      (tracked.length>1?'<label for="mf-a-'+i+'">Load</label><select id="mf-a-'+i+'" name="mf_ammo_'+i+'">'+tracked.map(function(l){var a=AM(l.ammoId);return '<option value="'+a.id+'"'+(m.ammoId===a.id?' selected':'')+'>'+esc(ammoLabel(a))+'</option>'}).join('')+'</select>':'')+
+      '<div class="grid2"><div><label for="mf-m-'+i+'">Magazine <span class="opt">optional</span></label><input id="mf-m-'+i+'" name="mf_mag_'+i+'" type="text" list="magList" value="'+esc(m.mag)+'" placeholder="e.g., Mag 2"></div><div><label for="mf-n-'+i+'">Note <span class="opt">optional</span></label><input id="mf-n-'+i+'" name="mf_note_'+i+'" type="text" value="'+esc(m.note)+'"></div></div>'+
+    '</div>';
+  });
+  h+='<datalist id="magList">'+mags.map(function(x){return '<option value="'+esc(x)+'">'}).join('')+'</datalist>';
+  h+='<button type="button" class="addrow" data-act="addMalf">'+I.plus+'Add malfunction</button>';
+  if(ms.length) h+='<div class="hint">Number or label your magazines (a paint pen works) so the app can spot a bad one.</div>';
   return h;
 }
 function vSession(){
@@ -1383,8 +1468,9 @@ function vSession(){
    '<label for="s-shots">Shots in group</label><input id="s-shots" name="shots" type="number" inputmode="numeric" min="1" value="'+esc(v.shots)+'" placeholder="e.g., 5">'+
    (function(){var tl=lines.filter(function(l){return AM(l.ammoId)});if(tl.length<2)return '';return '<label for="s-gammo">Group shot with</label><select id="s-gammo" name="groupAmmo">'+tl.map(function(l){var a=AM(l.ammoId);return '<option value="'+a.id+'"'+(v.groupAmmo===a.id?' selected':'')+'>'+esc(ammoLabel(a))+'</option>'}).join('')+'</select>';})()+
    '<div id="moaOut" class="moaout" aria-live="polite"></div>'+
-   '</div><h2>Notes</h2><div class="card">'+
-   '<label for="s-malf">Malfunctions</label><input id="s-malf" name="malfunctions" type="text" value="'+esc(v.malfunctions)+'" placeholder="None, or e.g., 1 failure to eject">'+
+   '</div><h2>Malfunctions</h2><div class="card">'+malfFields(f,v,lines)+'</div>'+
+   '<h2>Notes</h2><div class="card">'+
+   (v.malfunctions?'<label for="s-malf">Malfunction notes</label><input id="s-malf" name="malfunctions" type="text" value="'+esc(v.malfunctions)+'">':'')+
    '<label for="s-notes">Notes</label><textarea id="s-notes" name="notes">'+esc(v.notes)+'</textarea>'+
    '</div><div class="formactions"><button type="button" class="btn" data-act="back">Cancel</button><button class="btn primary">Save session</button></div>'+
    (s?'<button type="button" class="btn danger block" style="margin-top:22px" data-act="deleteSession">Delete session</button>':'')+'</form></main>';
@@ -1705,8 +1791,9 @@ function vAmmo(){
   if(a.notes) h+='<div class="card pad small" style="margin-top:10px;white-space:pre-wrap">'+esc(a.notes)+'</div>';
   var by=ammoFiredBy(a), ids=Object.keys(by).filter(function(id){return F(id)}).sort(function(x,y){return by[y]-by[x]});
   if(ids.length){
+    var mb=ammoMalfsBy(a);
     h+='<h2>Fired By</h2><div class="list">';
-    ids.forEach(function(id){h+='<button class="item" data-act="open" data-id="'+id+'"><div class="grow"><div class="t">'+esc(F(id).name)+'</div></div><div class="rt"><div class="num" style="font-weight:700">'+fmt(by[id])+'</div><div class="small muted">rounds</div></div></button>'});
+    ids.forEach(function(id){var mc=mb[id]||0;h+='<button class="item" data-act="open" data-id="'+id+'"><div class="grow"><div class="t">'+esc(F(id).name)+'</div><div class="s">'+(mc?mc+' malfunction'+(mc>1?'s':'')+' \u00b7 '+per1k(mc,by[id])+' per 1,000':'No malfunctions logged')+'</div></div><div class="rt"><div class="num" style="font-weight:700">'+fmt(by[id])+'</div><div class="small muted">rounds</div></div></button>'});
     h+='</div>';
   }
   /* history: stock entries + sessions */
@@ -2012,9 +2099,12 @@ document.addEventListener('click',function(e){
         tomb(da.id); db.ammoLog.forEach(function(x){if(x.ammoId===da.id)tomb(x.id)}); db.ammoLog=db.ammoLog.filter(function(x){return x.ammoId!==da.id});
         db.sessions.forEach(function(s){var ch=false;(s.ammoLines||[]).forEach(function(l){if(l.ammoId===da.id){l.name=ammoLabel(da);l.ammoId='';ch=true;}});if(s.groupAmmo===da.id){s.groupAmmo='';ch=true;}if(ch)touch(s);});
         db.ammo=db.ammo.filter(function(x){return x.id!==da.id}); save(); view={name:'home',depth:0}; keepView(); render(true); toast('Load deleted');}); break;
-    case 'addAmmoLine': case 'rmAmmoLine':
+    case 'mfStep': var mci=document.getElementById('mf-c-'+el.dataset.i); mci.value=Math.max(1,(n(mci.value)||1)+(+el.dataset.d)); break;
+    case 'addAmmoLine': case 'rmAmmoLine': case 'addMalf': case 'rmMalf':
       var sdr=sessDraft(el.closest('form'));
-      if(a==='addAmmoLine') sdr.ammoLines.push({ammoId:'',name:'',rounds:''}); else sdr.ammoLines.splice(+el.dataset.i,1);
+      if(a==='addMalf') sdr.malfs.push({type:'ftf',count:1,ammoId:'',mag:(sdr.malfs.length?sdr.malfs[sdr.malfs.length-1].mag:''),note:''});
+      else if(a==='rmMalf') sdr.malfs.splice(+el.dataset.i,1);
+      else if(a==='addAmmoLine') sdr.ammoLines.push({ammoId:'',name:'',rounds:''}); else sdr.ammoLines.splice(+el.dataset.i,1);
       view.draft=sdr; keepView(); var sy=window.scrollY; render(); window.scrollTo(0,sy); break;
     /* suppressors */
     case 'newSup': pendingPhoto=undefined; pickedSupFirearms=[]; go({name:'supForm'}); break;
@@ -2054,7 +2144,7 @@ document.addEventListener('change',function(e){
   if(t.dataset&&t.dataset.flag)refreshAutoFlags(t.closest('form'));
   var am=t.id&&t.id.match(/^a-photo-(\d)$/);
   if(am&&t.files&&t.files[0]){var si=+am[1];readPhoto(t.files[0],function(u){pendingAmmoPhotos[si]=u;refreshAmmoSlot(si);},1600,0.85);}
-  if(view.name==='session'&&t.dataset&&t.dataset.al!==undefined){view.draft=sessDraft(t.closest('form'));keepView();var sy2=window.scrollY;render();window.scrollTo(0,sy2);}
+  if(view.name==='session'&&t.dataset&&(t.dataset.al!==undefined||t.dataset.mf)){view.draft=sessDraft(t.closest('form'));keepView();var sy2=window.scrollY;render();window.scrollTo(0,sy2);}
   if(t.id==='importFile'&&t.files&&t.files[0]) doImport(t.files[0]);
 });
 document.addEventListener('input',function(e){
@@ -2118,6 +2208,8 @@ document.addEventListener('submit',function(e){
     var lines=sd.ammoLines.map(function(l){var a=AM(l.ammoId);return {ammoId:a?a.id:'',name:a?'':l.name,rounds:n(l.rounds)}}).filter(function(l,i){return i===0||l.rounds>0||l.ammoId||l.name});
     var before={}; (sx.ammoLines||[]).forEach(function(l){if(l.ammoId)before[l.ammoId]=1});
     ['date','time','optics','zero','malfunctions','notes'].forEach(function(x){sx[x]=d[x]||''});
+    var tl0=lines.filter(function(l){return AM(l.ammoId)}).map(function(l){return l.ammoId});
+    sx.malfs=sd.malfs.map(function(m){return {type:MT(m.type)[0],count:Math.max(1,n(m.count)||1),ammoId:AM(m.ammoId)?m.ammoId:(tl0.length===1?tl0[0]:''),mag:m.mag,note:m.note}});
     sx.ammoLines=lines; sx.rounds=lines.reduce(function(t,l){return t+l.rounds},0); sx.ammo=lines.map(lineName).filter(Boolean).join(', ');
     var tracked=lines.filter(function(l){return l.ammoId});
     sx.groupAmmo=tracked.length?(tracked.some(function(l){return l.ammoId===d.groupAmmo})?d.groupAmmo:tracked[0].ammoId):'';
