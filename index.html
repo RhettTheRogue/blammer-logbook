@@ -7,8 +7,8 @@
 <meta name="description" content="Round counts, part life, cleanings and range sessions for your firearms.">
 <meta name="theme-color" content="#4B5320">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192-v2.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-v2.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -329,6 +329,7 @@ body:has(.bnav) .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .attn.more{display:none}
 html:has(.bnav){scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 main.wrap.hasbnav{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+.theme-seg{width:100%}.theme-seg button{flex:1}
 </style>
 </head>
 <body>
@@ -542,6 +543,10 @@ return {CALIBERS:CALIBERS,CASE_TYPES:CASE_TYPES,AMMO_RESTRICT:AMMO_RESTRICT,RANG
 
 /* Blammer Logbook silhouette icons (original drawings). var(--tile) = background of the tile they sit on. */
 var BL_ICONS={
+ "ammo_long":"<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M5.5 46V21l2.5-4V12h4v5l2.5 4v25z\"/><path d=\"M8 12q0-6 2-10q2 4 2 10\"/><path d=\"M19.5 46V21l2.5-4V12h4v5l2.5 4v25z\"/><path d=\"M22 12q0-6 2-10q2 4 2 10\"/><path d=\"M33.5 46V21l2.5-4V12h4v5l2.5 4v25z\"/><path d=\"M36 12q0-6 2-10q2 4 2 10\"/></svg>",
+ "ammo_pistol":"<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M5 42V29h10v13z\"/><path d=\"M5 29v-3a5 5 0 0 1 10 0v3\"/><path d=\"M19 42V29h10v13z\"/><path d=\"M19 29v-3a5 5 0 0 1 10 0v3\"/><path d=\"M33 42V29h10v13z\"/><path d=\"M33 29v-3a5 5 0 0 1 10 0v3\"/></svg>",
+ "ammo_shotgun":"<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M8 43V8h12v35z\"/><path d=\"M8 33h12M6.5 43h15\"/><path d=\"M11 8l3 3l3-3\"/><path d=\"M28 43V8h12v35z\"/><path d=\"M28 33h12M26.5 43h15\"/><path d=\"M31 8l3 3l3-3\"/></svg>",
+ "ammo_rimfire":"<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M7.5 41V30h7v11M6 41h10\"/><path d=\"M7.5 30v-2.5a3.5 3.5 0 0 1 7 0v2.5\"/><path d=\"M20.5 41V30h7v11M19 41h10\"/><path d=\"M20.5 30v-2.5a3.5 3.5 0 0 1 7 0v2.5\"/><path d=\"M33.5 41V30h7v11M32 41h10\"/><path d=\"M33.5 30v-2.5a3.5 3.5 0 0 1 7 0v2.5\"/></svg>",
  "ammo":"<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M8 42V22q0-9 4-14q4 5 4 14v20zM20 42V22q0-9 4-14q4 5 4 14v20zM32 42V22q0-9 4-14q4 5 4 14v20z\"/><path d=\"M8 24h8M20 24h8M32 24h8\"/></svg>",
  "carrier":"<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M11 14V5h7v7q6 6 12 0V5h7v9l1 27H10z\"/><path d=\"M10 27h28M19 27v14M29 27v14M10 31h28\"/></svg>",
  "belt":"<svg viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M3 15h42v7H3z\"/><path d=\"M9 15l-2-9h7l2 9M8 22l1 14 4 6h3l1-20\"/><path d=\"M30 22v15h13V22M30 28h13\"/><path d=\"M23 15v7\"/></svg>",
@@ -561,7 +566,7 @@ var BL_ICONS={
 'use strict';
 var PREVIEW=!!window.BLAMMER_PREVIEW;
 var KEY=PREVIEW?'blammer-logbook-preview-v18':'blammer-logbook-v1';
-var VERSION='1.9';
+var VERSION='1.9.1';
 
 /* ---------- icons ---------- */
 var I={
@@ -599,6 +604,10 @@ var isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='M
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;if(view.name==='home')render();});
 window.addEventListener('appinstalled',function(){deferredInstall=null;isStandalone=true;if(view.name==='home')render();toast('Blammer Logbook installed');});
 function canInstall(){return !PREVIEW&&!isStandalone&&(!!deferredInstall||isIOS)}
+
+/* ---------- appearance (device-only setting) ---------- */
+function applyTheme(t){try{if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme');}catch(e){}}
+applyTheme(uiGet('theme'));
 
 /* ---------- storage ---------- */
 var db=blank(), ready=false;
@@ -903,6 +912,16 @@ function calFamily(c){
   if(/7\.?62x54/.test(x))return 'x54r';
   return 'centerfire';
 }
+function ammoKind(c){
+  var fam=calFamily(c), x=String(c||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(fam==='shotgun'||fam==='rimfire')return fam;
+  if(fam==='556'||fam==='762x39')return 'ar';
+  if(fam==='762nato'||fam==='x54r')return 'long';
+  if(/^(9mm|9x19|9x18|9luger|9makarov|380|38spl|38special|38super|357|40sw|40s|10mm|45acp|45auto|45colt|45gap|44|57x28|32|25acp|22tcm|30super|454|460|500sw|50ae)/.test(x))return 'pistol';
+  if(/(creedmoor|prc|win|mag|3006|270|243|7mm|338|50bmg|lapua|22250|wsm|wby|weatherby|8mm|3030|4570|6555|303|300norma|280|260)/.test(x))return 'long';
+  return 'ar';
+}
+function ammoIcon(c){var k2=ammoKind(c);return k2==='ar'?I.ammo:BL_ICONS['ammo_'+k2]}
 function bulletOptions(cal,cur){
   var fam=calFamily(cal), known=!cur||autoKnown(cur);
   var gs=BL.BULLET_TYPES.filter(function(g){return g.fam.indexOf(fam)>-1||g.types.some(function(t){return t[0]===cur})});
@@ -1149,7 +1168,7 @@ function hAmmo(){
     h+='<div class="calhead"><span>'+esc(g.cal)+'</span><span class="num">'+fmt(tot)+' rounds</span></div>';
     g.list.forEach(function(a){
       var oh=ammoOnHand(a);
-      h+='<button class="card fcard" data-act="openAmmo" data-aid="'+a.id+'">'+photoEl(a.photos&&a.photos[0],'thumb',I.ammo)+'<div class="grow" style="flex:1;min-width:0"><div class="name">'+esc(ammoName(a))+'</div><div class="small muted ell">'+esc([ammoSpec(a),a.purpose].filter(Boolean).join(' \u00b7 ')||'No details yet')+'</div><div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><span class="num" style="font-weight:700">'+fmt(oh)+'</span><span class="small muted">on hand</span>'+(ammoLow(a)?'<span class="pill '+(oh<=0?'bad':'warn')+'">Low</span>':'')+(a.corrosive?'<span class="pill warn">Corrosive</span>':'')+(ammoRestrict(a).length?'<span class="pill warn">Check range rules</span>':'')+'</div></div>'+I.chev+'</button>';
+      h+='<button class="card fcard" data-act="openAmmo" data-aid="'+a.id+'">'+photoEl(a.photos&&a.photos[0],'thumb',ammoIcon(a.caliber))+'<div class="grow" style="flex:1;min-width:0"><div class="name">'+esc(ammoName(a))+'</div><div class="small muted ell">'+esc([ammoSpec(a),a.purpose].filter(Boolean).join(' \u00b7 ')||'No details yet')+'</div><div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><span class="num" style="font-weight:700">'+fmt(oh)+'</span><span class="small muted">on hand</span>'+(ammoLow(a)?'<span class="pill '+(oh<=0?'bad':'warn')+'">Low</span>':'')+(a.corrosive?'<span class="pill warn">Corrosive</span>':'')+(ammoRestrict(a).length?'<span class="pill warn">Check range rules</span>':'')+'</div></div>'+I.chev+'</button>';
     });
   });
   if(!db.ammo.length) h+='<p class="small muted" style="margin:0 0 10px">Track each load you shoot. Range sessions take rounds out of stock automatically, and later versions will compare which load shoots best.</p>';
@@ -1711,7 +1730,7 @@ function vAmmo(){
 var pendingAmmoPhotos=[undefined,undefined];
 function ammoSlot(i,a){
   var cur=pendingAmmoPhotos[i]===undefined?(a&&a.photos&&a.photos[i]):pendingAmmoPhotos[i];
-  return photoEl(cur,'thumb',i===0?I.ammo:I.list)+'<div style="flex:1;min-width:0"><div class="small" style="font-weight:600;margin-bottom:6px">'+esc(BL.PHOTO_SLOTS[i])+'</div><div class="row"><label class="btn" for="a-photo-'+i+'" style="margin:0;color:var(--text)">'+I.cam+(cur?'Change':'Add photo')+'</label>'+(cur?'<button type="button" class="btn" data-act="rmAmmoPhoto" data-i="'+i+'">Remove</button>':'')+'</div></div>';
+  return photoEl(cur,'thumb',i===0?ammoIcon(a?a.caliber:''):I.list)+'<div style="flex:1;min-width:0"><div class="small" style="font-weight:600;margin-bottom:6px">'+esc(BL.PHOTO_SLOTS[i])+'</div><div class="row"><label class="btn" for="a-photo-'+i+'" style="margin:0;color:var(--text)">'+I.cam+(cur?'Change':'Add photo')+'</label>'+(cur?'<button type="button" class="btn" data-act="rmAmmoPhoto" data-i="'+i+'">Remove</button>':'')+'</div></div>';
 }
 function restrictChips(manual,auto){return BL.AMMO_RESTRICT.map(function(x){var au=auto.indexOf(x[0])>-1, on=au||manual.indexOf(x[0])>-1;return '<button type="button" class="chip'+(on?' on':'')+(au?' locked':'')+'" data-act="ammoRestrict" data-k="'+x[0]+'"'+(au?' aria-disabled="true" title="Set by bullet or case type"':'')+'>'+esc(x[1])+'</button>'}).join('')}
 function refreshAutoFlags(form){
@@ -1873,6 +1892,8 @@ function vSettings(){
   var count=db.firearms.length, ss=db.sessions.length, ms=db.maintenance.length;
   h+='<main class="wrap">';
   h+='<div class="card pad"><b>Your data stays on this device.</b><p class="small muted" style="margin:6px 0 0">Nothing is uploaded anywhere. That also means clearing your browser data or losing the device erases it, so save a backup file now and then and keep a copy somewhere safe.</p></div>';
+  var th=uiGet('theme')||'system';
+  h+='<h2>Appearance</h2><div class="card pad"><div class="seg wide theme-seg">'+[['system','System'],['light','Light'],['dark','Dark']].map(function(x){return '<button type="button" class="'+(th===x[0]?'on':'')+'" data-act="theme" data-t="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><p class="small muted" style="margin:8px 0 0">System follows your phone\'s light or dark mode. This setting is saved on this device only.</p></div>';
   h+='<h2>On This Device</h2><div class="card"><dl class="kv"><dt>Firearms</dt><dd class="num">'+count+'</dd><dt>Range sessions</dt><dd class="num">'+ss+'</dd><dt>Maintenance entries</dt><dd class="num">'+ms+'</dd><dt>Suppressors</dt><dd class="num">'+db.suppressors.length+'</dd><dt>Ammo loads</dt><dd class="num">'+db.ammo.length+'</dd><dt>Range gear</dt><dd class="num">'+db.bags.length+'</dd><dt>Last backup</dt><dd>'+(db.lastBackup?fmtDate(localDate(new Date(db.lastBackup))):'<span class="muted">Never</span>')+'</dd></dl></div>';
   h+='<h2>Storage</h2><div class="card pad small" id="storeInfo">'+(storeMode==='idb'?'Checking storage\u2026':'<b>Limited storage.</b> This browser only allows about 5 MB here, roughly 25 photos. Save backups often.')+'</div>';
   h+='<h2>Backup File</h2><div class="row"><button class="btn primary" data-act="export">Save backup</button><label class="btn" for="importFile" style="margin:0;color:var(--text)">Restore backup</label></div><input type="file" id="importFile" accept="application/json,.json" hidden>';
@@ -1924,6 +1945,7 @@ document.addEventListener('click',function(e){
     case 'editFirearm': pendingPhoto=undefined; go({name:'firearmForm',id:view.id}); break;
     case 'open': go({name:'firearm',id:el.dataset.id,tab:'overview'}); break;
     case 'tab': view.tab=el.dataset.tab; keepView(); render(true); break;
+    case 'theme': uiSet('theme',el.dataset.t); applyTheme(el.dataset.t); render(); break;
     case 'allAttn': view.allAttn=true; keepView(); render(); break;
     case 'homeTab': view.tab=el.dataset.tab; uiSet('tab',view.tab); keepView(); render(true); window.scrollTo(0,0); break;
     case 'quickSession': pickFirearm('Log a session for\u2026').then(function(id){if(id)go({name:'session',id:id})}); break;

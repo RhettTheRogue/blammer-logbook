@@ -10,17 +10,17 @@
   "theme_color": "#4B5320",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "icon-192-v2.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-512-v2.png",
       "sizes": "512x512",
       "type": "image/png"
     },
     {
-      "src": "icon-512-maskable.png",
+      "src": "icon-512-maskable-v2.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -32,21 +32,28 @@
       "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Your firearms with round counts and status"
+      "label": "Your firearms and suppressors with round counts and status"
     },
     {
       "src": "screenshot-2.png",
       "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Overview with cleaning alerts"
+      "label": "Status: everything that needs attention in one place"
     },
     {
       "src": "screenshot-3.png",
       "sizes": "780x1688",
       "type": "image/png",
       "form_factor": "narrow",
-      "label": "Parts with rated-life tracking"
+      "label": "Ammo by load, with stock and range-rule warnings"
+    },
+    {
+      "src": "screenshot-4.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Firearm overview with cleaning meters and alerts"
     }
   ]
 }
