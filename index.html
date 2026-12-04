@@ -442,6 +442,14 @@ main.wrap.hasbnav{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 .wl-item span{color:var(--muted)}
 .wl-item svg{width:15px;height:15px;vertical-align:-2px}
 .welcome .stackbtns{margin-top:12px}
+/* v1.12.2 storage error + loading */
+.bootmsg{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:70vh;color:var(--muted);gap:10px}
+.bootmsg svg{width:44px;height:44px;color:var(--accent);animation:bl-pulse 1.4s ease-in-out infinite}
+@keyframes bl-pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.bootmsg svg{animation:none}}
+.empty.blocked svg{color:var(--warn)}
+.empty.blocked p{text-align:left}
+.banner.warnb{background:var(--warn-bg);border-color:var(--warn)}
 </style>
 </head>
 <body>
@@ -681,7 +689,7 @@ var BL_ICONS={
 'use strict';
 var PREVIEW=!!window.BLAMMER_PREVIEW;
 var KEY=PREVIEW?'blammer-logbook-preview-v111':'blammer-logbook-v1';
-var VERSION='1.12.1';
+var VERSION='1.12.2';
 
 /* ---------- icons ---------- */
 var I={
@@ -747,17 +755,29 @@ function loadLocal(){
   try{var s=localStorage.getItem(KEY); if(s){var d=JSON.parse(s); if(d&&Array.isArray(d.firearms))return fix(d);}}catch(e){}
   return null;
 }
-function idbOpen(){
+function idbOpen(wait){
   return new Promise(function(res){
     try{
-      if(!window.indexedDB) return res(null);
-      var r=indexedDB.open(IDBNAME,1), done=false, fin=function(v){if(!done){done=true;res(v)}};
+      var r=indexedDB.open(IDBNAME,1), done=false, fin=function(v){if(!done){done=true;res(v)}else if(v){try{v.close()}catch(e){}}};
       r.onupgradeneeded=function(){var d=r.result;if(!d.objectStoreNames.contains('kv'))d.createObjectStore('kv');if(!d.objectStoreNames.contains('photos'))d.createObjectStore('photos');};
       r.onsuccess=function(){fin(r.result)}; r.onerror=function(){fin(null)}; r.onblocked=function(){fin(null)};
-      setTimeout(function(){fin(null)},4000);
+      setTimeout(function(){fin(null)},wait||8000);
     }catch(e){res(null)}
   });
 }
+/* v1.12.2: iPhones can be slow to open storage after the app wakes up, so wait longer and try twice
+   before giving up, and never show an empty logbook in place of one that couldn't be opened. */
+function idbOpenRetry(){
+  if(!window.indexedDB) return Promise.resolve({unsupported:true});
+  return idbOpen(8000).then(function(h){
+    if(h) return {db:h};
+    return new Promise(function(r){setTimeout(r,700)}).then(function(){return idbOpen(8000)}).then(function(h2){return {db:h2}});
+  });
+}
+/* safety copy: the logbook without photos, mirrored to localStorage after every save */
+var SAFEKEY=PREVIEW?'blammer-logbook-preview-safety':'blammer-logbook-safety', safeAt=0, restoredFromSafety=false;
+function writeSafety(snap){try{localStorage.setItem(SAFEKEY,JSON.stringify({t:Date.now(),db:snap}));safeAt=Date.now();}catch(e){}}
+function readSafety(){try{var o=JSON.parse(localStorage.getItem(SAFEKEY)||'null');if(o&&o.db){var d=JSON.parse(o.db);if(d&&Array.isArray(d.firearms))return {t:o.t,db:d};}}catch(e){}return null}
 function idbTx(stores,mode,work){
   return new Promise(function(res,rej){
     var tx=idb.transaction(stores,mode), out={};
@@ -799,28 +819,40 @@ function idbWrite(){
     Object.keys(fresh).forEach(function(id){ps.put(fresh[id],id)});
     gone.forEach(function(id){ps.delete(id)});
     tx.objectStore('kv').put(snap,'db');
-  }).then(function(){gone.forEach(function(id){delete PHOTOS[id]});saveFailed=false;});
+  }).then(function(){gone.forEach(function(id){delete PHOTOS[id]});saveFailed=false;writeSafety(snap);});
 }
 function save(){
+  if(storeMode==='blocked'){toast('Your logbook isn\'t open, so nothing was saved.');return false;}
   askPersist();
   if(storeMode!=='idb') return saveLocal();
   saveChain=saveChain.then(idbWrite).catch(function(e){console.error(e);if(!saveFailed){saveFailed=true;toast('Could not save. Your device may be out of storage space.');}});
   return true;
 }
 function whenSaved(){return saveChain}
+var bootTries=0, limitedMode=false;
 function boot(){
-  idbOpen().then(function(h){
-    idb=h;
-    if(!idb){ storeMode='local'; db=loadLocal()||(PREVIEW&&window.BLAMMER_SAMPLE?fix(window.BLAMMER_SAMPLE()):blank()); return; }
-    storeMode='idb';
+  bootTries++; ready=false;
+  var slow=setTimeout(function(){if(!ready&&root)root.innerHTML='<div class="bootmsg">'+I.reticle+'<p>Opening your logbook\u2026</p></div>'},1200);
+  idbOpenRetry().then(function(r){
+    if(r.unsupported){ storeMode='local'; db=loadLocal()||(PREVIEW&&window.BLAMMER_SAMPLE?fix(window.BLAMMER_SAMPLE()):blank()); return; }
+    if(!r.db){ storeMode='blocked'; db=blank(); return; }
+    idb=r.db; storeMode='idb';
     return idbRead().then(function(out){
-      if(out.db){ db=fix(JSON.parse(out.db)); PHOTOS=out.photos||{}; return; }
-      var old=loadLocal();
+      if(out.db){ db=fix(JSON.parse(out.db)); PHOTOS=out.photos||{}; writeSafety(out.db); return; }
+      /* storage came back empty: use the safety copy if there is one, then the pre-v1.7.2 copy */
+      var sf=readSafety(), old=loadLocal();
+      if(sf&&sf.db.firearms.length){ db=fix(sf.db); restoredFromSafety=true; save(); return whenSaved(); }
       db=old||(PREVIEW&&window.BLAMMER_SAMPLE?fix(window.BLAMMER_SAMPLE()):blank());
       if(old||PREVIEW){ save(); return whenSaved(); }
     });
-  }).catch(function(e){console.error(e);storeMode='local';db=loadLocal()||blank();})
-  .then(function(){ready=true;keepView();render();maybeWelcome();});
+  }).catch(function(e){console.error(e);storeMode='blocked';db=blank();})
+  .then(function(){clearTimeout(slow);ready=true;keepView();render();if(storeMode==='blocked')return;maybeWelcome();if(restoredFromSafety)info('Logbook Recovered','<p>Your main storage came back empty, so Blammer Logbook restored your logbook from its safety copy. Photos aren\'t kept in the safety copy, so you may need to add them again. Save a backup now to be safe.</p>');});
+}
+function vBlocked(){
+  var h=bar('Blammer Logbook',{logo:true});
+  h+='<main class="wrap"><div class="empty blocked">'+I.warn+'<h3>Couldn\'t Open Your Logbook</h3><p>Your phone didn\'t let the app open its storage just now. Your firearms and logs should still be there. Nothing has been changed.</p><p><b>Close the app completely and open it again.</b> If that doesn\'t work, restart your phone.</p><button class="btn primary block" data-act="retryBoot">Try again</button>';
+  if(bootTries>=2) h+='<button class="btn block" data-act="limitedMode" style="margin-top:10px">Open in limited mode</button><p class="small muted" style="margin-top:8px">Limited mode starts from the last safety copy, without photos. Anything you add there may not carry over once storage works again, so only use it if you need to look something up.</p>';
+  return h+'</div></main>';
 }
 function touch(o){if(o)o.updated=Date.now();}
 function tomb(id){db.deleted=db.deleted||{};db.deleted[id]=Date.now();}
@@ -1539,6 +1571,7 @@ function kvRows(rows){return rows.map(function(r){return '<dt>'+esc(r[0])+'</dt>
 /* ---------- views ---------- */
 function render(scroll){
   if(!ready) return;
+  if(storeMode==='blocked'){root.innerHTML=vBlocked();return;}
   var h='';
   try{
     switch(view.name){
@@ -1580,6 +1613,7 @@ function vHome(){
   var tabsHtml=style==='top'?HOME_TABS.map(function(t){var bd=tabBadge(t[0]);return '<button class="tab'+(t[0]===tab?' on':'')+'" data-act="homeTab" data-tab="'+t[0]+'">'+t[1]+(bd?' <span class="tbadge">'+bd+'</span>':'')+'</button>'}).join(''):'';
   var h=bar('Blammer Logbook',{logo:true,tabs:tabsHtml||null,right:(canInstall()?'<button class="installbtn" data-act="install">Install</button>':'')+'<button class="ib" data-act="settings" aria-label="Settings">'+I.gear+'</button>'});
   h+='<main class="wrap'+(style==='bottom'?' hasbnav':'')+'">';
+  if(limitedMode) h+='<div class="banner small warnb"><b>Limited Mode</b>Your main logbook couldn\'t be opened, so this is the last safety copy. Close and reopen the app to try again.</div>';
   if(PREVIEW) h+='<div class="banner small"><b>Preview with Sample Data</b>This test copy is separate from your real logbook. Reset the sample data any time in Settings.</div>';
   var bs=backupState();
   if(bs.due&&tab!=='status') h+='<div class="banner small"><b>Back Up Your Logbook</b>'+esc(backupMsg(bs))+' <button class="btn link" data-act="export">Back up now</button></div>';
@@ -2409,7 +2443,7 @@ function fillStorage(){
   var el=document.getElementById('storeInfo'); if(!el||storeMode!=='idb')return;
   var nPh=Object.keys(PHOTOS).length, mine=JSON.stringify(db).length+Object.keys(PHOTOS).reduce(function(a,id){return a+PHOTOS[id].length},0);
   var put=function(usage,quota){
-    var html='<dl class="kv" style="margin:0"><dt>Protected from cleanup</dt><dd id="persistInfo">Checking\u2026</dd><dt>Logbook size</dt><dd class="num">'+fmtBytes(mine)+'</dd><dt>Photos</dt><dd class="num">'+nPh+'</dd>'+(quota?'<dt>Free space for the app</dt><dd class="num">'+fmtBytes(Math.max(0,quota-usage))+'</dd>':'')+'</dl>';
+    var html='<dl class="kv" style="margin:0"><dt>Protected from cleanup</dt><dd id="persistInfo">Checking\u2026</dd><dt>Safety copy</dt><dd>'+(readSafety()?'Saved, without photos':'Saves after your next change')+'</dd><dt>Logbook size</dt><dd class="num">'+fmtBytes(mine)+'</dd><dt>Photos</dt><dd class="num">'+nPh+'</dd>'+(quota?'<dt>Free space for the app</dt><dd class="num">'+fmtBytes(Math.max(0,quota-usage))+'</dd>':'')+'</dl>';
     if(quota){var pct=Math.min(100,usage/quota*100);html+='<div class="meter'+(pct>80?' warn':'')+'" style="margin-top:10px"><i style="width:'+Math.max(1,Math.round(pct))+'%"></i></div>';}
     el.innerHTML=html;
     var pi=document.getElementById('persistInfo');
@@ -2526,6 +2560,8 @@ document.addEventListener('click',function(e){
     /* settings */
     case 'export': doExport(); break;
     case 'welcome': welcome(); break;
+    case 'retryBoot': boot(); break;
+    case 'limitedMode': var sf2=readSafety(); storeMode='local'; limitedMode=true; db=sf2?fix(sf2.db):(loadLocal()||blank()); render(true); break;
     case 'report': go({name:'report',id:view.id}); break;
     case 'rptToggle': var ro=rptOpts(); ro[el.dataset.k]=!ro[el.dataset.k]; uiSet('rpt',ro); var ry=window.scrollY; render(); window.scrollTo(0,ry); break;
     case 'printReport': printReport(); break;
