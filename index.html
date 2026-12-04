@@ -426,6 +426,22 @@ main.wrap.hasbnav{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
   .rpt h2{break-after:avoid}
   .rpt,.rpt *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* v1.12.1 backup card */
+.backupcard{display:flex;align-items:center;gap:12px;margin-top:12px;border-left:4px solid var(--ok)}
+.backupcard.due{border-left-color:var(--warn);background:var(--warn-bg)}
+.backupcard .t{display:flex;align-items:center;gap:6px}
+.backupcard .t svg{width:18px;height:18px;flex:none;color:var(--ok)}
+.backupcard.due .t svg{color:var(--warn)}
+.backupcard .btn{flex:none;min-height:40px;padding:8px 12px}
+.backupcard .grow{flex:1;min-width:0}
+/* v1.12.1 welcome popup */
+.welcome h3{text-align:center;margin:4px 0 12px}
+.wl-logo{display:flex;justify-content:center;color:var(--accent)}
+.wl-logo svg{width:40px;height:40px}
+.wl-item{display:flex;flex-direction:column;gap:2px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.wl-item span{color:var(--muted)}
+.wl-item svg{width:15px;height:15px;vertical-align:-2px}
+.welcome .stackbtns{margin-top:12px}
 </style>
 </head>
 <body>
@@ -665,7 +681,7 @@ var BL_ICONS={
 'use strict';
 var PREVIEW=!!window.BLAMMER_PREVIEW;
 var KEY=PREVIEW?'blammer-logbook-preview-v111':'blammer-logbook-v1';
-var VERSION='1.12';
+var VERSION='1.12.1';
 
 /* ---------- icons ---------- */
 var I={
@@ -804,7 +820,7 @@ function boot(){
       if(old||PREVIEW){ save(); return whenSaved(); }
     });
   }).catch(function(e){console.error(e);storeMode='local';db=loadLocal()||blank();})
-  .then(function(){ready=true;keepView();render();});
+  .then(function(){ready=true;keepView();render();maybeWelcome();});
 }
 function touch(o){if(o)o.updated=Date.now();}
 function tomb(id){db.deleted=db.deleted||{};db.deleted[id]=Date.now();}
@@ -1075,6 +1091,46 @@ function attentionItems(){
   return out;
 }
 function tabBadge(t){return t==='status'?attentionItems().length:0}
+/* welcome popup (v1.12.1) */
+function maybeWelcome(){
+  var show=PREVIEW?!uiGet('pvWelcome'):(!db.firearms.length&&!uiGet('welcomed'));
+  if(show) welcome();
+}
+function welcome(){
+  var s=scrim('<div class="dialog welcome" role="dialog" aria-modal="true" aria-labelledby="wl-t"><div class="wl-logo">'+I.reticle+'</div><h3 id="wl-t">Welcome to Blammer Logbook</h3>'+
+    '<div class="wl-item"><b>Your logbook stays on this phone.</b><span>No account and nothing uploaded. It even works with no signal.</span></div>'+
+    '<div class="wl-item"><b>That makes you the backup.</b><span>Losing the phone, deleting the app or clearing the browser\'s site data erases it.</span></div>'+
+    '<div class="wl-item"><b>Backing up takes one tap.</b><span>Go to the <b>Status</b> tab and tap <b>Back up now</b>, or use Settings '+I.gear+' \u2192 Save backup. Save the file to Google Drive, iCloud Drive or your phone\'s internal files. The app reminds you when one is due.</span></div>'+
+    '<div class="wl-item"><b>New phone?</b><span>Settings \u2192 Restore backup brings everything back.</span></div>'+
+    '<div class="stackbtns"><button class="btn primary block" data-r="ok">Got it</button><button class="btn block" data-r="restore">I have a backup to restore</button></div></div>');
+  var done=function(r){
+    s.remove();
+    uiSet(PREVIEW?'pvWelcome':'welcomed',1);
+    if(r==='restore') go({name:'settings'});
+  };
+  s.addEventListener('click',function(e){var b=e.target.closest('[data-r]');if(b)done(b.dataset.r);else if(e.target===s)done('ok');});
+  var f=s.querySelector('[data-r]'); if(f)f.focus();
+}
+/* backup reminders (v1.12.1) */
+var BACKUP_EVERY=5, BACKUP_DAYS=14;
+function backupState(){
+  var lb=db.lastBackup||0, now=Date.now();
+  var changes=db.sessions.concat(db.maintenance,db.supMaint).filter(function(x){return (x.created||0)>lb}).length;
+  var edited=['firearms','sessions','maintenance','suppressors','supMaint','ammo','ammoLog','bags'].some(function(key){return (db[key]||[]).some(function(x){return (x.updated||x.created||0)>lb})});
+  var days=lb?Math.floor((now-lb)/864e5):null;
+  var oldest=db.firearms.reduce(function(a,f){return Math.min(a,f.created||now)},now);
+  var due=!!db.firearms.length&&(changes>=BACKUP_EVERY||(lb?(days>=BACKUP_DAYS&&edited):(now-oldest)>7*864e5));
+  return {lb:lb,days:days,changes:changes,due:due};
+}
+function backupMsg(bs){
+  if(!bs.lb) return 'Save one so a lost phone or cleared browser doesn\'t cost you your logbook.';
+  var ago=bs.days===0?'today':bs.days===1?'yesterday':bs.days+' days ago';
+  return 'Last backup '+ago+(bs.changes?', with '+bs.changes+' new entr'+(bs.changes===1?'y':'ies')+' since.':'.');
+}
+function backupCard(){
+  var bs=backupState();
+  return '<div class="card pad backupcard'+(bs.due?' due':'')+'"><div class="grow"><div class="t">'+(bs.due?I.warn:I.ok)+'<b>'+(bs.lb?(bs.due?'Backup due':'Backed up'):'No backup yet')+'</b></div><div class="small muted">'+esc(backupMsg(bs))+'</div></div><button class="btn'+(bs.due?' primary':'')+'" data-act="export">Back up now</button></div>';
+}
 function hStatus(){
   var h='', items=attentionItems();
   if(!db.firearms.length) return '<div class="empty">'+I.reticle+'<h3>Welcome to Blammer Logbook</h3><p>Add your first blammer to start tracking rounds, parts and cleanings.</p><button class="btn primary" data-act="newFirearm">'+I.plus+'Add firearm</button></div>';
@@ -1082,6 +1138,7 @@ function hStatus(){
   var since=localDate(new Date(Date.now()-30*864e5)), r30=db.sessions.filter(function(x){return x.date>=since}).reduce(function(t,x){return t+n(x.rounds)},0);
   var onhand=db.ammo.reduce(function(t,a){return t+Math.max(0,ammoOnHand(a))},0);
   h+='<div class="stats"><div class="card stat"><div class="v">'+fmt(r30)+'</div><div class="l">Rounds, last 30 days</div></div><div class="card stat"><div class="v">'+(db.ammo.length?fmt(onhand):'—')+'</div><div class="l">Ammo on hand</div></div></div>';
+  h+=backupCard();
   h+='<h2>Needs Attention</h2>';
   if(!items.length) h+='<div class="alert ok">'+I.ok+'<span>All good. Nothing is due.</span></div>';
   else {
@@ -1524,9 +1581,8 @@ function vHome(){
   var h=bar('Blammer Logbook',{logo:true,tabs:tabsHtml||null,right:(canInstall()?'<button class="installbtn" data-act="install">Install</button>':'')+'<button class="ib" data-act="settings" aria-label="Settings">'+I.gear+'</button>'});
   h+='<main class="wrap'+(style==='bottom'?' hasbnav':'')+'">';
   if(PREVIEW) h+='<div class="banner small"><b>Preview with Sample Data</b>This test copy is separate from your real logbook. Reset the sample data any time in Settings.</div>';
-  var oldest=fs.reduce(function(a,f){return Math.min(a,f.created||Date.now())},Date.now());
-  var due=fs.length&&(db.lastBackup?(Date.now()-db.lastBackup)>30*864e5:(Date.now()-oldest)>7*864e5);
-  if(due&&!PREVIEW) h+='<div class="banner small"><b>Back Up Your Logbook</b>'+(db.lastBackup?'Your last backup was over a month ago.':'You haven\'t saved a backup yet.')+' <button class="btn link" data-act="settings">Save one now</button></div>';
+  var bs=backupState();
+  if(bs.due&&tab!=='status') h+='<div class="banner small"><b>Back Up Your Logbook</b>'+esc(backupMsg(bs))+' <button class="btn link" data-act="export">Back up now</button></div>';
   if(tab==='status') h+=hStatus();
   if(tab==='firearms') h+=hFirearms();
   if(tab==='ammo') h+=hAmmo();
@@ -2329,6 +2385,7 @@ function vSettings(){
   h+='<h2>Storage</h2><div class="card pad small" id="storeInfo">'+(storeMode==='idb'?'Checking storage\u2026':'<b>Limited storage.</b> This browser only allows about 5 MB here, roughly 25 photos. Save backups often.')+'</div>';
   h+='<h2>Backup File</h2><div class="row"><button class="btn primary" data-act="export">Save backup</button><label class="btn" for="importFile" style="margin:0;color:var(--text)">Restore backup</label></div><input type="file" id="importFile" accept="application/json,.json" hidden>';
   if(PREVIEW) h+='<p class="small muted">Saving files is blocked in this preview. It works in the installed app.</p>';
+  h+='<p class="small muted"><b>Clearing Chrome\'s cache is safe.</b> Clearing site data or cookies, or deleting the app, erases your logbook, so keep a recent backup in Google Drive or iCloud.</p>';
   h+='<p class="small muted">Restoring lets you <b>merge</b> a backup into this device (to combine your phone and PC logs) or <b>replace</b> everything (to move to a new phone).</p>';
   h+='<h2>Spreadsheet Export</h2><div class="card pad small"><p style="margin:0 0 10px">Save your logs as CSV files for Excel, Google Sheets or Numbers. These are for reading and sorting, not for restoring; use a backup file for that.</p><div class="csvbtns">'+CSV_KINDS.map(function(x){return '<button class="btn" data-act="csv" data-k="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><p class="muted" style="margin:10px 0 0">Serial numbers are only included in the Firearms file when the serial number field is turned on below. Each firearm also has a printable report on its Overview tab.</p></div>';
   h+='<h2>Privacy</h2><div class="card pad"><label class="check" for="set-serial" style="padding-top:0"><input id="set-serial" type="checkbox" data-set="serial"'+(db.settings.showSerial?' checked':'')+'>Show serial number field</label><p class="small muted" style="margin:0">Serial numbers are optional, for insurance or theft reports. They stay on this device but are included in backup files. Turn this off to hide the field; you\'ll be asked whether to delete any already saved.</p></div>';
@@ -2342,7 +2399,8 @@ function vSettings(){
   h+='<h2>Install on Your Phone</h2><div class="card pad small"><p style="margin:0 0 8px"><b>Android (Chrome):</b> menu \u22ee, then Install app or Add to Home screen.</p><p style="margin:0"><b>iPhone (Safari):</b> Share button, then Add to Home Screen. Always open it from the icon; data saved in Safari\'s tab and in the icon are kept separately.</p></div>';
   h+='<h2>Support Blammer Logbook</h2><div class="card pad support"><p style="margin:0 0 12px">Blammer Logbook is free, with no ads and no accounts. If it\'s saved you a headache (or a gas ring), you can buy a round to help keep it that way.</p><a class="btn primary block" href="https://ko-fi.com/blammerlogbook" target="_blank" rel="noopener">Buy a Round on Ko-fi</a><p class="small muted" style="margin:10px 0 0">Opens ko-fi.com in your browser. Totally optional; the app stays free either way.</p><p class="ainote">Designed by a beginner shooter who wanted a better way to track his gear, built with the help of AI. If you\'d rather not support AI-assisted work, that\'s completely fine; the app is free for everyone either way.</p></div>';
   if(PREVIEW) h+='<h2>Preview</h2><button class="btn block" data-act="resetSample">Reset sample data</button>';
-  h+='<p class="small muted" style="margin-top:24px">Blammer Logbook v'+VERSION+' \u00b7 Built with AI assistance. Tips are always optional.</p></main>';
+  h+='<p class="small" style="margin-top:24px"><button class="btn link" data-act="welcome">How your data is stored and backed up</button></p>';
+  h+='<p class="small muted" style="margin-top:8px">Blammer Logbook v'+VERSION+' \u00b7 Built with AI assistance. Tips are always optional.</p></main>';
   return h;
 }
 
@@ -2351,9 +2409,11 @@ function fillStorage(){
   var el=document.getElementById('storeInfo'); if(!el||storeMode!=='idb')return;
   var nPh=Object.keys(PHOTOS).length, mine=JSON.stringify(db).length+Object.keys(PHOTOS).reduce(function(a,id){return a+PHOTOS[id].length},0);
   var put=function(usage,quota){
-    var html='<dl class="kv" style="margin:0"><dt>Logbook size</dt><dd class="num">'+fmtBytes(mine)+'</dd><dt>Photos</dt><dd class="num">'+nPh+'</dd>'+(quota?'<dt>Free space for the app</dt><dd class="num">'+fmtBytes(Math.max(0,quota-usage))+'</dd>':'')+'</dl>';
+    var html='<dl class="kv" style="margin:0"><dt>Protected from cleanup</dt><dd id="persistInfo">Checking\u2026</dd><dt>Logbook size</dt><dd class="num">'+fmtBytes(mine)+'</dd><dt>Photos</dt><dd class="num">'+nPh+'</dd>'+(quota?'<dt>Free space for the app</dt><dd class="num">'+fmtBytes(Math.max(0,quota-usage))+'</dd>':'')+'</dl>';
     if(quota){var pct=Math.min(100,usage/quota*100);html+='<div class="meter'+(pct>80?' warn':'')+'" style="margin-top:10px"><i style="width:'+Math.max(1,Math.round(pct))+'%"></i></div>';}
     el.innerHTML=html;
+    var pi=document.getElementById('persistInfo');
+    if(pi){if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(function(ok){pi.textContent=ok?'Yes':'Not yet';if(!ok)pi.insertAdjacentHTML('afterend','<dd class="small muted" style="grid-column:1/-1;text-align:left;margin-top:-4px">Your phone can clear the logbook if it runs low on space. Installing the app usually turns protection on.</dd>')}).catch(function(){pi.textContent='Unknown'});else pi.textContent='Not supported';}
   };
   if(navigator.storage&&navigator.storage.estimate) navigator.storage.estimate().then(function(e){put(e.usage||0,e.quota||0)}).catch(function(){put(0,0)}); else put(0,0);
 }
@@ -2465,6 +2525,7 @@ document.addEventListener('click',function(e){
     case 'deleteSup': var dx=SP(view.xid); ask('Delete '+dx.name+'?','This removes the suppressor and its maintenance log. Range sessions stay on your firearms but are no longer marked suppressed.','Delete',true).then(function(ok){if(!ok)return;tomb(dx.id);db.supMaint.forEach(function(m){if(m.supId===dx.id)tomb(m.id)});db.supMaint=db.supMaint.filter(function(m){return m.supId!==dx.id});db.sessions.forEach(function(s){if(s.supId===dx.id){s.supId='';touch(s);}});db.suppressors=db.suppressors.filter(function(x){return x.id!==dx.id});save();view={name:'home',depth:0};keepView();render(true);toast('Suppressor deleted')}); break;
     /* settings */
     case 'export': doExport(); break;
+    case 'welcome': welcome(); break;
     case 'report': go({name:'report',id:view.id}); break;
     case 'rptToggle': var ro=rptOpts(); ro[el.dataset.k]=!ro[el.dataset.k]; uiSet('rpt',ro); var ry=window.scrollY; render(); window.scrollTo(0,ry); break;
     case 'printReport': printReport(); break;
