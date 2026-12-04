@@ -341,6 +341,30 @@ main.wrap.hasbnav{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .rel-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .rel-big{font-size:28px;font-weight:700}
+/* v1.11 charts */
+.chartcard{padding:12px 12px 14px}
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart .ax{fill:var(--muted);font-size:10.5px;font-family:inherit}
+.chart .ln{fill:none;stroke:var(--olive);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+.chart .trend{stroke:var(--warn);stroke-width:2;stroke-dasharray:5 4}
+.chart .pt{fill:var(--card);stroke:var(--olive);stroke-width:2.2}
+.chart .pt.best{fill:var(--ok);stroke:var(--ok)}
+.chart .bar{fill:var(--olive);opacity:.55}
+.chart .bar.hi{opacity:1}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block}
+.lg-ln{width:16px;height:3px;background:var(--olive);border-radius:2px}
+.lg-tr{width:16px;height:0;border-top:2px dashed var(--warn)}
+.lg-best{width:10px;height:10px;border-radius:50%;background:var(--ok)}
+.chips.filt{margin-bottom:8px}
+.hbar{height:6px;border-radius:999px;background:var(--stripe);margin:6px 0 4px;overflow:hidden}
+.hbar i{display:block;height:100%;background:var(--olive);border-radius:999px}
+.loadrow .t .pill{vertical-align:2px;margin-left:4px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chart .ln,:root:not([data-theme="light"]) .chart .pt{stroke:#B9C48A}:root:not([data-theme="light"]) .chart .bar,:root:not([data-theme="light"]) .hbar i,:root:not([data-theme="light"]) .lg-ln{fill:#B9C48A;background:#B9C48A}}
+:root[data-theme="dark"] .chart .ln,:root[data-theme="dark"] .chart .pt{stroke:#B9C48A}
+:root[data-theme="dark"] .chart .bar,:root[data-theme="dark"] .hbar i,:root[data-theme="dark"] .lg-ln{fill:#B9C48A;background:#B9C48A}
 </style>
 </head>
 <body>
@@ -579,8 +603,8 @@ var BL_ICONS={
 (function(){
 'use strict';
 var PREVIEW=!!window.BLAMMER_PREVIEW;
-var KEY=PREVIEW?'blammer-logbook-preview-v110':'blammer-logbook-v1';
-var VERSION='1.10';
+var KEY=PREVIEW?'blammer-logbook-preview-v111':'blammer-logbook-v1';
+var VERSION='1.11';
 
 /* ---------- icons ---------- */
 var I={
@@ -640,7 +664,7 @@ function fix(d){
    referenced from records as 'ph:<id>'; PHOTOS holds them in memory as data URLs. Backups still
    carry photos inline as data URLs. localStorage is only read once to migrate older data, and is
    the fallback if IndexedDB is unavailable. */
-var IDBNAME=PREVIEW?'blammer-logbook-preview-v110':'blammer-logbook';
+var IDBNAME=PREVIEW?'blammer-logbook-preview-v111':'blammer-logbook';
 var idb=null, storeMode='local', PHOTOS={};
 function loadLocal(){
   try{var s=localStorage.getItem(KEY); if(s){var d=JSON.parse(s); if(d&&Array.isArray(d.firearms))return fix(d);}}catch(e){}
@@ -964,6 +988,7 @@ function ammoGroups(){
   return order.map(function(k2){return g[k2]});
 }
 function lastLoadFor(f){
+  if(AM(f.prefAmmo))return f.prefAmmo;
   var ss=sessionsOf(f.id).slice().sort(function(a,b){return k(a.date,a.created)<k(b.date,b.created)?1:-1});
   for(var i=0;i<ss.length;i++){var ls=sessLines(ss[i]);for(var j=0;j<ls.length;j++)if(AM(ls[j].ammoId))return ls[j].ammoId;}
   var m=ammoFor(f); return m.length?m[0].id:'';
@@ -1006,6 +1031,7 @@ function hStatus(){
   }
   var pr=essentialsProgress();
   h+='<h2>Before Your Next Trip</h2><button class="card fcard" data-act="essentials"><div class="thumb">'+I.list+'</div><div class="grow" style="flex:1;min-width:0"><div class="name">Pre-Range Checklist</div><div class="small muted">Run through it before every trip</div><div class="meter"><i style="width:'+Math.round(pr.done/pr.tot*100)+'%"></i></div><div class="small muted num" style="margin-top:4px">'+pr.done+' of '+pr.tot+' ready</div></div>'+I.chev+'</button>';
+  if(db.sessions.length){var mo=monthly(db.sessions);h+='<h2>Rounds Per Month</h2><div class="card pad chartcard">'+barChart(mo,{label:'Rounds fired per month, all firearms'})+'<p class="small muted" style="margin:8px 0 0">All firearms, last 12 months: '+fmt(mo.reduce(function(t,x){return t+x.v},0))+' rounds.</p></div>';}
   var rec=db.sessions.map(function(x){return {t:'s',x:x,key:k(x.date,x.created)}}).concat(db.maintenance.map(function(x){return {t:'m',x:x,key:k(x.date,x.created)}})).sort(function(a,b){return a.key<b.key?1:-1}).slice(0,5);
   if(rec.length){
     h+='<h2>Recent Activity</h2><div class="list">';
@@ -1067,6 +1093,109 @@ function reliabilityCard(f){
   return h+'</div>';
 }
 
+/* ---------- progress charts + preferred ammo (v1.11) ---------- */
+function prefOf(f){return AM(f.prefAmmo)}
+function prefFor(a){return db.firearms.filter(function(f){return f.prefAmmo===a.id})}
+function groupLoad(s){if(AM(s.groupAmmo))return s.groupAmmo;var tl=sessLines(s).filter(function(l){return AM(l.ammoId)});return tl.length===1?tl[0].ammoId:''}
+function groupsOf(f){
+  return sessionsOf(f.id).map(function(s){var d=sessDist(s),g=sessGroup(s),a=angular(d,g);if(!a)return null;
+    var yd=d.u==='m'?d.v*1.0936:d.v;return {s:s,t:new Date(s.date+'T12:00').getTime(),moa:a.moa,dist:Math.round(yd),distLbl:trimNum(d.v)+' '+d.u,load:groupLoad(s)}}).filter(Boolean).sort(function(a,b){return a.t-b.t});
+}
+function linFit(pts){var nn=pts.length;if(nn<2)return null;var sx=0,sy=0,sxy=0,sxx=0;pts.forEach(function(p){sx+=p.x;sy+=p.y;sxy+=p.x*p.y;sxx+=p.x*p.x});var den=nn*sxx-sx*sx;if(!den)return null;var m=(nn*sxy-sx*sy)/den;return {m:m,b:(sy-m*sx)/nn}}
+function niceMax(v){if(v<=0)return 1;var e=Math.pow(10,Math.floor(Math.log10(v))),f=v/e;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*e}
+function shortDate(t){var d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+'/'+String(d.getFullYear()).slice(2)}
+function lineChart(pts,opt){
+  /* pts: [{t,y,best}] sorted by t */
+  var W=340,H=190,L=34,Rr=10,T=12,B=28,iw=W-L-Rr,ih=H-T-B;
+  var ymax=niceMax(Math.max.apply(null,pts.map(function(p){return p.y}))*1.1);
+  var t0=pts[0].t,t1=pts[pts.length-1].t; if(t1===t0){t0-=864e5*7;t1+=864e5*7;}
+  var X=function(t){return L+(t-t0)/(t1-t0)*iw},Y=function(y){return T+ih-y/ymax*ih};
+  var h='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opt.label)+'">';
+  for(var i=0;i<=4;i++){var yv=ymax*i/4,yy=Y(yv);h+='<line class="grid" x1="'+L+'" x2="'+(W-Rr)+'" y1="'+yy+'" y2="'+yy+'"/><text class="ax" x="'+(L-6)+'" y="'+(yy+3.5)+'" text-anchor="end">'+n2(yv).replace(/\.00$/,'').replace(/(\.\d)0$/,'$1')+'</text>';}
+  h+='<text class="ax" x="'+L+'" y="'+(H-8)+'" text-anchor="start">'+shortDate(pts[0].t)+'</text><text class="ax" x="'+(W-Rr)+'" y="'+(H-8)+'" text-anchor="end">'+shortDate(pts[pts.length-1].t)+'</text>';
+  var fit=linFit(pts.map(function(p){return {x:(p.t-t0)/864e5,y:p.y}}));
+  if(fit&&pts.length>=3){var ya=Math.max(0,fit.b),yb=Math.max(0,fit.m*(t1-t0)/864e5+fit.b);h+='<line class="trend" x1="'+X(t0)+'" y1="'+Y(ya)+'" x2="'+X(t1)+'" y2="'+Y(yb)+'"/>';}
+  h+='<polyline class="ln" points="'+pts.map(function(p){return X(p.t).toFixed(1)+','+Y(p.y).toFixed(1)}).join(' ')+'"/>';
+  pts.forEach(function(p){h+='<circle class="pt'+(p.best?' best':'')+'" cx="'+X(p.t).toFixed(1)+'" cy="'+Y(p.y).toFixed(1)+'" r="'+(p.best?5.5:4)+'"><title>'+esc(shortDate(p.t)+': '+n2(p.y)+' '+opt.unit)+'</title></circle>'});
+  return h+'</svg>';
+}
+function barChart(items,opt){
+  /* items: [{label,v,hi}] vertical bars */
+  var W=340,H=170,L=30,Rr=6,T=12,B=26,iw=W-L-Rr,ih=H-T-B,nn=items.length,bw=iw/nn;
+  var ymax=niceMax(Math.max.apply(null,items.map(function(x){return x.v}).concat([1])));
+  var h='<svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opt.label)+'">';
+  for(var i=0;i<=2;i++){var yv=ymax*i/2,yy=T+ih-yv/ymax*ih;h+='<line class="grid" x1="'+L+'" x2="'+(W-Rr)+'" y1="'+yy+'" y2="'+yy+'"/><text class="ax" x="'+(L-5)+'" y="'+(yy+3.5)+'" text-anchor="end">'+(yv>=1000?Math.round(yv/100)/10+'k':Math.round(yv))+'</text>';}
+  items.forEach(function(x,i){var bh=x.v/ymax*ih,bx=L+i*bw+bw*0.18;h+='<rect class="bar'+(x.hi?' hi':'')+'" x="'+bx.toFixed(1)+'" y="'+(T+ih-bh).toFixed(1)+'" width="'+(bw*0.64).toFixed(1)+'" height="'+Math.max(0,bh).toFixed(1)+'" rx="2"><title>'+esc(x.label+': '+fmt(x.v))+'</title></rect>';if(nn<=12)h+='<text class="ax" x="'+(L+i*bw+bw/2).toFixed(1)+'" y="'+(H-9)+'" text-anchor="middle">'+esc(x.label)+'</text>';});
+  return h+'</svg>';
+}
+var MON=['J','F','M','A','M','J','J','A','S','O','N','D'];
+function monthly(sessions){
+  var now=new Date(),out=[];
+  for(var i=11;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1),key=d.getFullYear()+'-'+pad(d.getMonth()+1);out.push({key:key,label:MON[d.getMonth()],v:0,hi:i===0})}
+  sessions.forEach(function(s){var key=(s.date||'').slice(0,7);out.forEach(function(o){if(o.key===key)o.v+=n(s.rounds)})});
+  return out;
+}
+function loadStats(f){
+  var gs=groupsOf(f), by={}, rounds=ammoRoundsFor(f), malfs={};
+  db.sessions.forEach(function(s){if(s.firearmId!==f.id)return;var tl=sessLines(s).filter(function(l){return l.ammoId});sessMalfs(s).forEach(function(m){var id=m.ammoId||(tl.length===1?tl[0].ammoId:'');if(id)malfs[id]=(malfs[id]||0)+(n(m.count)||0)})});
+  Object.keys(rounds).forEach(function(id){by[id]={a:AM(id),rounds:rounds[id],groups:[],malf:malfs[id]||0}});
+  gs.forEach(function(g){if(g.load&&by[g.load])by[g.load].groups.push(g.moa)});
+  return Object.keys(by).map(function(id){var x=by[id];x.avg=x.groups.length?x.groups.reduce(function(t,v){return t+v},0)/x.groups.length:null;x.best=x.groups.length?Math.min.apply(null,x.groups):null;x.rate=per1k(x.malf,x.rounds);x.cpr=ammoCPR(x.a);return x}).filter(function(x){return x.a}).sort(function(a,b){return (a.avg===null)-(b.avg===null)||(a.avg-b.avg)||(b.rounds-a.rounds)});
+}
+function ammoRoundsFor(f){var by={};sessionsOf(f.id).forEach(function(s){sessLines(s).forEach(function(l){if(AM(l.ammoId))by[l.ammoId]=(by[l.ammoId]||0)+n(l.rounds)})});return by}
+function bestLoad(stats){
+  var c=stats.filter(function(x){return x.groups.length>=2&&x.rounds>=50});
+  if(c.length<2)return null;
+  c.sort(function(a,b){return (a.avg*(1+a.rate/50))-(b.avg*(1+b.rate/50))});
+  return c[0];
+}
+function tProgress(f){
+  var h='', gs=groupsOf(f);
+  var dists=[];gs.forEach(function(g){if(dists.indexOf(g.distLbl)<0)dists.push(g.distLbl)});
+  var loads=[];gs.forEach(function(g){if(g.load&&loads.indexOf(g.load)<0)loads.push(g.load)});
+  var fd=view.fDist||'', fl=view.fLoad||'';
+  var sel=gs.filter(function(g){return (!fd||g.distLbl===fd)&&(!fl||g.load===fl)});
+  h+='<h2>Group Size Over Time</h2>';
+  if(gs.length<2){
+    h+='<div class="card pad small muted">Log distance and group size on at least two range sessions and your progress shows up here. MOA evens out distance, so groups shot at 50 and 100 yards compare fairly.</div>';
+  } else {
+    if(dists.length>1) h+='<div class="chips filt">'+['','…'].slice(0,1).concat(dists).map(function(d){return '<button class="chip'+(fd===d?' on':'')+'" data-act="progFilter" data-k="fDist" data-v="'+esc(d)+'">'+(d||'All distances')+'</button>'}).join('')+'</div>';
+    if(loads.length>1) h+='<div class="chips filt">'+[''].concat(loads).map(function(id){var a=AM(id);return '<button class="chip'+(fl===id?' on':'')+'" data-act="progFilter" data-k="fLoad" data-v="'+id+'">'+(id?esc(ammoName(a)):'All loads')+'</button>'}).join('')+'</div>';
+    if(sel.length<1) h+='<div class="card pad small muted">No groups match these filters yet.</div>';
+    else {
+      var bestV=Math.min.apply(null,sel.map(function(g){return g.moa}));
+      var pts=sel.map(function(g){return {t:g.t,y:g.moa,best:g.moa===bestV}});
+      h+='<div class="card pad chartcard">'+(sel.length>=1?lineChart(pts,{label:'Group size in MOA over time',unit:'MOA'}):'')+'<div class="legend small muted"><span><i class="lg-ln"></i>MOA per session</span>'+(sel.length>=3?'<span><i class="lg-tr"></i>Trend</span>':'')+'<span><i class="lg-best"></i>Best</span></div>';
+      var bg=sel.filter(function(g){return g.moa===bestV})[0];
+      var msg='';
+      if(sel.length>=4){var half=Math.floor(sel.length/2),first=sel.slice(0,half),last=sel.slice(-half),avg=function(a){return a.reduce(function(t,g){return t+g.moa},0)/a.length},a1=avg(first),a2=avg(last),pct=Math.round((a1-a2)/a1*100);
+        msg=pct>=5?'Your recent groups average <b>'+n2(a2)+' MOA</b>, '+pct+'% tighter than your early ones ('+n2(a1)+' MOA). Nice work.':pct<=-5?'Your recent groups average <b>'+n2(a2)+' MOA</b>, '+(-pct)+'% wider than your early ones ('+n2(a1)+' MOA). Worth checking ammo, cleaning and fundamentals.':'Your groups are holding steady around <b>'+n2(a2)+' MOA</b>.';}
+      else msg='Log a few more groups to see a trend.';
+      h+='<p class="small" style="margin:10px 0 0">'+msg+'</p><p class="small muted" style="margin:6px 0 0">Best: <b>'+n2(bg.moa)+' MOA</b> at '+esc(bg.distLbl)+' on '+fmtDate(bg.s.date)+(bg.load&&AM(bg.load)?' with '+esc(ammoLabel(AM(bg.load))):'')+'.</p></div>';
+    }
+  }
+  /* load comparison */
+  var st=loadStats(f), pref=prefOf(f), best=bestLoad(st);
+  h+='<h2>Load Comparison</h2>';
+  if(!st.length) h+='<div class="card pad small muted">Pick loads from your Ammo list when you log sessions, and this compares how each one groups, runs and costs in this firearm.</div>';
+  else {
+    if(best&&(!pref||pref.id!==best.a.id)) h+='<div class="banner"><b>Best Load So Far</b><span class="small">'+esc(ammoLabel(best.a))+' averages '+n2(best.avg)+' MOA'+(best.malf?' with '+best.rate+' malfunctions per 1,000':' with no malfunctions')+'.</span><div class="row" style="margin-top:10px"><button class="btn primary" data-act="makePref" data-aid="'+best.a.id+'">Make preferred</button></div></div>';
+    var minAvg=Math.min.apply(null,st.filter(function(x){return x.avg}).map(function(x){return x.avg}).concat([99]));
+    h+='<div class="list">';
+    st.forEach(function(x){
+      var isPref=pref&&pref.id===x.a.id;
+      h+='<button class="item loadrow" data-act="openAmmo" data-aid="'+x.a.id+'"><div class="grow"><div class="t">'+esc(ammoLabel(x.a))+(isPref?' <span class="pill ok">Preferred</span>':'')+'</div>'+
+        (x.avg!==null?'<div class="hbar"><i style="width:'+Math.max(4,Math.round(minAvg/x.avg*100))+'%"></i></div>':'')+
+        '<div class="s">'+[x.avg!==null?n2(x.avg)+' MOA average':'No groups yet',x.avg!==null?x.groups.length+' group'+(x.groups.length>1?'s':''):'',fmt(x.rounds)+' rounds',x.malf?x.malf+' malfunction'+(x.malf>1?'s':'')+' ('+x.rate+' per 1,000)':'No malfunctions',x.cpr!==null?cents(x.cpr)+' per round':''].filter(Boolean).join(' · ')+'</div></div></button>';
+    });
+    h+='</div><p class="small muted">Smaller MOA means tighter groups, and the tightest load gets the longest bar. A group counts toward a load when it was the only load you logged that session, or when you picked it under \u201cGroup shot with.\u201d A best load is suggested once at least two loads each have 2 groups and 50 rounds.</p>';
+  }
+  /* rounds per month */
+  var mo=monthly(sessionsOf(f.id));
+  h+='<h2>Rounds Per Month</h2><div class="card pad chartcard">'+barChart(mo,{label:'Rounds fired per month, last 12 months'})+'<p class="small muted" style="margin:8px 0 0">'+fmt(mo.reduce(function(t,x){return t+x.v},0))+' rounds in the last 12 months.</p></div>';
+  return h;
+}
+
 /* ---------- trip essentials ---------- */
 function tripFirearms(){
   var ids=[];
@@ -1081,8 +1210,8 @@ function essentialsItems(){
       if(it[0]==='AMMO'){
         var fs=tripFirearms();
         if(fs.length) fs.forEach(function(f){
-          var have=ammoFor(f).filter(function(a){return ammoOnHand(a)>0}).sort(function(a,b){return ammoOnHand(b)-ammoOnHand(a)});
-          items.push(['ammo:'+f.id,(f.caliber||'Ammo')+' for '+f.name+': '+(have.length?have.slice(0,2).map(function(a){return ammoLabel(a)+' ('+fmt(ammoOnHand(a))+' on hand)'}).join(', ')+'. Enough for the day?':'enough for the day?')]);
+          var have=ammoFor(f).filter(function(a){return ammoOnHand(a)>0}).sort(function(a,b){return (b.id===f.prefAmmo)-(a.id===f.prefAmmo)||ammoOnHand(b)-ammoOnHand(a)});
+          items.push(['ammo:'+f.id,(f.caliber||'Ammo')+' for '+f.name+': '+(have.length?have.slice(0,2).map(function(a){return ammoLabel(a)+(a.id===f.prefAmmo?' (preferred, ':' (')+fmt(ammoOnHand(a))+' on hand)'}).join(', ')+'. Enough for the day?':'enough for the day?')]);
           have.filter(function(a){return ammoRestrict(a).length}).forEach(function(a){items.push(['rules:'+a.id+':'+f.id,'If you bring '+ammoLabel(a)+' for '+f.name+': it\'s marked '+restrictTxt(a)+'. Confirm your range allows it.'])});
         });
         else items.push(['ammo','Correct ammo for each firearm, and enough for the day']);
@@ -1229,7 +1358,7 @@ function hAmmo(){
     h+='<div class="calhead"><span>'+esc(g.cal)+'</span><span class="num">'+fmt(tot)+' rounds</span></div>';
     g.list.forEach(function(a){
       var oh=ammoOnHand(a);
-      h+='<button class="card fcard" data-act="openAmmo" data-aid="'+a.id+'">'+photoEl(a.photos&&a.photos[0],'thumb',ammoIcon(a.caliber))+'<div class="grow" style="flex:1;min-width:0"><div class="name">'+esc(ammoName(a))+'</div><div class="small muted ell">'+esc([ammoSpec(a),a.purpose].filter(Boolean).join(' \u00b7 ')||'No details yet')+'</div><div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><span class="num" style="font-weight:700">'+fmt(oh)+'</span><span class="small muted">on hand</span>'+(ammoLow(a)?'<span class="pill '+(oh<=0?'bad':'warn')+'">Low</span>':'')+(a.corrosive?'<span class="pill warn">Corrosive</span>':'')+(ammoRestrict(a).length?'<span class="pill warn">Check range rules</span>':'')+'</div></div>'+I.chev+'</button>';
+      h+='<button class="card fcard" data-act="openAmmo" data-aid="'+a.id+'">'+photoEl(a.photos&&a.photos[0],'thumb',ammoIcon(a.caliber))+'<div class="grow" style="flex:1;min-width:0"><div class="name">'+esc(ammoName(a))+'</div><div class="small muted ell">'+esc([ammoSpec(a),a.purpose].filter(Boolean).join(' \u00b7 ')||'No details yet')+'</div><div style="display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap"><span class="num" style="font-weight:700">'+fmt(oh)+'</span><span class="small muted">on hand</span>'+(ammoLow(a)?'<span class="pill '+(oh<=0?'bad':'warn')+'">Low</span>':'')+(a.corrosive?'<span class="pill warn">Corrosive</span>':'')+(ammoRestrict(a).length?'<span class="pill warn">Check range rules</span>':'')+(prefFor(a).length?'<span class="pill ok">Preferred: '+esc(prefFor(a).map(function(f){return f.name}).join(', '))+'</span>':'')+'</div></div>'+I.chev+'</button>';
     });
   });
   if(!db.ammo.length) h+='<p class="small muted" style="margin:0 0 10px">Track each load you shoot. Range sessions take rounds out of stock automatically, and later versions will compare which load shoots best.</p>';
@@ -1256,13 +1385,14 @@ function hGear(){
 function vFirearm(){
   var f=F(view.id); if(!f){view={name:'home',depth:0};return vHome();}
   var tab=view.tab||'overview';
-  var tabs=[['overview','Overview'],['parts','Parts'],['range','Range'],['maint','Maintenance']].map(function(t){return '<button class="tab'+(t[0]===tab?' on':'')+'" data-act="tab" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('');
+  var tabs=[['overview','Overview'],['parts','Parts'],['range','Range'],['progress','Progress'],['maint','Maintenance']].map(function(t){return '<button class="tab'+(t[0]===tab?' on':'')+'" data-act="tab" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('');
   var h=bar(f.name,{back:true,tabs:tabs,right:'<button class="ib" data-act="editFirearm" aria-label="Edit firearm">'+I.edit+'</button>'});
   h+='<main class="wrap">';
   if(tab==='overview') h+=tOverview(f);
   if(tab==='parts') h+=tParts(f);
   if(tab==='range') h+=tRange(f);
   if(tab==='maint') h+=tMaint(f);
+  if(tab==='progress') h+=tProgress(f);
   h+='</main>';
   if(tab==='range'||tab==='overview') h+='<button class="fab" data-act="newSession">'+I.plus+'Range session</button>';
   if(tab==='maint') h+='<button class="fab" data-act="newMaint">'+I.plus+'Maintenance</button>';
@@ -1286,6 +1416,7 @@ function tOverview(f){
   h+='<div class="row" style="margin-top:12px"><button class="btn" data-act="newMaint">'+I.wrench+'Log maintenance</button></div>';
   var rows=[['Type',typeLabel(f)],[calLabel(t),f.caliber],['Make',f.make],['Model',f.model],['Purchased / assembled',fmtDate(f.purchased)]];
   fieldsFor(t,s).forEach(function(x){rows.push([x[1],f[x[0]]])});
+  var pa2=prefOf(f); rows.push(['Preferred ammo',pa2?ammoLabel(pa2)+' ('+fmt(Math.max(0,ammoOnHand(pa2)))+' on hand)':'']);
   var cans=supsFor(f).map(function(x){return x.name}).join(', ');
   if(cans) rows.push(['Suppressor(s)',cans]);
   if(db.settings.showSerial) rows.push(['Serial number',f.serial]);
@@ -1386,6 +1517,12 @@ function vFirearmForm(){
     h+='<div class="grid2">'+[fl[i],fl[i+1]].map(function(x){return x?'<div><label for="f-'+x[0]+'">'+x[1]+'</label><input id="f-'+x[0]+'" name="'+x[0]+'" type="text" value="'+esc(v[x[0]])+'"></div>':'<div></div>'}).join('')+'</div>';
   }
   if(db.settings.showSerial) h+='<label for="f-serial">Serial number <span class="opt">optional</span></label><input id="f-serial" name="serial" type="text" value="'+esc(v.serial)+'"><div class="hint">For insurance or theft reports. Stays on this device, but is included in backup files. You can hide this field in Settings.</div>';
+  h+='</div><h2>Preferred Ammo</h2><div class="card">';
+  if(db.ammo.length){
+    var mineA=db.ammo.filter(function(a){return calMatch(a.caliber,v.caliber)}), othA=db.ammo.filter(function(a){return mineA.indexOf(a)<0});
+    var op=function(a){return '<option value="'+a.id+'"'+(v.prefAmmo===a.id?' selected':'')+'>'+esc(ammoLabel(a))+'</option>'};
+    h+='<label for="f-pref">The load this firearm likes best</label><select id="f-pref" name="prefAmmo"><option value="">None</option>'+(mineA.length?'<optgroup label="'+esc(v.caliber||'Matching')+'">'+mineA.map(op).join('')+'</optgroup>':'')+(othA.length?'<optgroup label="Other loads">'+othA.map(op).join('')+'</optgroup>':'')+'</select><div class="hint">Shows on the firearm and the ammo card, is picked first when you log a session, and is listed first in the pre-range ammo check. The Progress tab suggests one once you have enough groups.</div>';
+  } else h+='<p class="small muted" style="margin:0">Add your loads in the Ammo tab, then come back to pick the one this firearm shoots best.</p>';
   h+='</div><h2>Round Counts</h2><div class="card">'+
    '<label for="f-start">Rounds fired before this logbook</label><input id="f-start" name="startRounds" type="number" inputmode="numeric" min="0" value="'+esc(isSet(v.startRounds)?v.startRounds:'')+'" placeholder="0 for a brand-new firearm">'+
    '<div class="grid2"><div><label for="f-q">Quick clean every</label><input id="f-q" name="quickInterval" type="number" inputmode="numeric" min="1" value="'+esc(v.quickInterval||defs[0])+'"></div><div><label for="f-d">Deep clean every</label><input id="f-d" name="deepInterval" type="number" inputmode="numeric" min="1" value="'+esc(v.deepInterval||defs[1])+'"></div></div><div class="hint">Rounds. Suggested for '+esc(BL.TYPES[t].styles[s].toLowerCase()+' '+BL.TYPES[t].label.toLowerCase()+'s')+': quick clean every '+fmt(defs[0])+', deep clean every '+fmt(defs[1])+'.</div>'+
@@ -1787,7 +1924,7 @@ function vAmmo(){
   if(ammoRestrict(a).length) h+='<div class="alert warn" style="margin-top:12px">'+I.warn+'<span><b>Check your range\'s rules.</b> This load is marked '+esc(restrictTxt(a))+', which many ranges don\'t allow.</span></div>';
   if(a.corrosive) h+='<div class="alert warn" style="margin-top:12px">'+I.warn+'<span>Corrosive. Firearms that shoot it get a clean-today reminder.</span></div>';
   h+='<div class="row" style="margin-top:12px"><button class="btn primary" data-act="ammoBuy">'+I.plus+'Add stock</button><button class="btn" data-act="ammoSet">Set count</button></div>';
-  h+='<h2>Details</h2><button class="card kvbtn" data-act="editAmmo"><dl class="kv">'+kvRows([['Caliber',a.caliber],['Bullet',ammoSpec(a)],['Purpose',a.purpose],['Lot number',a.lot],['Case',a.ctype],['Corrosive',a.corrosive?'Yes':''],['Range restrictions',ammoRestrict(a).join(', ')],['Warn me under',a.lowAt!==''&&a.lowAt!==undefined?fmt(a.lowAt)+' rounds':'']])+'</dl></button>';
+  h+='<h2>Details</h2><button class="card kvbtn" data-act="editAmmo"><dl class="kv">'+kvRows([['Caliber',a.caliber],['Bullet',ammoSpec(a)],['Purpose',a.purpose],['Lot number',a.lot],['Preferred by',prefFor(a).map(function(f){return f.name}).join(', ')],['Case',a.ctype],['Corrosive',a.corrosive?'Yes':''],['Range restrictions',ammoRestrict(a).join(', ')],['Warn me under',a.lowAt!==''&&a.lowAt!==undefined?fmt(a.lowAt)+' rounds':'']])+'</dl></button>';
   if(a.notes) h+='<div class="card pad small" style="margin-top:10px;white-space:pre-wrap">'+esc(a.notes)+'</div>';
   var by=ammoFiredBy(a), ids=Object.keys(by).filter(function(id){return F(id)}).sort(function(x,y){return by[y]-by[x]});
   if(ids.length){
@@ -2032,6 +2169,8 @@ document.addEventListener('click',function(e){
     case 'editFirearm': pendingPhoto=undefined; go({name:'firearmForm',id:view.id}); break;
     case 'open': go({name:'firearm',id:el.dataset.id,tab:'overview'}); break;
     case 'tab': view.tab=el.dataset.tab; keepView(); render(true); break;
+    case 'progFilter': view[el.dataset.k]=view[el.dataset.k]===el.dataset.v?'':el.dataset.v; keepView(); var py=window.scrollY; render(); window.scrollTo(0,py); break;
+    case 'makePref': var pf3=F(view.id), pa=AM(el.dataset.aid); if(pf3&&pa){pf3.prefAmmo=pa.id;touch(pf3);save();render();toast(ammoName(pa)+' is now preferred');} break;
     case 'theme': uiSet('theme',el.dataset.t); applyTheme(el.dataset.t); render(); break;
     case 'allAttn': view.allAttn=true; keepView(); render(); break;
     case 'homeTab': view.tab=el.dataset.tab; uiSet('tab',view.tab); keepView(); render(true); window.scrollTo(0,0); break;
@@ -2098,6 +2237,7 @@ document.addEventListener('click',function(e){
     case 'deleteAmmo': var da=AM(view.aid); ask('Delete '+ammoLabel(da)+'?','This removes the load and its stock history. Range sessions keep their rounds, with the ammo name saved as text.','Delete',true).then(function(ok){if(!ok)return;
         tomb(da.id); db.ammoLog.forEach(function(x){if(x.ammoId===da.id)tomb(x.id)}); db.ammoLog=db.ammoLog.filter(function(x){return x.ammoId!==da.id});
         db.sessions.forEach(function(s){var ch=false;(s.ammoLines||[]).forEach(function(l){if(l.ammoId===da.id){l.name=ammoLabel(da);l.ammoId='';ch=true;}});if(s.groupAmmo===da.id){s.groupAmmo='';ch=true;}if(ch)touch(s);});
+        db.firearms.forEach(function(f){if(f.prefAmmo===da.id){f.prefAmmo='';touch(f);}});
         db.ammo=db.ammo.filter(function(x){return x.id!==da.id}); save(); view={name:'home',depth:0}; keepView(); render(true); toast('Load deleted');}); break;
     case 'mfStep': var mci=document.getElementById('mf-c-'+el.dataset.i); mci.value=Math.max(1,(n(mci.value)||1)+(+el.dataset.d)); break;
     case 'addAmmoLine': case 'rmAmmoLine': case 'addMalf': case 'rmMalf':
@@ -2164,6 +2304,7 @@ document.addEventListener('submit',function(e){
     var nf=f||{id:uid(),created:Date.now(),parts:partsFor(t,s).map(newPart),checklist:{}};
     nf.type=t; nf.style=s;
     ['name','caliber','purchased','make','model','serial'].concat(ALLFIELDS).forEach(function(x){if(x in d)nf[x]=d[x]||''});
+    if('prefAmmo' in d) nf.prefAmmo=AM(d.prefAmmo)?d.prefAmmo:'';
     nf.startRounds=isSet(d.startRounds)?n(d.startRounds):''; var iv=intervalsFor(t,s); nf.quickInterval=n(d.quickInterval)||iv[0]; nf.deepInterval=n(d.deepInterval)||iv[1];
     if(pendingPhoto!==undefined) nf.photo=pendingPhoto||'';
     touch(nf);
