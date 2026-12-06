@@ -470,6 +470,12 @@ main.wrap.hasbnav{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 .swatch.s0{background:var(--s0)}.swatch.s1{background:var(--s1)}.swatch.s2{background:var(--s2)}.swatch.s3{background:var(--s3)}.swatch.s4{background:var(--s4)}.swatch.s5{background:var(--s5)}
 .cmplist .hbar i{background:var(--olive)}
 .cmplist .s{white-space:normal;overflow:visible;text-overflow:clip}
+/* v1.14 batteries */
+.tbad{color:var(--bad);font-weight:600}
+.dicon{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:10px;background:var(--olive-soft);color:var(--accent);flex:none}
+.dicon svg{width:22px;height:22px}
+.devrow .s{white-space:normal;overflow:visible;text-overflow:clip}
+.devrow .s.tbad{color:var(--bad)}.devrow .s.twarn{color:var(--warn)}
 </style>
 </head>
 <body>
@@ -691,7 +697,20 @@ var DRILLS=[
   ['reload','Reload Drill',2,7,'One shot, reload, one shot. Measures your reload.'],
   ['custom','Other drill',0,0,'Your own drill. Give it a name so runs group together.']
 ];
-return {DRILLS:DRILLS,MALF_TYPES:MALF_TYPES,SQUIB_NOTE:SQUIB_NOTE,CALIBERS:CALIBERS,CASE_TYPES:CASE_TYPES,AMMO_RESTRICT:AMMO_RESTRICT,RANGE_NOTE:RANGE_NOTE,AMMO_BRANDS:AMMO_BRANDS,BULLET_TYPES:BULLET_TYPES,AMMO_PURPOSES:AMMO_PURPOSES,PHOTO_SLOTS:PHOTO_SLOTS,RENAMES:RENAMES,TYPES:TYPES,STYLE_BLURB:STYLE_BLURB,PARTS:PARTS,FIELDS:FIELDS,INTERVALS:INTERVALS,CL:CL,BAGTYPES:BAGTYPES,BAGROWS:BAGROWS,BAGSECS:BAGSECS,MEDNOTE:MEDNOTE,ESSENTIALS:ESSENTIALS,GEARLOCS:GEARLOCS,GEARKINDS:GEARKINDS,GEARROWS:GEARROWS,PLATE_LEVELS:PLATE_LEVELS,PLATE_MATERIALS:PLATE_MATERIALS,PLATE_CUTS:PLATE_CUTS,POUCH_NAMES:POUCH_NAMES,PLATE_NOTE:PLATE_NOTE};
+/* v1.14 batteries: [key, name, suggested months between swaps, usual battery] */
+var DEVICE_KINDS=[
+  ['dot','Red Dot or Holographic',12,'CR2032'],
+  ['scope','Illuminated Scope',12,'CR2032'],
+  ['light','Weapon Light',6,'CR123A'],
+  ['laser','Laser',6,''],
+  ['ears','Electronic Ear Protection',6,'AAA'],
+  ['nv','Night Vision or Thermal',6,'CR123A'],
+  ['timer','Shot Timer',12,'AAA'],
+  ['other','Other',12,'']
+];
+var BATTERIES=['CR2032','CR2025','CR2016','CR1632','CR1/3N','CR123A','CR2','AA','AAA','9V','LR44 / SR44','18650','16340 / RCR123A','Built-in rechargeable'];
+var BATTERY_NOTE='Swapping on a schedule beats finding out at the range. Many shooters change red dot batteries once a year on a date they\'ll remember. Keep a spare in your range bag.';
+return {DEVICE_KINDS:DEVICE_KINDS,BATTERIES:BATTERIES,BATTERY_NOTE:BATTERY_NOTE,DRILLS:DRILLS,MALF_TYPES:MALF_TYPES,SQUIB_NOTE:SQUIB_NOTE,CALIBERS:CALIBERS,CASE_TYPES:CASE_TYPES,AMMO_RESTRICT:AMMO_RESTRICT,RANGE_NOTE:RANGE_NOTE,AMMO_BRANDS:AMMO_BRANDS,BULLET_TYPES:BULLET_TYPES,AMMO_PURPOSES:AMMO_PURPOSES,PHOTO_SLOTS:PHOTO_SLOTS,RENAMES:RENAMES,TYPES:TYPES,STYLE_BLURB:STYLE_BLURB,PARTS:PARTS,FIELDS:FIELDS,INTERVALS:INTERVALS,CL:CL,BAGTYPES:BAGTYPES,BAGROWS:BAGROWS,BAGSECS:BAGSECS,MEDNOTE:MEDNOTE,ESSENTIALS:ESSENTIALS,GEARLOCS:GEARLOCS,GEARKINDS:GEARKINDS,GEARROWS:GEARROWS,PLATE_LEVELS:PLATE_LEVELS,PLATE_MATERIALS:PLATE_MATERIALS,PLATE_CUTS:PLATE_CUTS,POUCH_NAMES:POUCH_NAMES,PLATE_NOTE:PLATE_NOTE};
 })();
 
 /* Blammer Logbook silhouette icons (original drawings). var(--tile) = background of the tile they sit on. */
@@ -718,11 +737,12 @@ var BL_ICONS={
 (function(){
 'use strict';
 var PREVIEW=!!window.BLAMMER_PREVIEW;
-var KEY=PREVIEW?'blammer-logbook-preview-v113b':'blammer-logbook-v1';
-var VERSION='1.13.1';
+var KEY=PREVIEW?'blammer-logbook-preview-v114':'blammer-logbook-v1';
+var VERSION='1.14';
 
 /* ---------- icons ---------- */
 var I={
+ battery:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/></svg>',
  timer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="8"/><path d="M12 14V10M9 2h6M12 2v4M19 7l1.5-1.5"/></svg>',
  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
@@ -765,11 +785,11 @@ applyTheme(uiGet('theme'));
 
 /* ---------- storage ---------- */
 var db=blank(), ready=false;
-function blank(){return {version:1,firearms:[],sessions:[],maintenance:[],bags:[],suppressors:[],supMaint:[],ammo:[],ammoLog:[],trip:{checks:{},bags:[]},settings:{showSerial:true},lastBackup:null}}
+function blank(){return {version:1,firearms:[],sessions:[],maintenance:[],bags:[],suppressors:[],supMaint:[],ammo:[],ammoLog:[],devices:[],trip:{checks:{},bags:[]},settings:{showSerial:true},lastBackup:null}}
 function fix(d){
   d.sessions=d.sessions||[];d.maintenance=d.maintenance||[];d.bags=d.bags||[];d.suppressors=d.suppressors||[];d.supMaint=d.supMaint||[];
   d.suppressors.forEach(function(x){x.firearms=x.firearms||[]});
-  d.ammo=d.ammo||[];d.ammoLog=d.ammoLog||[];d.ammo.forEach(function(a){if(!Array.isArray(a.photos))a.photos=['',''];});
+  d.ammo=d.ammo||[];d.ammoLog=d.ammoLog||[];d.devices=d.devices||[];d.devices.forEach(function(x){x.history=Array.isArray(x.history)?x.history:[]});d.ammo.forEach(function(a){if(!Array.isArray(a.photos))a.photos=['',''];});
   d.bags.forEach(function(b){(b.rows||[]).forEach(function(r){var nl=BL.RENAMES[r.label],ns=BL.RENAMES[r.sec];if(nl)r.label=nl;if(ns)r.sec=ns;})});
   d.trip=d.trip||{checks:{},bags:[]};d.trip.checks=d.trip.checks||{};d.trip.bags=d.trip.bags||[];
   d.settings=d.settings||{};if(d.settings.showSerial===undefined)d.settings.showSerial=true;
@@ -780,7 +800,7 @@ function fix(d){
    referenced from records as 'ph:<id>'; PHOTOS holds them in memory as data URLs. Backups still
    carry photos inline as data URLs. localStorage is only read once to migrate older data, and is
    the fallback if IndexedDB is unavailable. */
-var IDBNAME=PREVIEW?'blammer-logbook-preview-v113b':'blammer-logbook';
+var IDBNAME=PREVIEW?'blammer-logbook-preview-v114':'blammer-logbook';
 var idb=null, storeMode='local', PHOTOS={};
 function loadLocal(){
   try{var s=localStorage.getItem(KEY); if(s){var d=JSON.parse(s); if(d&&Array.isArray(d.firearms))return fix(d);}}catch(e){}
@@ -806,7 +826,7 @@ function idbOpenRetry(){
   });
 }
 /* safety copy: the logbook without photos, mirrored to localStorage after every save */
-var SAFEKEY=PREVIEW?'blammer-logbook-preview-v113b-safety':'blammer-logbook-safety', safeAt=0, restoredFromSafety=false;
+var SAFEKEY=PREVIEW?'blammer-logbook-preview-v114-safety':'blammer-logbook-safety', safeAt=0, restoredFromSafety=false;
 function writeSafety(snap){try{localStorage.setItem(SAFEKEY,JSON.stringify({t:Date.now(),db:snap}));safeAt=Date.now();}catch(e){}}
 function readSafety(){try{var o=JSON.parse(localStorage.getItem(SAFEKEY)||'null');if(o&&o.db){var d=JSON.parse(o.db);if(d&&Array.isArray(d.firearms))return {t:o.t,db:d};}}catch(e){}return null}
 function idbTx(stores,mode,work){
@@ -1150,6 +1170,7 @@ function attentionItems(){
     if(r.ammo) out.push({lv:r.issue.lv,title:r.label,txt:'Ammo running low: '+r.issue.txt,act:'openAmmo',attr:'data-aid="'+r.ammo.id+'"'});
     else {(byBag[r.bag.id]=byBag[r.bag.id]||[]).push(r);}
   });
+  devAlerts().forEach(function(x){out.push({lv:x.st.lv,title:x.d.name,txt:devStatusTxt(x.d),act:'openDevice',attr:'data-did="'+x.d.id+'"'})});
   Object.keys(byBag).forEach(function(bid){var rs=byBag[bid],b=B(bid);out.push({lv:rs.some(function(r){return r.issue.lv==='bad'})?'bad':'warn',title:b.name,txt:'Restock: '+rs.map(function(r){return r.label}).join(', '),act:'openBag',attr:'data-bid="'+bid+'"'})});
   out.sort(function(a,b){return (a.lv==='bad'?0:1)-(b.lv==='bad'?0:1)});
   return out;
@@ -1180,7 +1201,7 @@ var BACKUP_EVERY=5, BACKUP_DAYS=14;
 function backupState(){
   var lb=db.lastBackup||0, now=Date.now();
   var changes=db.sessions.concat(db.maintenance,db.supMaint).filter(function(x){return (x.created||0)>lb}).length;
-  var edited=['firearms','sessions','maintenance','suppressors','supMaint','ammo','ammoLog','bags'].some(function(key){return (db[key]||[]).some(function(x){return (x.updated||x.created||0)>lb})});
+  var edited=['firearms','sessions','maintenance','suppressors','supMaint','ammo','ammoLog','bags','devices'].some(function(key){return (db[key]||[]).some(function(x){return (x.updated||x.created||0)>lb})});
   var days=lb?Math.floor((now-lb)/864e5):null;
   var oldest=db.firearms.reduce(function(a,f){return Math.min(a,f.created||now)},now);
   var due=!!db.firearms.length&&(changes>=BACKUP_EVERY||(lb?(days>=BACKUP_DAYS&&edited):(now-oldest)>7*864e5));
@@ -1425,6 +1446,8 @@ function reportSheet(f,o){
     var al=alertsFor(f);
     h+='<section><h2>Status</h2>'+(al.length?'<ul class="rpt-alerts">'+al.map(function(a){return '<li class="'+a.lv+'">'+esc(a.txt)+'</li>'}).join('')+'</ul>':'<p>Nothing due. Cleanings, parts and inspections are within their intervals.</p>')+'</section>';
   }
+  var rds=devicesFor(f);
+  if(o.status&&rds.length) h+='<section><h2>Batteries</h2>'+rTable(['Item','Battery','Last changed','Next due'],rds.map(function(d){var st=devStatus(d);return [d.name,devBattLbl(d),devLast(d)?fmtDate(devLast(d)):'',st.due?fmtDate(st.due)+(st.lv==='bad'?' (overdue)':st.lv==='warn'?' (soon)':''):'']}))+'</section>';
   if(o.parts&&(f.parts||[]).length){
     h+='<section><h2>Parts</h2>'+rTable(['Part','Make / model','Installed','Rounds','Rated life','Left','Next inspection'],(f.parts||[]).map(function(p){var lim=n(p.ratedLife),u=partUsed(f,p),due=inspDue(f,p);return [p.name,[p.make,p.model].filter(Boolean).join(' '),fmtDate(p.installed),u,lim?lim:'',lim?Math.max(0,lim-u):'',due?fmtDate(due):'']}))+'</section>';
   }
@@ -1463,7 +1486,7 @@ function printReport(){
 }
 
 /* spreadsheet (CSV) export */
-var CSV_KINDS=[['sessions','Range sessions','Every session with ammo, rounds, distance, group, MOA and malfunctions'],['maint','Maintenance','Firearm and suppressor cleanings and service'],['parts','Parts','Each tracked part with rounds, rated life and inspections'],['ammo','Ammo inventory','Each load with stock, cost per round and range-rule flags'],['drills','Timed drills','Every shot timer run with first shot, splits, total and hits'],['ammolog','Ammo purchases','Every purchase and count change'],['firearms','Firearms','One row per firearm with round counts and profile']];
+var CSV_KINDS=[['sessions','Range sessions','Every session with ammo, rounds, distance, group, MOA and malfunctions'],['maint','Maintenance','Firearm and suppressor cleanings and service'],['parts','Parts','Each tracked part with rounds, rated life and inspections'],['ammo','Ammo inventory','Each load with stock, cost per round and range-rule flags'],['drills','Timed drills','Every shot timer run with first shot, splits, total and hits'],['ammolog','Ammo purchases','Every purchase and count change'],['batteries','Batteries','Each battery item with its type, last change and next due date'],['firearms','Firearms','One row per firearm with round counts and profile']];
 function csvCell(v){
   if(v===null||v===undefined) return '';
   if(typeof v==='number') return isFinite(v)?String(v):'';
@@ -1479,6 +1502,8 @@ function csvTable(kind,fid){
     rows:db.sessions.filter(fsel).slice().sort(byDateDesc).reverse().map(function(s){var d=sessDist(s),g=sessGroup(s),a=angular(d,g),ga=AM(groupLoad(s));return [s.date||'',s.time||'',fname(s.firearmId),n(s.rounds),ammoSummary(s),SP(s.supId)?SP(s.supId).name:'',d?d.v:'',d?d.u:'',g?g.v:'',g?g.u:'',s.shots?n(s.shots):'',a?num2(a.moa):'',a?num2(a.mil):'',ga&&a?ammoLabel(ga):'',malfCount(s),malfText(s)||s.malfunctions||'',s.optics||'',s.zero||'',s.notes||'']})};
   if(kind==='drills') return {head:['Date','Firearm','Drill','Distance','Distance unit','Shot times','First shot (s)','Total time (s)','Average split (s)','Splits','Hits','Out of','Hit %','Points','Hit factor','Par (s)','Made par'],
     rows:allRuns(function(r){return !fid||r.f.id===fid}).map(function(r){var c=r.c,d=r.d;return [r.s.date||'',r.f.name,r.name,isSet(d.dist)?d.dist:'',isSet(d.dist)&&d.dist!==''?(d.du==='m'?'m':'yd'):'',(d.times||[]).join(' '),num2(c.first),num2(c.total),c.avgSplit!==null?num2(c.avgSplit):'',c.splits.join(' '),c.hits!==null?c.hits:'',c.of||'',c.hitPct!==null?c.hitPct:'',+d.pts>0?+d.pts:'',c.hf?num2(c.hf):'',c.par||'',c.madePar===null?'':(c.madePar?'Yes':'No')]})};
+  if(kind==='batteries') return {head:['Name','Type','Battery','How many','Where it lives','Last changed or charged','Remind every (months)','Next due','Status','History','Notes'],
+    rows:db.devices.filter(function(d){return !fid||d.firearmId===fid}).map(function(d){var st=devStatus(d);return [d.name,DK(d.kind)[1],d.battery||'',n(d.qty)||1,devWhere(d),devLast(d),n(d.everyMonths)||'',st.due,st.lv==='bad'?'Overdue':st.lv==='warn'?'Due soon':st.due?'OK':'',(d.history||[]).slice().sort().join('; '),d.notes||'']})};
   if(kind==='maint'){
     var rows=db.maintenance.filter(fsel).map(function(m){var f=F(m.firearmId);return [m.date||'','Firearm',fname(m.firearmId),maintType(m),f?roundsUpTo(f,k(m.date,m.created)):'',m.partsReplaced||'',m.products||'',m.notes||'',k(m.date,m.created)]});
     if(!fid) db.supMaint.forEach(function(m){var x=SP(m.supId);rows.push([m.date||'','Suppressor',x?x.name:'',m.cleaned?'Cleaned':'Service','',m.partsReplaced||'',m.products||'',m.notes||'',k(m.date,m.created)])});
@@ -1694,6 +1719,94 @@ function vCompare(){
   return h+'</main>';
 }
 function compareReady(){var ids=uniq(allRuns(),function(r){return r.f.id});return ids.length>=2}
+/* ---------- batteries (v1.14) ---------- */
+function DK(k2){for(var i=0;i<BL.DEVICE_KINDS.length;i++)if(BL.DEVICE_KINDS[i][0]===k2)return BL.DEVICE_KINDS[i];return BL.DEVICE_KINDS[BL.DEVICE_KINDS.length-1]}
+function DV(id){for(var i=0;i<db.devices.length;i++)if(db.devices[i].id===id)return db.devices[i];return null}
+function isRechargeable(d){return /recharge/i.test(d.battery||'')}
+function devLast(d){var h=(d.history||[]).slice().sort();return h.length?h[h.length-1]:''}
+function devDue(d){var m=n(d.everyMonths),l=devLast(d);return m&&l?addMonths(l,m):''}
+function daysTo(ds){var p=ds.split('-');return Math.round((new Date(+p[0],+p[1]-1,+p[2])-new Date(new Date().getFullYear(),new Date().getMonth(),new Date().getDate()))/864e5)}
+var DEV_WARN_DAYS=21;
+function devStatus(d){
+  var due=devDue(d);
+  if(!due) return {lv:'ok',due:'',days:null};
+  var dd=daysTo(due);
+  return {lv:dd<=0?'bad':dd<=DEV_WARN_DAYS?'warn':'ok',due:due,days:dd};
+}
+function devVerb(d){return isRechargeable(d)?'Charge':'Battery swap'}
+function devStatusTxt(d){
+  var st=devStatus(d), v=devVerb(d);
+  if(!devLast(d)) return 'Add the date you last '+(isRechargeable(d)?'charged it':'changed the battery')+' to get reminders.';
+  if(!st.due) return 'Last '+(isRechargeable(d)?'charged':'changed')+' '+fmtDate(devLast(d))+'.';
+  if(st.days<0) return v+' overdue by '+(-st.days)+' day'+(st.days===-1?'':'s')+' (due '+fmtDate(st.due)+').';
+  if(st.days===0) return v+' due today.';
+  return v+' due in '+st.days+' day'+(st.days===1?'':'s')+' ('+fmtDate(st.due)+').';
+}
+function devWhere(d){var f=d.firearmId?F(d.firearmId):null, b=d.bagId?B(d.bagId):null;return f?f.name:b?b.name:''}
+function devBattLbl(d){return d.battery?(n(d.qty)>1?n(d.qty)+' × ':'')+d.battery:''}
+function devicesFor(f){return db.devices.filter(function(d){return d.firearmId===f.id})}
+function devAlerts(){return db.devices.map(function(d){return {d:d,st:devStatus(d)}}).filter(function(x){return x.st.lv!=='ok'})}
+function devRow(d,act){
+  var st=devStatus(d), sub=[DK(d.kind)[1],devBattLbl(d),act?'':devWhere(d)].filter(Boolean).join(' · ');
+  return '<button class="item devrow" data-act="openDevice" data-did="'+d.id+'"><span class="dicon">'+I.battery+'</span><div class="grow"><div class="t">'+esc(d.name)+'</div><div class="s">'+esc(sub)+'</div><div class="s'+(st.lv==='bad'?' tbad':st.lv==='warn'?' twarn':'')+'">'+esc(devStatusTxt(d))+'</div></div>'+I.chev+'</button>';
+}
+/* what to buy: batteries for anything due within 30 days */
+function batteriesToBuy(){
+  var need={};
+  db.devices.forEach(function(d){var st=devStatus(d);if(!d.battery||isRechargeable(d)||!st.due||st.days>30)return;need[d.battery]=(need[d.battery]||0)+(n(d.qty)||1)});
+  return Object.keys(need).sort().map(function(b){return need[b]+' × '+b});
+}
+function hBatteries(){
+  var h='<h2>Batteries</h2>';
+  if(!db.devices.length) return h+'<div class="card pad small muted">Track batteries in optics, lights, lasers and electronic ear protection, and get a reminder before one dies at the range.</div><button class="btn block addbtn" data-act="newDevice">'+I.plus+'Add battery item</button>';
+  var buy=batteriesToBuy();
+  if(buy.length) h+='<div class="alert warn">'+I.warn+'<span><b>Batteries to have on hand:</b> '+esc(buy.join(', '))+'</span></div>';
+  var list=db.devices.slice().sort(function(a,b){var sa=devStatus(a),sb=devStatus(b),r={bad:0,warn:1,ok:2};return r[sa.lv]-r[sb.lv]||((sa.due||'9')<(sb.due||'9')?-1:1)});
+  h+='<div class="list">'+list.map(function(d){return devRow(d)}).join('')+'</div>';
+  return h+'<button class="btn block addbtn" data-act="newDevice">'+I.plus+'Add battery item</button>';
+}
+function devCardFor(f){
+  var ds=devicesFor(f);
+  var h='<h2>Batteries</h2>';
+  if(!ds.length) return h+'<button class="btn block" data-act="newDevice" data-fid="'+f.id+'">'+I.plus+'Add an optic, light or laser battery</button>';
+  return h+'<div class="list">'+ds.map(function(d){return devRow(d,true)}).join('')+'</div><button class="btn link" data-act="newDevice" data-fid="'+f.id+'" style="margin-top:6px">'+I.plus+'Add another</button>';
+}
+function vDevice(){
+  var d=DV(view.did); if(!d){view={name:'home',depth:0};return vHome();}
+  var st=devStatus(d), K=DK(d.kind);
+  var h=bar(d.name,{back:true,right:'<button class="ib" data-act="editDevice" aria-label="Edit">'+I.edit+'</button>'});
+  h+='<main class="wrap">';
+  h+='<div class="alert '+(st.lv==='bad'?'bad':st.lv==='warn'?'warn':'ok')+'" style="margin-top:14px">'+(st.lv==='ok'?I.ok:I.warn)+'<span>'+esc(devStatusTxt(d))+'</span></div>';
+  h+='<button class="btn primary block" data-act="devReplaced" style="margin-top:12px">'+I.battery+(isRechargeable(d)?'Charged it today':'Changed the battery today')+'</button>';
+  var rows=[['Type',K[1]],['Battery',devBattLbl(d)||'Not set'],['Where it lives',devWhere(d)||'Not attached to anything'],['Last '+(isRechargeable(d)?'charged':'changed'),devLast(d)?fmtDate(devLast(d)):'Not logged'],[(isRechargeable(d)?'Charge':'Change')+' every',n(d.everyMonths)?n(d.everyMonths)+' month'+(n(d.everyMonths)===1?'':'s'):'No reminder'],['Next due',st.due?fmtDate(st.due):''],['Notes',d.notes]].filter(function(x){return x[1]});
+  h+='<h2>Details</h2><div class="card"><dl class="kv">'+rows.map(function(x){return '<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd>'}).join('')+'</dl></div>';
+  var hist=(d.history||[]).slice().sort().reverse();
+  h+='<h2>History</h2>';
+  h+=hist.length?'<div class="list">'+hist.map(function(x){return '<div class="item"><div class="grow"><div class="t">'+fmtDate(x)+'</div><div class="s">'+(isRechargeable(d)?'Charged':'Battery changed')+'</div></div><button class="btn link" data-act="devUndo" data-date="'+x+'" aria-label="Remove '+fmtDate(x)+'">Remove</button></div>'}).join('')+'</div>':'<div class="card pad small muted">No changes logged yet.</div>';
+  h+='<p class="small muted">'+esc(BL.BATTERY_NOTE)+'</p>';
+  return h+'</main>';
+}
+function vDeviceForm(){
+  var d=view.did?DV(view.did):null, v=Object.assign({},d||{kind:'dot',qty:1,firearmId:view.fid||'',everyMonths:DK('dot')[2],battery:DK('dot')[3]},view.draft||{});
+  var K=DK(v.kind);
+  var h=bar(d?'Edit Battery Item':'New Battery Item',{back:true});
+  h+='<main class="wrap"><form data-form="device" autocomplete="off"><div class="card">';
+  h+='<label for="dv-kind">Type</label><select id="dv-kind" name="kind" data-dk="1">'+BL.DEVICE_KINDS.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===K[0]?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select>';
+  h+='<label for="dv-name">Name</label><input id="dv-name" name="name" type="text" required value="'+esc(v.name)+'" placeholder="'+esc(K[0]==='ears'?'e.g., Range Muffs':K[0]==='light'?'e.g., Weapon Light':'e.g., Red Dot')+'">';
+  var fs=db.firearms, bs=db.bags;
+  h+='<label for="dv-where">Where it lives</label><select id="dv-where" name="where"><option value="">Not attached to anything</option>'+
+    (fs.length?'<optgroup label="Firearms">'+fs.map(function(f){return '<option value="f:'+f.id+'"'+(v.firearmId===f.id?' selected':'')+'>'+esc(f.name)+'</option>'}).join('')+'</optgroup>':'')+
+    (bs.length?'<optgroup label="Gear">'+bs.map(function(b){return '<option value="b:'+b.id+'"'+(v.bagId===b.id?' selected':'')+'>'+esc(b.name)+'</option>'}).join('')+'</optgroup>':'')+'</select>';
+  h+='<div class="grid2"><div><label for="dv-batt">Battery</label><input id="dv-batt" name="battery" type="text" list="battList" value="'+esc(v.battery)+'" placeholder="e.g., CR2032"></div><div><label for="dv-qty">How many</label><input id="dv-qty" name="qty" type="number" inputmode="numeric" min="1" value="'+esc(v.qty||1)+'"></div></div>';
+  h+='<datalist id="battList">'+BL.BATTERIES.map(function(x){return '<option value="'+esc(x)+'">'}).join('')+'</datalist>';
+  h+='<div class="hint">Check the manual or the old battery if you\'re not sure. Pick "Built-in rechargeable" for things you charge.</div>';
+  h+='<div class="grid2"><div><label for="dv-last">Last changed or charged</label><input id="dv-last" name="last" type="date" value="'+esc(v.last!==undefined?v.last:(d?devLast(d):''))+'"></div><div><label for="dv-every">Remind every (months)</label><input id="dv-every" name="everyMonths" type="number" inputmode="numeric" min="0" value="'+esc(v.everyMonths)+'"></div></div>';
+  h+='<div class="hint">Suggested for this type: every '+K[2]+' months. Leave blank or 0 for no reminder.</div>';
+  h+='<label for="dv-notes">Notes <span class="opt">optional</span></label><textarea id="dv-notes" name="notes" rows="2">'+esc(v.notes)+'</textarea>';
+  h+='</div><div class="formactions"><button type="button" class="btn" data-act="back">Cancel</button><button class="btn primary">'+(d?'Save':'Add')+'</button></div></form>';
+  if(d) h+='<button type="button" class="btn danger block" style="margin-top:22px" data-act="deleteDevice">Delete this item</button>';
+  return h+'</main>';
+}
 /* ---------- trip essentials ---------- */
 function tripFirearms(){
   var ids=[];
@@ -1801,6 +1914,8 @@ function render(scroll){
       case 'report': h=vReport();break;
       case 'csv': h=vCsv();break;
       case 'compare': h=vCompare();break;
+      case 'device': h=vDevice();break;
+      case 'deviceForm': h=vDeviceForm();break;
       default: h=vHome();
     }
   }catch(e){console.error(e);view={name:'home',depth:0};h=vHome();}
@@ -1881,6 +1996,7 @@ function hGear(){
     h+='<button class="card fcard" data-act="openBag" data-bid="'+b.id+'">'+photoEl(b.photo,'thumb',bagIcon(b))+'<div class="grow" style="flex:1;min-width:0"><div class="name">'+esc(b.name)+'</div><div class="small muted">'+esc(bagLabel(b))+'</div>'+(gear?'<div class="small muted ell">'+esc(gearSummary(b))+'</div>':'')+'<div style="display:flex;gap:8px;align-items:center;margin-top:6px">'+stat+(iss?'<span class="pill warn">Restock '+iss+'</span>':'')+'</div></div>'+I.chev+'</button>';
   });
   h+='<button class="btn primary block addbtn" data-act="newBag">'+I.plus+'Add gear</button>';
+  h+=hBatteries();
   return h;
 }
 
@@ -1916,6 +2032,7 @@ function tOverview(f){
   if(!al.length) h+='<div class="alert ok">'+I.ok+'<span>'+(f.rental?'Rented or borrowed, so cleaning, parts and inspection reminders are off. Edit the firearm to change that.':'Nothing due. Cleanings, parts and inspections are within their intervals.')+'</span></div>';
   al.forEach(function(a){h+='<div class="alert '+a.lv+'">'+I.warn+'<span>'+esc(a.txt)+'</span></div>'});
   h+='<div class="row" style="margin-top:12px"><button class="btn" data-act="newMaint">'+I.wrench+'Log maintenance</button><button class="btn" data-act="report">'+I.list+'Firearm report</button></div>';
+  h+=devCardFor(f);
   var rows=[['Type',typeLabel(f)],[calLabel(t),f.caliber],['Make',f.make],['Model',f.model],['Purchased / assembled',fmtDate(f.purchased)]];
   if(f.rental) rows.splice(1,0,['Ownership','Rented or borrowed']);
   fieldsFor(t,s).forEach(function(x){rows.push([x[1],f[x[0]]])});
@@ -2631,7 +2748,7 @@ function vSettings(){
   h+='<div class="card pad"><b>Your data stays on this device.</b><p class="small muted" style="margin:6px 0 0">Nothing is uploaded anywhere. That also means clearing your browser data or losing the device erases it, so save a backup file now and then and keep a copy somewhere safe.</p></div>';
   var th=uiGet('theme')||'system';
   h+='<h2>Appearance</h2><div class="card pad"><div class="seg wide theme-seg">'+[['system','System'],['light','Light'],['dark','Dark']].map(function(x){return '<button type="button" class="'+(th===x[0]?'on':'')+'" data-act="theme" data-t="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><p class="small muted" style="margin:8px 0 0">System follows your phone\'s light or dark mode. This setting is saved on this device only.</p></div>';
-  h+='<h2>On This Device</h2><div class="card"><dl class="kv"><dt>Firearms</dt><dd class="num">'+count+'</dd><dt>Range sessions</dt><dd class="num">'+ss+'</dd><dt>Maintenance entries</dt><dd class="num">'+ms+'</dd><dt>Suppressors</dt><dd class="num">'+db.suppressors.length+'</dd><dt>Ammo loads</dt><dd class="num">'+db.ammo.length+'</dd><dt>Range gear</dt><dd class="num">'+db.bags.length+'</dd><dt>Last backup</dt><dd>'+(db.lastBackup?fmtDate(localDate(new Date(db.lastBackup))):'<span class="muted">Never</span>')+'</dd></dl></div>';
+  h+='<h2>On This Device</h2><div class="card"><dl class="kv"><dt>Firearms</dt><dd class="num">'+count+'</dd><dt>Range sessions</dt><dd class="num">'+ss+'</dd><dt>Maintenance entries</dt><dd class="num">'+ms+'</dd><dt>Suppressors</dt><dd class="num">'+db.suppressors.length+'</dd><dt>Ammo loads</dt><dd class="num">'+db.ammo.length+'</dd><dt>Battery items</dt><dd class="num">'+db.devices.length+'</dd><dt>Range gear</dt><dd class="num">'+db.bags.length+'</dd><dt>Last backup</dt><dd>'+(db.lastBackup?fmtDate(localDate(new Date(db.lastBackup))):'<span class="muted">Never</span>')+'</dd></dl></div>';
   h+='<h2>Storage</h2><div class="card pad small" id="storeInfo">'+(storeMode==='idb'?'Checking storage\u2026':'<b>Limited storage.</b> This browser only allows about 5 MB here, roughly 25 photos. Save backups often.')+'</div>';
   h+='<h2>Backup File</h2><div class="row"><button class="btn primary" data-act="export">Save backup</button><label class="btn" for="importFile" style="margin:0;color:var(--text)">Restore backup</label></div><input type="file" id="importFile" accept="application/json,.json" hidden>';
   if(PREVIEW) h+='<p class="small muted">Saving files is blocked in this preview. It works in the installed app.</p>';
@@ -2713,7 +2830,7 @@ document.addEventListener('click',function(e){
     case 'clstep': var to=+el.dataset.to; f.checklist.step=to; touch(f); save(); view.step=to; keepView(); render(true); break;
     case 'clfinish': if(!f.checklist.completedAt){f.checklist.completedAt=today();f.checklist.step=0;touch(f);save();toast('Checklist complete');} go({name:'firearm',id:f.id,tab:'overview'},true); break;
     case 'fast': var st=f.checklist.fasteners[el.dataset.k]=f.checklist.fasteners[el.dataset.k]||{}; st[el.dataset.f]=st[el.dataset.f]===el.dataset.v?'':el.dataset.v; touch(f); save(); render(); break;
-    case 'deleteFirearm': ask('Delete '+f.name+'?','This removes the firearm and all of its range sessions, maintenance and parts.'+(hasSuppressed(f)?' Its suppressed rounds will also come off your suppressor\'s count.':'')+' It can\'t be undone.','Delete',true).then(function(ok){if(!ok)return;tomb(f.id);sessionsOf(f.id).forEach(function(s){sessLines(s).forEach(function(l){if(AM(l.ammoId)&&n(l.rounds)){var e={id:uid(),ammoId:l.ammoId,kind:'fired',date:s.date,qty:-n(l.rounds),notes:'Fired in '+f.name+' (firearm deleted)',created:Date.now()};touch(e);db.ammoLog.push(e);}})});db.sessions.concat(db.maintenance).forEach(function(x){if(x.firearmId===f.id)tomb(x.id)});db.firearms=db.firearms.filter(function(x){return x.id!==f.id});db.sessions=db.sessions.filter(function(x){return x.firearmId!==f.id});db.maintenance=db.maintenance.filter(function(x){return x.firearmId!==f.id});db.bags.concat(db.suppressors).forEach(function(b){if((b.firearms||[]).indexOf(f.id)>-1){b.firearms=b.firearms.filter(function(x){return x!==f.id});touch(b);}});save();view={name:'home',depth:0};keepView();render(true);toast('Firearm deleted')}); break;
+    case 'deleteFirearm': ask('Delete '+f.name+'?','This removes the firearm and all of its range sessions, maintenance and parts.'+(hasSuppressed(f)?' Its suppressed rounds will also come off your suppressor\'s count.':'')+' It can\'t be undone.','Delete',true).then(function(ok){if(!ok)return;tomb(f.id);db.devices.forEach(function(x){if(x.firearmId===f.id){x.firearmId='';touch(x);}});sessionsOf(f.id).forEach(function(s){sessLines(s).forEach(function(l){if(AM(l.ammoId)&&n(l.rounds)){var e={id:uid(),ammoId:l.ammoId,kind:'fired',date:s.date,qty:-n(l.rounds),notes:'Fired in '+f.name+' (firearm deleted)',created:Date.now()};touch(e);db.ammoLog.push(e);}})});db.sessions.concat(db.maintenance).forEach(function(x){if(x.firearmId===f.id)tomb(x.id)});db.firearms=db.firearms.filter(function(x){return x.id!==f.id});db.sessions=db.sessions.filter(function(x){return x.firearmId!==f.id});db.maintenance=db.maintenance.filter(function(x){return x.firearmId!==f.id});db.bags.concat(db.suppressors).forEach(function(b){if((b.firearms||[]).indexOf(f.id)>-1){b.firearms=b.firearms.filter(function(x){return x!==f.id});touch(b);}});save();view={name:'home',depth:0};keepView();render(true);toast('Firearm deleted')}); break;
     case 'deleteSession': ask('Delete this session?','Its rounds will be removed from every count.','Delete',true).then(function(ok){if(!ok)return;tomb(view.sid);db.sessions=db.sessions.filter(function(x){return x.id!==view.sid});save();back();toast('Session deleted')}); break;
     case 'deleteMaint': ask('Delete this entry?','Cleaning reminders will count from the previous cleaning.','Delete',true).then(function(ok){if(!ok)return;tomb(view.mid);db.maintenance=db.maintenance.filter(function(x){return x.id!==view.mid});save();back();toast('Entry deleted')}); break;
     case 'deletePart': ask('Remove this part?','It will no longer be tracked.','Remove',true).then(function(ok){if(!ok)return;f.parts=f.parts.filter(function(x){return x.id!==view.pid});touch(f);save();back();toast('Part removed')}); break;
@@ -2726,7 +2843,7 @@ document.addEventListener('click',function(e){
     case 'editBag': var eb=B(view.bid); pendingPhoto=undefined; pickedBagFirearms=(eb.firearms||[]).slice(); go({name:'bagForm',bid:view.bid}); break;
     case 'bagType': var bd=readForm(el.closest('form')); bd.type=el.dataset.t; bd.blank=!!bd.blank; view.draft=bd; keepView(); render(); break;
     case 'bagFirearm': var bi=pickedBagFirearms.indexOf(el.dataset.id); if(bi>-1)pickedBagFirearms.splice(bi,1);else pickedBagFirearms.push(el.dataset.id); el.classList.toggle('on'); break;
-    case 'deleteBag': var db1=B(view.bid); ask('Delete '+db1.name+'?','This removes it and its item list. Your firearms aren\'t affected.','Delete',true).then(function(ok){if(!ok)return;tomb(db1.id);db.bags=db.bags.filter(function(x){return x.id!==db1.id});db.trip.bags=db.trip.bags.filter(function(x){return x!==db1.id});save();view={name:'home',depth:0};keepView();render(true);toast('Bag deleted')}); break;
+    case 'deleteBag': var db1=B(view.bid); ask('Delete '+db1.name+'?','This removes it and its item list. Your firearms aren\'t affected.','Delete',true).then(function(ok){if(!ok)return;tomb(db1.id);db.devices.forEach(function(x){if(x.bagId===db1.id){x.bagId='';touch(x);}});db.bags=db.bags.filter(function(x){return x.id!==db1.id});db.trip.bags=db.trip.bags.filter(function(x){return x!==db1.id});save();view={name:'home',depth:0};keepView();render(true);toast('Bag deleted')}); break;
     case 'openRow': go({name:'bagRow',bid:el.dataset.bid,rid:el.dataset.rid}); break;
     case 'gearKind': case 'addSub': case 'rmSub':
       var gdr=gearDraft(el.closest('form'));
@@ -2780,6 +2897,12 @@ document.addEventListener('click',function(e){
     /* settings */
     case 'export': doExport(); break;
     case 'welcome': welcome(); break;
+    case 'openDevice': go({name:'device',did:el.dataset.did}); break;
+    case 'newDevice': go({name:'deviceForm',fid:el.dataset.fid||''}); break;
+    case 'editDevice': go({name:'deviceForm',did:view.did}); break;
+    case 'devReplaced': var dvr=DV(view.did); if(dvr.history.indexOf(today())<0)dvr.history.push(today()); touch(dvr); if(!save())break; render(); toast(devDue(dvr)?'Logged. Next one due '+fmtDate(devDue(dvr)):'Logged'); break;
+    case 'devUndo': var dvu=DV(view.did); dvu.history=dvu.history.filter(function(x){return x!==el.dataset.date}); touch(dvu); save(); render(); toast('Removed'); break;
+    case 'deleteDevice': var dvd=DV(view.did); ask('Delete '+dvd.name+'?','This removes it and its battery history.','Delete',true).then(function(ok){if(!ok)return;tomb(dvd.id);db.devices=db.devices.filter(function(x){return x.id!==dvd.id});save();view={name:'home',depth:0};keepView();render(true);toast('Deleted')}); break;
     case 'drillFilter': view[el.dataset.k]=el.dataset.v; keepView(); var dy=window.scrollY; render(); window.scrollTo(0,dy); break;
     case 'cmpFilter': view[el.dataset.k]=el.dataset.v; if(el.dataset.k!=='dist')view.dist=null; if(el.dataset.k==='ft')view.k=null; keepView(); render(); break;
     case 'drillCompare': go({name:'compare',k:el.dataset.k||'',ft:el.dataset.ft||'',dist:el.dataset.dist!==undefined?el.dataset.dist:null}); break;
@@ -2817,6 +2940,7 @@ document.addEventListener('change',function(e){
   if(t.dataset&&t.dataset.flag)refreshAutoFlags(t.closest('form'));
   var am=t.id&&t.id.match(/^a-photo-(\d)$/);
   if(am&&t.files&&t.files[0]){var si=+am[1];readPhoto(t.files[0],function(u){pendingAmmoPhotos[si]=u;refreshAmmoSlot(si);},1600,0.85);}
+  if(view.name==='deviceForm'&&t.dataset&&t.dataset.dk){var fm=readForm(t.closest('form')),oK=DK(view.kindNow||(view.did?DV(view.did).kind:'dot')),nK=DK(fm.kind);if(!fm.battery||fm.battery===oK[3])fm.battery=nK[3];if(!isSet(fm.everyMonths)||fm.everyMonths===''||n(fm.everyMonths)===oK[2])fm.everyMonths=nK[2];var wh=fm.where||'';fm.firearmId=wh.indexOf('f:')===0?wh.slice(2):'';fm.bagId=wh.indexOf('b:')===0?wh.slice(2):'';view.draft=fm;view.kindNow=nK[0];keepView();render();return;}
   if(view.name==='session'&&t.dataset&&t.dataset.al!==undefined&&t.value==='__new'){var nd=sessDraft(t.closest('form')),li=+t.dataset.al;nd.ammoLines[li].ammoId=AM(t.dataset.prev)?t.dataset.prev:'';view.draft=nd;view.newLoadLine=li;keepView();pendingAmmoPhotos=[undefined,undefined];go({name:'ammoForm',fromSess:true,preCal:(F(view.id)||{}).caliber||''});return;}
   if(view.name==='session'&&t.dataset&&t.dataset.dr){var dd=sessDraft(t.closest('form')),di2=+t.id.split('-').pop(),dx=dd.drills[di2],DP=DR(dx.type);if(DP[0]!=='custom'){if(!isSet(dx.dist)||dx.dist==='')dx.dist=DP[3];dx.of=DP[2];}view.draft=dd;keepView();var sy3=window.scrollY;render();window.scrollTo(0,sy3);return;}
   if(view.name==='session'&&t.dataset&&(t.dataset.al!==undefined||t.dataset.mf)){view.draft=sessDraft(t.closest('form'));keepView();var sy2=window.scrollY;render();window.scrollTo(0,sy2);}
@@ -2937,6 +3061,18 @@ document.addEventListener('submit',function(e){
     pendingPhoto=undefined;
     if(!view.bid){view={name:'home',depth:0};keepView();go({name:'bag',bid:b.id});toast(T.gear?'Gear added':'Bag added');}
     else {back();toast('Saved');}
+  }
+  if(type==='device'){
+    if(!(d.name||'').trim()){toast('Give it a name');return;}
+    var dv=view.did?DV(view.did):null, isNewD=!dv;
+    if(!dv){dv={id:uid(),created:Date.now(),history:[]};db.devices.push(dv);}
+    dv.kind=DK(d.kind)[0]; dv.name=d.name.trim(); dv.battery=(d.battery||'').trim(); dv.qty=n(d.qty)||1; dv.everyMonths=isSet(d.everyMonths)&&d.everyMonths!==''?n(d.everyMonths):''; dv.notes=(d.notes||'').trim();
+    var wv=d.where||''; dv.firearmId=wv.indexOf('f:')===0?wv.slice(2):''; dv.bagId=wv.indexOf('b:')===0?wv.slice(2):'';
+    dv.history=dv.history||[];
+    if(d.last){var cur=devLast(dv); if(cur!==d.last){if(cur)dv.history[dv.history.indexOf(cur)]=d.last; else dv.history.push(d.last);}}
+    touch(dv); if(!save())return;
+    if(isNewD){go({name:'device',did:dv.id},true);toast('Added');} else {back();toast('Saved');}
+    return;
   }
   if(type==='ammo'){
     if(!(d.caliber||'').trim()){toast('Add a caliber');return;}
@@ -3084,6 +3220,8 @@ function mergeIn(inc){
   db.ammoLog=list(db.ammoLog,inc.ammoLog).filter(function(x){return aids[x.ammoId]});
   var xids={}; db.suppressors.forEach(function(x){xids[x.id]=1});
   db.supMaint=list(db.supMaint,inc.supMaint).filter(function(m){return xids[m.supId]});
+  db.devices=list(db.devices||[],inc.devices||[]); var bids={}; db.bags.forEach(function(b){bids[b.id]=1});
+  db.devices.forEach(function(x){if(x.firearmId&&!ids[x.firearmId])x.firearmId='';if(x.bagId&&!bids[x.bagId])x.bagId='';});
   db.deleted=del;
   db.lastBackup=Math.max(db.lastBackup||0,inc.lastBackup||0)||null;
   fix(db);
@@ -3104,7 +3242,7 @@ function doImport(file){
   r.onload=function(){
     var d; try{d=JSON.parse(r.result);}catch(e){toast('That file isn\'t a Blammer Logbook backup');return;}
     if(!d||!Array.isArray(d.firearms)){toast('That file isn\'t a Blammer Logbook backup');return;}
-    d.sessions=d.sessions||[]; d.maintenance=d.maintenance||[]; d.bags=d.bags||[]; d.suppressors=d.suppressors||[]; d.supMaint=d.supMaint||[]; d.ammo=d.ammo||[]; d.ammoLog=d.ammoLog||[];
+    d.sessions=d.sessions||[]; d.maintenance=d.maintenance||[]; d.bags=d.bags||[]; d.suppressors=d.suppressors||[]; d.supMaint=d.supMaint||[]; d.ammo=d.ammo||[]; d.ammoLog=d.ammoLog||[]; d.devices=d.devices||[];
     chooseRestore(d).then(function(mode){
       var fin=function(msg){save();view={name:'home',depth:0};keepView();render(true);toast(msg);};
       if(mode==='merge'){var st=mergeIn(d);fin(st.added||st.updated||st.removed?'Merged: '+st.added+' added, '+st.updated+' updated'+(st.removed?', '+st.removed+' removed':''):'Nothing new to merge: this device already has everything in that backup');}
