@@ -719,7 +719,7 @@ var BL_ICONS={
 'use strict';
 var PREVIEW=!!window.BLAMMER_PREVIEW;
 var KEY=PREVIEW?'blammer-logbook-preview-v113b':'blammer-logbook-v1';
-var VERSION='1.13';
+var VERSION='1.13.1';
 
 /* ---------- icons ---------- */
 var I={
@@ -2064,7 +2064,7 @@ function ammoOptions(f,cur){
   var h='<option value=""'+(cur?'':' selected')+'>Other / not tracked</option>';
   if(mine.length) h+='<optgroup label="'+esc(f.caliber||'This caliber')+'">'+mine.map(opt).join('')+'</optgroup>';
   if(others.length) h+='<optgroup label="Other loads">'+others.map(opt).join('')+'</optgroup>';
-  return h;
+  return h+'<option value="__new">+ Add a new load\u2026</option>';
 }
 function malfFields(f,v,lines){
   var ms=v.malfs||[], tracked=lines.filter(function(l){return AM(l.ammoId)}), mags=magLabels(f);
@@ -2086,7 +2086,10 @@ function malfFields(f,v,lines){
   if(ms.length) h+='<div class="hint">Number or label your magazines (a paint pen works) so the app can spot a bad one.</div>';
   return h;
 }
+var pendingNewLoad=null;
 function vSession(){
+  if(pendingNewLoad&&view.draft&&view.newLoadLine!==undefined&&view.draft.ammoLines&&view.draft.ammoLines[view.newLoadLine]){view.draft.ammoLines[view.newLoadLine].ammoId=pendingNewLoad;view.draft.ammoLines[view.newLoadLine].name='';delete view.newLoadLine;keepView();}
+  pendingNewLoad=null;
   var f=F(view.id); var s=view.sid?db.sessions.filter(function(x){return x.id===view.sid})[0]:null;
   var v=Object.assign({},s||{date:today(),time:nowTime(),optics:f.optic,supId:(function(){var l=lastSupFor(f);return supsFor(f).some(function(x){return x.id===l})?l:''})(),ammoLines:[{ammoId:lastLoadFor(f),name:'',rounds:''}]},view.draft||{});
   var lines=v.ammoLines&&v.ammoLines.length?v.ammoLines:sessLines(v);
@@ -2097,14 +2100,15 @@ function vSession(){
    '<div class="ammolines">'+lines.map(function(l,i){
       return '<div class="aline">'+
         '<div class="aline-top"><label for="al-id-'+i+'">'+(lines.length>1?'Load '+(i+1):'Ammo')+'</label>'+(lines.length>1?'<button type="button" class="btn link" data-act="rmAmmoLine" data-i="'+i+'">Remove</button>':'')+'</div>'+
-        (db.ammo.length?'<select id="al-id-'+i+'" name="al_id_'+i+'" data-al="'+i+'">'+ammoOptions(f,l.ammoId)+'</select>':'<input type="hidden" name="al_id_'+i+'" value="">')+
-        (AM(l.ammoId)?'':'<input id="al-name-'+i+'" name="al_name_'+i+'" type="text" value="'+esc(l.name)+'" placeholder="e.g., Federal 55gr FMJ" aria-label="Ammo used"'+(db.ammo.length?' style="margin-top:8px"':'')+'>')+
+        '<select id="al-id-'+i+'" name="al_id_'+i+'" data-al="'+i+'" data-prev="'+esc(l.ammoId||'')+'">'+ammoOptions(f,l.ammoId)+'</select>'+
+        (AM(l.ammoId)?'':'<input id="al-name-'+i+'" name="al_name_'+i+'" type="text" value="'+esc(l.name)+'" placeholder="e.g., Federal 55gr FMJ" aria-label="Ammo used" style="margin-top:8px">'+(i===0?'<div class="hint">Type what you shot, or pick <b>+ Add a new load</b> to track its stock.</div>':''))+
+        (function(){var a=AM(l.ammoId);if(!a)return '';var mineR=s?sessLines(s).filter(function(x){return x.ammoId===a.id}).reduce(function(t,x){return t+n(x.rounds)},0):0;return ammoOnHand(a)+mineR<=0?'<div class="hint warnhint">'+I.warn+'<span>None of these are logged as on hand, so the count will go below zero. <button type="button" class="btn link" style="color:var(--accent)" data-act="sessAddStock" data-aid="'+a.id+'">Add stock</button></span></div>':''})()+
         (AM(l.ammoId)&&ammoRestrict(AM(l.ammoId)).length?'<div class="hint warnhint">'+I.warn+'Marked '+esc(restrictTxt(AM(l.ammoId)))+'. Make sure your range allows it.</div>':'')+
         '<label for="'+(i===0?'s-rounds':'al-r-'+i)+'">Rounds fired</label><input id="'+(i===0?'s-rounds':'al-r-'+i)+'" name="al_rounds_'+i+'" type="number" inputmode="numeric" min="0" required value="'+esc(l.rounds)+'"'+(s||i>0?'':' autofocus')+'>'+
       '</div>';
     }).join('')+'</div>'+
    '<button type="button" class="addrow" data-act="addAmmoLine">'+I.plus+'Add another load</button>'+
-   (db.ammo.length?'':'<div class="hint">Add your loads under <b>Ammo</b> on the home screen and sessions will take rounds out of stock automatically.</div>')+
+
    '<div class="grid2"><div><label for="s-optics">Optics</label><input id="s-optics" name="optics" type="text" value="'+esc(v.optics)+'"></div><div><label for="s-zero">Optics zeroed at</label><input id="s-zero" name="zero" type="text" value="'+esc(v.zero)+'" placeholder="50 yd"></div></div>'+
    supField(f,v.supId||'')+
    '</div><h2>Group</h2><div class="card">'+
@@ -2474,10 +2478,11 @@ function refreshAutoFlags(form){
   document.getElementById('autoNote').textContent=au.length?'Locked chips were set automatically from the bullet or case type.':'';
 }
 function vAmmoForm(){
-  var a=view.aid?AM(view.aid):null, v=Object.assign({},a||{purpose:'Practice'});
+  var a=view.aid?AM(view.aid):null, v=Object.assign({},a||{purpose:'Practice',caliber:view.preCal||''});
   var cals=[]; db.firearms.concat(db.ammo).forEach(function(x){var c=(x.caliber||'').trim();if(c&&cals.indexOf(c)<0)cals.push(c)});
   var dl=function(id,list){return '<datalist id="'+id+'">'+list.map(function(x){return '<option value="'+esc(x)+'">'}).join('')+'</datalist>'};
   var h=bar(a?'Edit Ammo':'New Ammo',{back:true});
+  if(view.fromSess&&!a) h+='<div class="wrap"><p class="small muted" style="margin:14px 0 0">Add the load, and you\'ll go right back to your range session with it picked. What you typed there is kept.</p></div>';
   h+='<main class="wrap"><form data-form="ammo" autocomplete="off"><div class="card">'+
    '<div class="grid2"><div><label for="a-brand">Brand</label><input id="a-brand" name="brand" type="text" list="brandList" value="'+esc(v.brand)+'" placeholder="e.g., Winchester"'+(a?'':' autofocus')+'>'+dl('brandList',BL.AMMO_BRANDS)+'</div><div><label for="a-line">Product line</label><input id="a-line" name="line" type="text" value="'+esc(v.line)+'" placeholder="e.g., USA White Box"></div></div>'+
    '<label for="a-cal">Caliber or gauge</label><input id="a-cal" name="caliber" type="text" list="calList" required value="'+esc(v.caliber)+'" placeholder="e.g., 5.56 NATO">'+calOptions()+
@@ -2501,7 +2506,7 @@ function vAmmoForm(){
    '<label class="check" for="a-cor" style="margin-top:8px"><input id="a-cor" name="corrosive" type="checkbox"'+(v.corrosive?' checked':'')+'>Corrosive</label>'+
    '<div class="hint">Some surplus ammo uses corrosive primers. Firearms that shoot it get a reminder to clean the same day.</div>'+
    '<label for="a-notes">Notes</label><textarea id="a-notes" name="notes">'+esc(v.notes)+'</textarea>'+
-   '</div><div class="formactions"><button type="button" class="btn" data-act="back">Cancel</button><button class="btn primary">'+(a?'Save':'Add ammo')+'</button></div>'+
+   '</div><div class="formactions"><button type="button" class="btn" data-act="back">Cancel</button><button class="btn primary">'+(a?'Save':view.fromSess?'Add and use':'Add ammo')+'</button></div>'+
    (a?'<button type="button" class="btn danger block" style="margin-top:22px" data-act="deleteAmmo">Delete this load</button>':'')+'</form></main>';
   return h;
 }
@@ -2740,6 +2745,7 @@ document.addEventListener('click',function(e){
     case 'openAmmo': go({name:'ammo',aid:el.dataset.aid}); break;
     case 'editAmmo': pendingAmmoPhotos=[undefined,undefined]; go({name:'ammoForm',aid:view.aid}); break;
     case 'ammoBuy': go({name:'ammoStock',aid:view.aid,mode:'buy'}); break;
+    case 'sessAddStock': view.draft=sessDraft(el.closest('form')); keepView(); go({name:'ammoStock',aid:el.dataset.aid,mode:'buy'}); break;
     case 'ammoSet': go({name:'ammoStock',aid:view.aid,mode:'set'}); break;
     case 'editStock': go({name:'ammoStock',aid:view.aid,lid:el.dataset.lid}); break;
     case 'ammoRestrict': if(el.classList.contains('locked')){toast('Set by the bullet or case type');break;} var rf=el.closest('form'), rin=rf.querySelector('[name="restrict"]'), rl=rin.value?rin.value.split(','):[], ri=rl.indexOf(el.dataset.k); if(ri>-1)rl.splice(ri,1);else rl.push(el.dataset.k); rin.value=rl.join(','); el.classList.toggle('on',ri<0); break;
@@ -2811,6 +2817,7 @@ document.addEventListener('change',function(e){
   if(t.dataset&&t.dataset.flag)refreshAutoFlags(t.closest('form'));
   var am=t.id&&t.id.match(/^a-photo-(\d)$/);
   if(am&&t.files&&t.files[0]){var si=+am[1];readPhoto(t.files[0],function(u){pendingAmmoPhotos[si]=u;refreshAmmoSlot(si);},1600,0.85);}
+  if(view.name==='session'&&t.dataset&&t.dataset.al!==undefined&&t.value==='__new'){var nd=sessDraft(t.closest('form')),li=+t.dataset.al;nd.ammoLines[li].ammoId=AM(t.dataset.prev)?t.dataset.prev:'';view.draft=nd;view.newLoadLine=li;keepView();pendingAmmoPhotos=[undefined,undefined];go({name:'ammoForm',fromSess:true,preCal:(F(view.id)||{}).caliber||''});return;}
   if(view.name==='session'&&t.dataset&&t.dataset.dr){var dd=sessDraft(t.closest('form')),di2=+t.id.split('-').pop(),dx=dd.drills[di2],DP=DR(dx.type);if(DP[0]!=='custom'){if(!isSet(dx.dist)||dx.dist==='')dx.dist=DP[3];dx.of=DP[2];}view.draft=dd;keepView();var sy3=window.scrollY;render();window.scrollTo(0,sy3);return;}
   if(view.name==='session'&&t.dataset&&(t.dataset.al!==undefined||t.dataset.mf)){view.draft=sessDraft(t.closest('form'));keepView();var sy2=window.scrollY;render();window.scrollTo(0,sy2);}
   if(t.id==='importFile'&&t.files&&t.files[0]) doImport(t.files[0]);
@@ -2943,7 +2950,8 @@ document.addEventListener('submit',function(e){
     if(isNewA&&isSet(d.startQty)&&n(d.startQty)>0){var e0={id:uid(),ammoId:am2.id,kind:isSet(d.price)&&+d.price>0?'buy':'start',date:today(),qty:n(d.startQty),price:isSet(d.price)?+d.price:'',store:(d.store||'').trim(),notes:'',created:Date.now()};touch(e0);db.ammoLog.push(e0);}
     if(!save())return;
     pendingAmmoPhotos=[undefined,undefined];
-    if(isNewA){view={name:'home',depth:0};keepView();go({name:'ammo',aid:am2.id});toast('Ammo added');}
+    if(isNewA&&view.fromSess){pendingNewLoad=am2.id;back();toast('Load added');}
+    else if(isNewA){view={name:'home',depth:0};keepView();go({name:'ammo',aid:am2.id});toast('Ammo added');}
     else {back();toast('Saved');}
   }
   if(type==='ammoStock'){
