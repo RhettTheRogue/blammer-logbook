@@ -476,6 +476,19 @@ main.wrap.hasbnav{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
 .dicon svg{width:22px;height:22px}
 .devrow .s{white-space:normal;overflow:visible;text-overflow:clip}
 .devrow .s.tbad{color:var(--bad)}.devrow .s.twarn{color:var(--warn)}
+/* v1.15 conditions */
+details.conds{margin-top:14px;padding:0}
+details.conds summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:14px 44px 14px 16px;position:relative;min-height:48px}
+details.conds summary::-webkit-details-marker{display:none}
+details.conds summary::after{content:'';position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg);transition:transform .15s}
+details.conds[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+details.conds[open] summary .small{display:none}
+.condbody{padding:0 16px 16px}
+.condbody .seg{margin-bottom:4px}
+.condrow{margin-top:10px}
+.condbar{display:grid;grid-template-columns:96px 1fr auto 18px;gap:8px;align-items:center;margin-top:5px;font-size:14px}
+.condbar .hbar{margin:0}
+.condbar .num{font-weight:700;text-align:right}
 </style>
 </head>
 <body>
@@ -737,8 +750,8 @@ var BL_ICONS={
 (function(){
 'use strict';
 var PREVIEW=!!window.BLAMMER_PREVIEW;
-var KEY=PREVIEW?'blammer-logbook-preview-v114':'blammer-logbook-v1';
-var VERSION='1.14';
+var KEY=PREVIEW?'blammer-logbook-preview-v115':'blammer-logbook-v1';
+var VERSION='1.15';
 
 /* ---------- icons ---------- */
 var I={
@@ -792,7 +805,7 @@ function fix(d){
   d.ammo=d.ammo||[];d.ammoLog=d.ammoLog||[];d.devices=d.devices||[];d.devices.forEach(function(x){x.history=Array.isArray(x.history)?x.history:[]});d.ammo.forEach(function(a){if(!Array.isArray(a.photos))a.photos=['',''];});
   d.bags.forEach(function(b){(b.rows||[]).forEach(function(r){var nl=BL.RENAMES[r.label],ns=BL.RENAMES[r.sec];if(nl)r.label=nl;if(ns)r.sec=ns;})});
   d.trip=d.trip||{checks:{},bags:[]};d.trip.checks=d.trip.checks||{};d.trip.bags=d.trip.bags||[];
-  d.settings=d.settings||{};if(d.settings.showSerial===undefined)d.settings.showSerial=true;
+  d.settings=d.settings||{};if(d.settings.showSerial===undefined)d.settings.showSerial=true;if(d.settings.conditions===undefined)d.settings.conditions=true;
   d.firearms.forEach(function(f){if(!f.type){f.type='rifle';f.style=f.style||'ar';}});
   return d;
 }
@@ -800,7 +813,7 @@ function fix(d){
    referenced from records as 'ph:<id>'; PHOTOS holds them in memory as data URLs. Backups still
    carry photos inline as data URLs. localStorage is only read once to migrate older data, and is
    the fallback if IndexedDB is unavailable. */
-var IDBNAME=PREVIEW?'blammer-logbook-preview-v114':'blammer-logbook';
+var IDBNAME=PREVIEW?'blammer-logbook-preview-v115':'blammer-logbook';
 var idb=null, storeMode='local', PHOTOS={};
 function loadLocal(){
   try{var s=localStorage.getItem(KEY); if(s){var d=JSON.parse(s); if(d&&Array.isArray(d.firearms))return fix(d);}}catch(e){}
@@ -826,7 +839,7 @@ function idbOpenRetry(){
   });
 }
 /* safety copy: the logbook without photos, mirrored to localStorage after every save */
-var SAFEKEY=PREVIEW?'blammer-logbook-preview-v114-safety':'blammer-logbook-safety', safeAt=0, restoredFromSafety=false;
+var SAFEKEY=PREVIEW?'blammer-logbook-preview-v115-safety':'blammer-logbook-safety', safeAt=0, restoredFromSafety=false;
 function writeSafety(snap){try{localStorage.setItem(SAFEKEY,JSON.stringify({t:Date.now(),db:snap}));safeAt=Date.now();}catch(e){}}
 function readSafety(){try{var o=JSON.parse(localStorage.getItem(SAFEKEY)||'null');if(o&&o.db){var d=JSON.parse(o.db);if(d&&Array.isArray(d.firearms))return {t:o.t,db:d};}}catch(e){}return null}
 function idbTx(stores,mode,work){
@@ -1394,6 +1407,7 @@ function tProgress(f){
     });
     h+='</div><p class="small muted">Smaller MOA means tighter groups, and the tightest load gets the longest bar. A group counts toward a load when it was the only load you logged that session, or when you picked it under \u201cGroup shot with.\u201d A best load is suggested once at least two loads each have 2 groups and 50 rounds.</p>';
   }
+  h+=condProgress(f);
   h+=drillProgress(f);
   /* rounds per month */
   var mo=monthly(sessionsOf(f.id));
@@ -1455,7 +1469,7 @@ function reportSheet(f,o){
     h+='<section><h2>Maintenance</h2>'+(ms.length?rTable(['Date','Type','Rounds at service','Parts replaced','Products','Notes'],ms.map(function(m){return [fmtDate(m.date),maintType(m),roundsUpTo(f,k(m.date,m.created)),m.partsReplaced||'',m.products||'',m.notes||'']}),'dated'):'<p class="muted">No maintenance logged.</p>')+'</section>';
   }
   if(o.range){
-    h+='<section><h2>Range Sessions</h2>'+(ss.length?rTable(['Date','Ammo','Rounds','Distance','Group','MOA','Malfunctions','Notes'],ss.map(function(x){var dd=sessDist(x),g=sessGroup(x),a=sessMoa(x);return [fmtDate(x.date),ammoSummary(x),n(x.rounds),dd?trimNum(dd.v)+' '+dd.u:'',g?trimNum(g.v)+' '+g.u+(x.shots?' ('+x.shots+' shots)':''):'',a?n2(a.moa):'',malfText(x)||(x.malfunctions||''),[SP(x.supId)?'Suppressed ('+SP(x.supId).name+')':'',x.notes||''].filter(Boolean).join('. ')]}),'wide dated'):'<p class="muted">No range sessions logged.</p>')+'</section>';
+    h+='<section><h2>Range Sessions</h2>'+(ss.length?rTable(['Date','Ammo','Rounds','Distance','Group','MOA','Malfunctions','Notes'],ss.map(function(x){var dd=sessDist(x),g=sessGroup(x),a=sessMoa(x);return [fmtDate(x.date),ammoSummary(x),n(x.rounds),dd?trimNum(dd.v)+' '+dd.u:'',g?trimNum(g.v)+' '+g.u+(x.shots?' ('+x.shots+' shots)':''):'',a?n2(a.moa):'',malfText(x)||(x.malfunctions||''),[SP(x.supId)?'Suppressed ('+SP(x.supId).name+')':'',condText(x.cond),x.notes||''].filter(Boolean).join('. ')]}),'wide dated'):'<p class="muted">No range sessions logged.</p>')+'</section>';
   }
   if(o.progress){
     var gs=groupsOf(f), st=loadStats(f);
@@ -1498,8 +1512,8 @@ function csvText(t){return '\ufeff'+[t.head].concat(t.rows).map(function(r){retu
 function num2(v){return v===null||v===undefined||v===''?'':Math.round(v*100)/100}
 function csvTable(kind,fid){
   var fsel=function(x){return !fid||x.firearmId===fid}, fname=function(id){var f=F(id);return f?f.name:''};
-  if(kind==='sessions') return {head:['Date','Time','Firearm','Rounds','Ammo','Suppressor','Distance','Distance unit','Group size','Group unit','Shots in group','MOA','Mils','Group shot with','Malfunctions','Malfunction details','Optics','Zeroed at','Notes'],
-    rows:db.sessions.filter(fsel).slice().sort(byDateDesc).reverse().map(function(s){var d=sessDist(s),g=sessGroup(s),a=angular(d,g),ga=AM(groupLoad(s));return [s.date||'',s.time||'',fname(s.firearmId),n(s.rounds),ammoSummary(s),SP(s.supId)?SP(s.supId).name:'',d?d.v:'',d?d.u:'',g?g.v:'',g?g.u:'',s.shots?n(s.shots):'',a?num2(a.moa):'',a?num2(a.mil):'',ga&&a?ammoLabel(ga):'',malfCount(s),malfText(s)||s.malfunctions||'',s.optics||'',s.zero||'',s.notes||'']})};
+  if(kind==='sessions') return {head:['Date','Time','Firearm','Rounds','Ammo','Suppressor','Distance','Distance unit','Group size','Group unit','Shots in group','MOA','Mils','Group shot with','Malfunctions','Malfunction details','Optics','Zeroed at','Indoors or outdoors','Temperature','Temperature unit','Wind speed','Wind unit','Wind from','Weather','Light','Humidity %','Notes'],
+    rows:db.sessions.filter(fsel).slice().sort(byDateDesc).reverse().map(function(s){var d=sessDist(s),g=sessGroup(s),a=angular(d,g),ga=AM(groupLoad(s));return [s.date||'',s.time||'',fname(s.firearmId),n(s.rounds),ammoSummary(s),SP(s.supId)?SP(s.supId).name:'',d?d.v:'',d?d.u:'',g?g.v:'',g?g.u:'',s.shots?n(s.shots):'',a?num2(a.moa):'',a?num2(a.mil):'',ga&&a?ammoLabel(ga):'',malfCount(s),malfText(s)||s.malfunctions||'',s.optics||'',s.zero||''].concat((function(c){if(condEmpty(c))return ['','','','','','','','',''];var wd=WIND_DIRS.filter(function(x){return x[0]===c.wdir})[0];return [c.where==='in'?'Indoors':'Outdoors',c.temp,c.temp!==''?c.tu:'',c.wind,c.wind!==''?c.wu:'',wd?wd[1]:'',c.sky||'',c.light||'',c.hum]})(s.cond)).concat([s.notes||''])})};
   if(kind==='drills') return {head:['Date','Firearm','Drill','Distance','Distance unit','Shot times','First shot (s)','Total time (s)','Average split (s)','Splits','Hits','Out of','Hit %','Points','Hit factor','Par (s)','Made par'],
     rows:allRuns(function(r){return !fid||r.f.id===fid}).map(function(r){var c=r.c,d=r.d;return [r.s.date||'',r.f.name,r.name,isSet(d.dist)?d.dist:'',isSet(d.dist)&&d.dist!==''?(d.du==='m'?'m':'yd'):'',(d.times||[]).join(' '),num2(c.first),num2(c.total),c.avgSplit!==null?num2(c.avgSplit):'',c.splits.join(' '),c.hits!==null?c.hits:'',c.of||'',c.hitPct!==null?c.hitPct:'',+d.pts>0?+d.pts:'',c.hf?num2(c.hf):'',c.par||'',c.madePar===null?'':(c.madePar?'Yes':'No')]})};
   if(kind==='batteries') return {head:['Name','Type','Battery','How many','Where it lives','Last changed or charged','Remind every (months)','Next due','Status','History','Notes'],
@@ -1807,6 +1821,84 @@ function vDeviceForm(){
   if(d) h+='<button type="button" class="btn danger block" style="margin-top:22px" data-act="deleteDevice">Delete this item</button>';
   return h+'</main>';
 }
+/* ---------- conditions on sessions (v1.15) ---------- */
+var WIND_DIRS=[['calm','Calm'],['12','Headwind (12 o\'clock)'],['1','Front right (1\u20132 o\'clock)'],['3','From the right (3 o\'clock)'],['4','Back right (4\u20135 o\'clock)'],['6','Tailwind (6 o\'clock)'],['7','Back left (7\u20138 o\'clock)'],['9','From the left (9 o\'clock)'],['10','Front left (10\u201311 o\'clock)'],['var','Gusty or switching']];
+var WIND_SHORT={'12':'from 12 o\'clock','1':'from 1\u20132 o\'clock','3':'from 3 o\'clock','4':'from 4\u20135 o\'clock','6':'from 6 o\'clock','7':'from 7\u20138 o\'clock','9':'from 9 o\'clock','10':'from 10\u201311 o\'clock','var':'gusting'};
+var SKIES=['Sunny','Partly cloudy','Overcast','Rain','Snow','Fog'];
+var LIGHTS=['Daylight','Dawn or dusk','Night'];
+function condOn(){return db.settings.conditions!==false}
+function condEmpty(c){return !c||!['temp','wind','wdir','sky','light','hum'].some(function(k2){return isSet(c[k2])&&c[k2]!==''})&&c.where!=='in'}
+function normCond(c){
+  c=c||{}; var o={where:c.where==='in'?'in':'out',tu:c.tu==='C'?'C':'F',wu:c.wu==='kph'?'kph':'mph'};
+  o.temp=isSet(c.temp)&&c.temp!==''&&isFinite(+c.temp)?+c.temp:'';
+  if(o.where==='in'){o.wind='';o.wdir='';o.sky='';o.light='';o.hum=isSet(c.hum)&&c.hum!==''?n(c.hum):'';return o;}
+  o.wind=isSet(c.wind)&&c.wind!==''&&+c.wind>=0?+c.wind:''; o.wdir=c.wdir||''; o.sky=SKIES.indexOf(c.sky)>-1?c.sky:''; o.light=LIGHTS.indexOf(c.light)>-1?c.light:''; o.hum=isSet(c.hum)&&c.hum!==''?Math.min(100,n(c.hum)):'';
+  return o;
+}
+function condText(c){
+  if(condEmpty(c)) return '';
+  var b=[];
+  if(c.where==='in') b.push('Indoors');
+  if(c.temp!==''&&isSet(c.temp)) b.push(trimNum(+c.temp)+'\u00b0'+(c.tu||'F'));
+  if(c.wdir==='calm'&&!(+c.wind>0)) b.push('Calm');
+  else if(isSet(c.wind)&&c.wind!=='') b.push(trimNum(+c.wind)+' '+(c.wu||'mph')+' wind'+(c.wdir&&WIND_SHORT[c.wdir]?' '+WIND_SHORT[c.wdir]:''));
+  else if(c.wdir&&WIND_SHORT[c.wdir]) b.push('Wind '+WIND_SHORT[c.wdir]);
+  if(c.sky) b.push(c.sky);
+  if(c.light&&c.light!=='Daylight') b.push(c.light);
+  if(isSet(c.hum)&&c.hum!=='') b.push(c.hum+'% humidity');
+  return b.join(', ');
+}
+function lastCondUnits(){var ss=db.sessions.filter(function(s){return s.cond}).sort(function(a,b){return k(a.date,a.created)<k(b.date,b.created)?1:-1});return ss.length?{tu:ss[0].cond.tu,wu:ss[0].cond.wu}:{tu:'F',wu:'mph'}}
+function condFields(c,open){
+  c=c||{}; var u=lastCondUnits(), tu=c.tu||u.tu, wu=c.wu||u.wu, inside=c.where==='in';
+  var sel=function(name,list,cur,ph){return '<select id="c-'+name+'" name="c_'+name+'"><option value="">'+ph+'</option>'+list.map(function(x){var v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:x;return '<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(l)+'</option>'}).join('')+'</select>'};
+  var h='<details class="card conds"'+(open?' open':'')+'><summary><span><b>Conditions</b> <span class="opt">optional</span></span><span class="small muted ell">'+esc(condText(c)||'Temperature, wind, weather')+'</span></summary><div class="condbody">';
+  h+='<div class="seg wide"><button type="button" class="'+(inside?'':'on')+'" data-act="condWhere" data-w="out">Outdoors</button><button type="button" class="'+(inside?'on':'')+'" data-act="condWhere" data-w="in">Indoors</button></div><input type="hidden" name="c_where" value="'+(inside?'in':'out')+'">';
+  h+='<div class="grid2"><div><label for="c-temp">Temperature</label><div class="unit"><input id="c-temp" name="c_temp" type="number" inputmode="decimal" step="any" value="'+esc(c.temp)+'"><select name="c_tu" aria-label="Temperature unit"><option value="F"'+(tu==='C'?'':' selected')+'>\u00b0F</option><option value="C"'+(tu==='C'?' selected':'')+'>\u00b0C</option></select></div></div>'+
+    '<div><label for="c-hum">Humidity (%)</label><input id="c-hum" name="c_hum" type="number" inputmode="numeric" min="0" max="100" value="'+esc(c.hum)+'"></div></div>';
+  if(!inside){
+    h+='<div class="grid2"><div><label for="c-wind">Wind speed</label><div class="unit"><input id="c-wind" name="c_wind" type="number" inputmode="decimal" step="any" min="0" value="'+esc(c.wind)+'"><select name="c_wu" aria-label="Wind unit"><option value="mph"'+(wu==='kph'?'':' selected')+'>mph</option><option value="kph"'+(wu==='kph'?' selected':'')+'>km/h</option></select></div></div>'+
+      '<div><label for="c-wdir">Wind from</label>'+sel('wdir',WIND_DIRS,c.wdir||'','Not noted')+'</div></div>';
+    h+='<div class="hint">Wind direction is a clock face with the target at 12. A 3 or 9 o\'clock wind pushes bullets the most.</div>';
+    h+='<div class="grid2"><div><label for="c-sky">Weather</label>'+sel('sky',SKIES,c.sky||'','Not noted')+'</div><div><label for="c-light">Light</label>'+sel('light',LIGHTS,c.light||'','Not noted')+'</div></div>';
+  } else h+='<input type="hidden" name="c_wu" value="'+wu+'">';
+  return h+'</div></details>';
+}
+var COND_PHRASE={'Calm':'calm air','5\u201310 mph':'5\u201310 mph wind','Over 10 mph':'wind over 10 mph','Under 40\u00b0F':'temperatures under 40\u00b0F','40\u201385\u00b0F':'40\u201385\u00b0F weather','Over 85\u00b0F':'heat over 85\u00b0F','Daylight':'daylight','Low light':'low light','Indoors':'indoor ranges'};
+function condPhrase(k2){return COND_PHRASE[k2]||k2}
+/* do conditions change your groups? */
+function condBuckets(){
+  return [
+    {name:'Wind',fn:function(c){if(c.where==='in')return null;if(c.wdir==='calm'&&!(+c.wind>0))return 'Calm';if(c.wind===''||!isSet(c.wind))return null;var mph=c.wu==='kph'?c.wind/1.609:+c.wind;return mph<5?'Calm':mph<=10?'5\u201310 mph':'Over 10 mph'},order:['Calm','5\u201310 mph','Over 10 mph']},
+    {name:'Temperature',fn:function(c){if(c.temp===''||!isSet(c.temp))return null;var f=c.tu==='C'?c.temp*9/5+32:+c.temp;return f<40?'Under 40\u00b0F':f<=85?'40\u201385\u00b0F':'Over 85\u00b0F'},order:['Under 40\u00b0F','40\u201385\u00b0F','Over 85\u00b0F']},
+    {name:'Light',fn:function(c){if(c.where==='in')return 'Indoors';return c.light?(c.light==='Daylight'?'Daylight':'Low light'):null},order:['Daylight','Low light','Indoors']}
+  ];
+}
+function condProgress(f){
+  var gs=groupsOf(f).filter(function(g){return g.s.cond&&!condEmpty(g.s.cond)});
+  if(gs.length<4) return '';
+  var dists=uniq(gs,function(g){return g.dist}), dsel=mostCommon(gs,function(g){return g.dist});
+  if(dists.length>1) gs=gs.filter(function(g){return g.dist===dsel});
+  var rows=[], best=null;
+  condBuckets().forEach(function(bk){
+    var by={}; gs.forEach(function(g){var b=bk.fn(g.s.cond);if(b)(by[b]=by[b]||[]).push(g.moa)});
+    var keys=bk.order.filter(function(x){return by[x]&&by[x].length>=2});
+    if(keys.length<2) return;
+    var avgs=keys.map(function(x){return {k:x,avg:by[x].reduce(function(a,b){return a+b},0)/by[x].length,n:by[x].length}});
+    rows.push({name:bk.name,avgs:avgs});
+    var lo=avgs.reduce(function(a,b){return b.avg<a.avg?b:a}),hi=avgs.reduce(function(a,b){return b.avg>a.avg?b:a}),pct=Math.round((hi.avg-lo.avg)/lo.avg*100);
+    if(pct>=15&&(!best||pct>best.pct)) best={pct:pct,lo:lo,hi:hi,name:bk.name};
+  });
+  if(!rows.length) return '';
+  var h='<h2>Conditions and Your Groups</h2><div class="card pad">';
+  h+='<p class="small" style="margin:0 0 8px">'+(best?'Your groups are about <b>'+best.pct+'% bigger</b> in '+esc(condPhrase(best.hi.k))+' ('+n2(best.hi.avg)+' MOA) than in '+esc(condPhrase(best.lo.k))+' ('+n2(best.lo.avg)+' MOA).':'Conditions haven\'t made a big difference to your groups so far.')+'</p>';
+  rows.forEach(function(r){
+    var mx=Math.max.apply(null,r.avgs.map(function(a){return a.avg}));
+    h+='<div class="condrow"><div class="small muted">'+esc(r.name)+'</div>'+r.avgs.map(function(a){return '<div class="condbar"><span>'+esc(a.k)+'</span><div class="hbar"><i style="width:'+Math.max(6,Math.round(a.avg/mx*100))+'%"></i></div><b class="num">'+n2(a.avg)+'</b><span class="small muted">'+a.n+'</span></div>'}).join('')+'</div>';
+  });
+  h+='<p class="small muted" style="margin:8px 0 0">Average MOA'+(dists.length>1?' at '+dsel+' yd':'')+', with the number of groups. Longer bars are bigger groups. Needs at least 2 groups in each kind of condition. You\'re getting better over time too, so treat this as a hint, not proof.</p>';
+  return h+'</div>';
+}
 /* ---------- trip essentials ---------- */
 function tripFirearms(){
   var ids=[];
@@ -2075,6 +2167,7 @@ function sessSummary(s){
   var drs=(s.drills||[]).filter(function(d){return drillCalc(d).total}); if(drs.length){var fastD=drs.slice().sort(function(a,b){return drillCalc(a).total-drillCalc(b).total})[0];bits.push(drs.length>1?drs.length+' drill runs (best '+drillName(fastD)+' '+secs(drillCalc(fastD).total)+')':drillName(fastD)+' '+secs(drillCalc(fastD).total));}
   var mc=malfCount(s); if(mc)bits.push(mc+' malfunction'+(mc>1?'s':'')); else if(s.malfunctions)bits.push('malf: '+s.malfunctions);
   var cx=SP(s.supId); if(cx)bits.unshift('Suppressed ('+cx.name+')');
+  var ct=condText(s.cond); if(ct)bits.push(ct);
   return bits.join(' \u00b7 ');
 }
 function tRange(f){
@@ -2173,6 +2266,8 @@ function sessDraft(form){
   var di=[];Object.keys(d).forEach(function(key){var m=key.match(/^dr_type_(\d+)$/);if(m)di.push(+m[1])});di.sort(function(a,b){return a-b});
   d.drills=di.map(function(i){var g=function(x){return d['dr_'+x+'_'+i]};return {type:g('type'),name:g('name')||'',dist:g('dist'),du:g('du'),times:g('times')||'',first:g('first'),total:g('total'),hits:g('hits'),of:g('of'),par:g('par'),pts:g('pts')}});
   Object.keys(d).forEach(function(key){if(/^dr_/.test(key))delete d[key]});
+  if('c_where' in d){d.cond={where:d.c_where,temp:d.c_temp,tu:d.c_tu,wind:d.c_wind,wu:d.c_wu,wdir:d.c_wdir,sky:d.c_sky,light:d.c_light,hum:d.c_hum};}
+  Object.keys(d).forEach(function(key){if(/^c_/.test(key))delete d[key]});
   return d;
 }
 function ammoOptions(f,cur){
@@ -2228,7 +2323,7 @@ function vSession(){
 
    '<div class="grid2"><div><label for="s-optics">Optics</label><input id="s-optics" name="optics" type="text" value="'+esc(v.optics)+'"></div><div><label for="s-zero">Optics zeroed at</label><input id="s-zero" name="zero" type="text" value="'+esc(v.zero)+'" placeholder="50 yd"></div></div>'+
    supField(f,v.supId||'')+
-   '</div><h2>Group</h2><div class="card">'+
+   '</div>'+(condOn()?condFields(v.cond,view.condOpen||!condEmpty(v.cond)):'')+'<h2>Group</h2><div class="card">'+
    '<div class="grid2"><div><label for="s-dist">Distance</label><div class="unit"><input id="s-dist" name="distNum" type="number" inputmode="decimal" step="any" min="0" value="'+(dist?esc(trimNum(dist.v)):'')+'" placeholder="100"><select name="distUnit" aria-label="Distance unit"><option value="yd"'+(dist&&dist.u==='m'?'':' selected')+'>yd</option><option value="m"'+(dist&&dist.u==='m'?' selected':'')+'>m</option></select></div></div>'+
    '<div><label for="s-group">Group size <button type="button" class="helpbtn" data-act="groupHelp" aria-label="How to measure group size">?</button></label><div class="unit"><input id="s-group" name="groupNum" type="number" inputmode="decimal" step="any" min="0" value="'+(grp?esc(trimNum(grp.v)):'')+'" placeholder="1.5"><select name="groupUnit" aria-label="Group size unit"><option value="in"'+(grp&&grp.u==='cm'?'':' selected')+'>in</option><option value="cm"'+(grp&&grp.u==='cm'?' selected':'')+'>cm</option></select></div></div></div>'+
    '<label for="s-shots">Shots in group</label><input id="s-shots" name="shots" type="number" inputmode="numeric" min="1" value="'+esc(v.shots)+'" placeholder="e.g., 5">'+
@@ -2755,6 +2850,7 @@ function vSettings(){
   h+='<p class="small muted"><b>Clearing Chrome\'s cache is safe.</b> Clearing site data or cookies, or deleting the app, erases your logbook, so keep a recent backup in Google Drive or iCloud.</p>';
   h+='<p class="small muted">Restoring lets you <b>merge</b> a backup into this device (to combine your phone and PC logs) or <b>replace</b> everything (to move to a new phone).</p>';
   h+='<h2>Spreadsheet Export</h2><div class="card pad small"><p style="margin:0 0 10px">Save your logs as CSV files for Excel, Google Sheets or Numbers. These are for reading and sorting, not for restoring; use a backup file for that.</p><div class="csvbtns">'+CSV_KINDS.map(function(x){return '<button class="btn" data-act="csv" data-k="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><p class="muted" style="margin:10px 0 0">Serial numbers are only included in the Firearms file when the serial number field is turned on below. Each firearm also has a printable report on its Overview tab.</p></div>';
+  h+='<h2>Range Sessions</h2><div class="card pad"><label class="check" for="set-cond" style="padding-top:0"><input id="set-cond" type="checkbox" data-set="conditions"'+(condOn()?' checked':'')+'>Show conditions on range sessions</label><p class="small muted" style="margin:0">Temperature, wind, weather and light, tucked into a section you can open. Turning this off hides the fields; anything already logged is kept.</p></div>';
   h+='<h2>Privacy</h2><div class="card pad"><label class="check" for="set-serial" style="padding-top:0"><input id="set-serial" type="checkbox" data-set="serial"'+(db.settings.showSerial?' checked':'')+'>Show serial number field</label><p class="small muted" style="margin:0">Serial numbers are optional, for insurance or theft reports. They stay on this device but are included in backup files. Turn this off to hide the field; you\'ll be asked whether to delete any already saved.</p></div>';
   h+='<h2>What Leaves Your Phone</h2><div class="card pad small leaves"><ul>'+
     '<li><b>Your logbook: nothing.</b> Firearms, sessions, photos and serial numbers are saved only on this device. There\'s no server, no account and no code that uploads your data. Once installed, the app even works in airplane mode.</li>'+
@@ -2897,6 +2993,7 @@ document.addEventListener('click',function(e){
     /* settings */
     case 'export': doExport(); break;
     case 'welcome': welcome(); break;
+    case 'condWhere': var cdr=sessDraft(el.closest('form')); cdr.cond=cdr.cond||{}; cdr.cond.where=el.dataset.w; view.draft=cdr; view.condOpen=true; keepView(); var cy=window.scrollY; render(); window.scrollTo(0,cy); break;
     case 'openDevice': go({name:'device',did:el.dataset.did}); break;
     case 'newDevice': go({name:'deviceForm',fid:el.dataset.fid||''}); break;
     case 'editDevice': go({name:'deviceForm',did:view.did}); break;
@@ -2928,6 +3025,7 @@ document.addEventListener('change',function(e){
     if(t.dataset.sec==='safety') render();
   }
   if(t.dataset&&t.dataset.act==='ess'){ db.trip.checks[t.dataset.k]=t.checked; save(); var y=window.scrollY; render(); window.scrollTo(0,y); }
+  if(t.dataset&&t.dataset.set==='conditions'){ db.settings.conditions=t.checked; save(); toast(t.checked?'Conditions turned on':'Conditions hidden'); return; }
   if(t.dataset&&t.dataset.set==='serial'){
     db.settings.showSerial=t.checked; save();
     if(!t.checked){
@@ -3013,6 +3111,7 @@ document.addEventListener('submit',function(e){
     ['date','time','optics','zero','malfunctions','notes'].forEach(function(x){sx[x]=d[x]||''});
     var tl0=lines.filter(function(l){return AM(l.ammoId)}).map(function(l){return l.ammoId});
     sx.malfs=sd.malfs.map(function(m){return {type:MT(m.type)[0],count:Math.max(1,n(m.count)||1),ammoId:AM(m.ammoId)?m.ammoId:(tl0.length===1?tl0[0]:''),mag:m.mag,note:m.note}});
+    if(sd.cond){var nc=normCond(sd.cond); if(condEmpty(nc)) delete sx.cond; else sx.cond=nc;}
     sx.drills=sd.drills.map(normDrill).filter(function(x){return drillCalc(x).total});
     sx.ammoLines=lines; sx.rounds=lines.reduce(function(t,l){return t+l.rounds},0); sx.ammo=lines.map(lineName).filter(Boolean).join(', ');
     var tracked=lines.filter(function(l){return l.ammoId});
