@@ -494,6 +494,31 @@ details.conds[open] summary .small{display:none}
 .calbtns .btn{flex:1 1 140px;min-height:40px;padding:8px 10px;font-size:15px;text-decoration:none;justify-content:center}
 .calitem{align-items:flex-start}
 .calcard{margin-top:12px}
+/* v1.17 settings tidy-up */
+.setlist{padding:0}
+.setrow{display:flex;align-items:center;gap:14px;padding:14px 16px;margin:0;cursor:pointer;border-top:1px solid var(--line)}
+.setlist>.setrow:first-child{border-top:0}
+.setrow .grow{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.setrow b{font-size:16px;color:var(--text)}
+input.switch{appearance:none;-webkit-appearance:none;flex:none;width:50px;height:30px;border-radius:15px;background:var(--line);position:relative;cursor:pointer;margin:0;border:0;transition:background .15s}
+input.switch::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+input.switch:checked{background:var(--olive)}
+input.switch:checked::after{transform:translateX(20px)}
+input.switch:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){input.switch,input.switch::after{transition:none}}
+.setlink{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;border-top:1px dashed var(--line);padding:12px 16px 12px 16px;color:var(--accent);font:inherit;font-weight:600;cursor:pointer;text-align:left}
+.setlink span{flex:1}
+.setlink svg{width:20px;height:20px;flex:none}
+details.fold{margin-top:10px;padding:0}
+details.fold summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:14px 44px 14px 16px;position:relative;min-height:48px}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold summary::after{content:'';position:absolute;right:18px;top:50%;width:9px;height:9px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-70%) rotate(45deg);transition:transform .15s}
+details.fold[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
+.foldbody{padding:0 16px 16px}
+.support{margin-top:10px}
+.setrow .small{font-weight:400;letter-spacing:0;line-height:1.35}
+label.btn{font-size:inherit;font-weight:600;letter-spacing:0}
+.row>.btn,.row>label.btn{flex:1}
 </style>
 </head>
 <body>
@@ -755,8 +780,8 @@ var BL_ICONS={
 (function(){
 'use strict';
 var PREVIEW=!!window.BLAMMER_PREVIEW;
-var KEY=PREVIEW?'blammer-logbook-preview-v116':'blammer-logbook-v1';
-var VERSION='1.16';
+var KEY=PREVIEW?'blammer-logbook-preview-v117':'blammer-logbook-v1';
+var VERSION='1.17';
 
 /* ---------- icons ---------- */
 var I={
@@ -819,7 +844,7 @@ function fix(d){
    referenced from records as 'ph:<id>'; PHOTOS holds them in memory as data URLs. Backups still
    carry photos inline as data URLs. localStorage is only read once to migrate older data, and is
    the fallback if IndexedDB is unavailable. */
-var IDBNAME=PREVIEW?'blammer-logbook-preview-v116':'blammer-logbook';
+var IDBNAME=PREVIEW?'blammer-logbook-preview-v117':'blammer-logbook';
 var idb=null, storeMode='local', PHOTOS={};
 function loadLocal(){
   try{var s=localStorage.getItem(KEY); if(s){var d=JSON.parse(s); if(d&&Array.isArray(d.firearms))return fix(d);}}catch(e){}
@@ -845,7 +870,7 @@ function idbOpenRetry(){
   });
 }
 /* safety copy: the logbook without photos, mirrored to localStorage after every save */
-var SAFEKEY=PREVIEW?'blammer-logbook-preview-v116-safety':'blammer-logbook-safety', safeAt=0, restoredFromSafety=false;
+var SAFEKEY=PREVIEW?'blammer-logbook-preview-v117-safety':'blammer-logbook-safety', safeAt=0, restoredFromSafety=false;
 function writeSafety(snap){try{localStorage.setItem(SAFEKEY,JSON.stringify({t:Date.now(),db:snap}));safeAt=Date.now();}catch(e){}}
 function readSafety(){try{var o=JSON.parse(localStorage.getItem(SAFEKEY)||'null');if(o&&o.db){var d=JSON.parse(o.db);if(d&&Array.isArray(d.firearms))return {t:o.t,db:d};}}catch(e){}return null}
 function idbTx(stores,mode,work){
@@ -2904,39 +2929,54 @@ function vSupMaint(){
 }
 
 /* ---------- settings ---------- */
+function setRow(id,key,on,title,desc,extra){
+  return '<label class="setrow" for="'+id+'"><span class="grow"><b>'+title+'</b><span class="small muted">'+desc+'</span></span><input id="'+id+'" class="switch" type="checkbox" data-set="'+key+'"'+(on?' checked':'')+'></label>'+(extra||'');
+}
+function fold(title,sub,body){return '<details class="card fold"><summary><span><b>'+title+'</b></span>'+(sub?'<span class="small muted ell">'+sub+'</span>':'')+'</summary><div class="foldbody">'+body+'</div></details>'}
 function vSettings(){
   var h=bar('Settings',{back:true});
   var count=db.firearms.length, ss=db.sessions.length, ms=db.maintenance.length;
   h+='<main class="wrap">';
-  h+='<div class="card pad"><b>Your data stays on this device.</b><p class="small muted" style="margin:6px 0 0">Nothing is uploaded anywhere. That also means clearing your browser data or losing the device erases it, so save a backup file now and then and keep a copy somewhere safe.</p></div>';
+  /* appearance */
   var th=uiGet('theme')||'system';
-  h+='<h2>Appearance</h2><div class="card pad"><div class="seg wide theme-seg">'+[['system','System'],['light','Light'],['dark','Dark']].map(function(x){return '<button type="button" class="'+(th===x[0]?'on':'')+'" data-act="theme" data-t="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><p class="small muted" style="margin:8px 0 0">System follows your phone\'s light or dark mode. This setting is saved on this device only.</p></div>';
-  h+='<h2>On This Device</h2><div class="card"><dl class="kv"><dt>Firearms</dt><dd class="num">'+count+'</dd><dt>Range sessions</dt><dd class="num">'+ss+'</dd><dt>Maintenance entries</dt><dd class="num">'+ms+'</dd><dt>Suppressors</dt><dd class="num">'+db.suppressors.length+'</dd><dt>Ammo loads</dt><dd class="num">'+db.ammo.length+'</dd><dt>Battery items</dt><dd class="num">'+db.devices.length+'</dd><dt>Range gear</dt><dd class="num">'+db.bags.length+'</dd><dt>Last backup</dt><dd>'+(db.lastBackup?fmtDate(localDate(new Date(db.lastBackup))):'<span class="muted">Never</span>')+'</dd></dl></div>';
-  h+='<h2>Storage</h2><div class="card pad small" id="storeInfo">'+(storeMode==='idb'?'Checking storage\u2026':'<b>Limited storage.</b> This browser only allows about 5 MB here, roughly 25 photos. Save backups often.')+'</div>';
-  h+='<h2>Backup File</h2><div class="row"><button class="btn primary" data-act="export">Save backup</button><label class="btn" for="importFile" style="margin:0;color:var(--text)">Restore backup</label></div><input type="file" id="importFile" accept="application/json,.json" hidden>';
-  if(PREVIEW) h+='<p class="small muted">Saving files is blocked in this preview. It works in the installed app.</p>';
-  h+='<p class="small muted"><b>Clearing Chrome\'s cache is safe.</b> Clearing site data or cookies, or deleting the app, erases your logbook, so keep a recent backup in Google Drive or iCloud.</p>';
-  h+='<p class="small muted">Restoring lets you <b>merge</b> a backup into this device (to combine your phone and PC logs) or <b>replace</b> everything (to move to a new phone).</p>';
-  h+='<h2>Spreadsheet Export</h2><div class="card pad small"><p style="margin:0 0 10px">Save your logs as CSV files for Excel, Google Sheets or Numbers. These are for reading and sorting, not for restoring; use a backup file for that.</p><div class="csvbtns">'+CSV_KINDS.map(function(x){return '<button class="btn" data-act="csv" data-k="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><p class="muted" style="margin:10px 0 0">Serial numbers are only included in the Firearms file when the serial number field is turned on below. Each firearm also has a printable report on its Overview tab.</p></div>';
-  h+='<h2>Range Sessions</h2><div class="card pad"><label class="check" for="set-cond" style="padding-top:0"><input id="set-cond" type="checkbox" data-set="conditions"'+(condOn()?' checked':'')+'>Show conditions on range sessions</label><p class="small muted" style="margin:0">Temperature, wind, weather and light, tucked into a section you can open. Turning this off hides the fields; anything already logged is kept.</p></div>';
-  h+='<h2>Reminders</h2><div class="card pad"><label class="check" for="set-cal" style="padding-top:0"><input id="set-cal" type="checkbox" data-set="calendar"'+(calOn()?' checked':'')+'>Calendar reminders</label><p class="small muted" style="margin:0 0 '+(calOn()?'10px':'0')+'">Add battery changes, inspections and gear expirations to your phone\'s calendar. Turning this off hides the calendar buttons.</p>'+(calOn()?'<button class="btn block" data-act="openCalendar">'+I.calendar+'Open calendar reminders</button>':'')+'</div>';
-  h+='<h2>Privacy</h2><div class="card pad"><label class="check" for="set-serial" style="padding-top:0"><input id="set-serial" type="checkbox" data-set="serial"'+(db.settings.showSerial?' checked':'')+'>Show serial number field</label><p class="small muted" style="margin:0">Serial numbers are optional, for insurance or theft reports. They stay on this device but are included in backup files. Turn this off to hide the field; you\'ll be asked whether to delete any already saved.</p></div>';
-  h+='<h2>What Leaves Your Phone</h2><div class="card pad small leaves"><ul>'+
+  h+='<h2>Appearance</h2><div class="card pad"><div class="seg wide theme-seg">'+[['system','System'],['light','Light'],['dark','Dark']].map(function(x){return '<button type="button" class="'+(th===x[0]?'on':'')+'" data-act="theme" data-t="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><p class="small muted" style="margin:8px 0 0">System follows your phone\'s light or dark mode.</p></div>';
+  /* backup */
+  var bs=backupState();
+  h+='<h2>Backup and Restore</h2><div class="card pad">';
+  h+='<div class="small" style="margin:0 0 10px"><b>'+(bs.lb?'Last backup: '+fmtDate(localDate(new Date(bs.lb))):'No backup yet')+'</b>'+(bs.lb&&bs.changes?' <span class="muted">· '+bs.changes+' new entr'+(bs.changes===1?'y':'ies')+' since</span>':'')+'</div>';
+  h+='<div class="row"><button class="btn primary" data-act="export">Save backup</button><label class="btn" for="importFile" style="margin:0;color:var(--text)">Restore backup</label></div><input type="file" id="importFile" accept="application/json,.json" hidden>';
+  if(PREVIEW) h+='<p class="small muted" style="margin:8px 0 0">Saving files is blocked in this preview. It works in the installed app.</p>';
+  h+='<p class="small muted" style="margin:10px 0 0">Your logbook lives only on this phone. Keep a recent backup in Google Drive, iCloud or your phone\'s files. Restoring can <b>merge</b> a backup in or <b>replace</b> everything (for a new phone).</p>';
+  h+='<p class="small muted" style="margin:6px 0 0"><b>Clearing the browser cache is safe.</b> Clearing site data or deleting the app erases your logbook.</p>';
+  h+='<button class="btn link" data-act="welcome" style="margin-top:6px;padding-left:0">How your data is stored</button>';
+  h+='</div>';
+  /* 2. features */
+  h+='<h2>Features</h2><div class="card setlist">';
+  h+=setRow('set-cond','conditions',condOn(),'Conditions on range sessions','Temperature, wind, weather and light, in a section you can open. Logged data is kept if you turn this off.');
+  h+=setRow('set-cal','calendar',calOn(),'Calendar reminders','Buttons to add battery changes, inspections and gear expirations to your calendar.',calOn()?'<button class="setlink" data-act="openCalendar">'+I.calendar+'<span>Open calendar reminders</span>'+I.chev+'</button>':'');
+  h+=setRow('set-serial','serial',db.settings.showSerial,'Serial number field','For insurance or theft reports. Included in backups. Turning it off asks whether to delete saved numbers.');
+  h+='</div>';
+  /* 4. your data */
+  h+='<h2>Your Data</h2>';
+  h+=fold('Storage','Space used, cleanup protection and safety copy','<div class="small" id="storeInfo">'+(storeMode==='idb'?'Checking storage\u2026':'<b>Limited storage.</b> This browser only allows about 5 MB here, roughly 25 photos. Save backups often.')+'</div>');
+  h+=fold('Spreadsheet export','CSV files for Excel, Google Sheets or Numbers','<p class="small" style="margin:0 0 10px">For reading and sorting, not for restoring; use a backup file for that. Serial numbers are only included when the serial number field is on. Each firearm also has a printable report on its Overview tab.</p><div class="csvbtns">'+CSV_KINDS.map(function(x){return '<button class="btn" data-act="csv" data-k="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>');
+  h+=fold('What\'s on this device',count+' firearm'+(count===1?'':'s')+', '+ss+' session'+(ss===1?'':'s'),'<dl class="kv" style="margin:0"><dt>Firearms</dt><dd class="num">'+count+'</dd><dt>Range sessions</dt><dd class="num">'+ss+'</dd><dt>Maintenance entries</dt><dd class="num">'+ms+'</dd><dt>Suppressors</dt><dd class="num">'+db.suppressors.length+'</dd><dt>Ammo loads</dt><dd class="num">'+db.ammo.length+'</dd><dt>Battery items</dt><dd class="num">'+db.devices.length+'</dd><dt>Range gear</dt><dd class="num">'+db.bags.length+'</dd></dl>');
+  /* 5. about */
+  h+='<h2>About</h2>';
+  h+=fold('What leaves your phone','Short answer: your logbook never does','<ul class="small leaves" style="margin:0">'+
     '<li><b>Your logbook: nothing.</b> Firearms, sessions, photos and serial numbers are saved only on this device. There\'s no server, no account and no code that uploads your data. Once installed, the app even works in airplane mode.</li>'+
     '<li><b>Backup files: only where you put them.</b> A backup includes everything, serial numbers too, so keep it somewhere you trust.</li>'+
     '<li><b>Phone backups:</b> your phone\'s own backup (Google or iCloud) may include app data, encrypted the same way it protects your photos and texts.</li>'+
     '<li><b>Loading the app:</b> GitHub Pages and Cloudflare deliver the app\'s files and see that the site was visited, like any website. They never see what\'s in your logbook. Fonts and icons are built into the app, so no other company is contacted.</li>'+
     '<li><b>Calendar reminders:</b> a Google Calendar button sends that one reminder\'s title and date to Google, only when you tap it. Apple Calendar and .ics files stay on your phone.</li>'+
     '<li><b>Tips:</b> Ko-fi only opens if you tap Buy a Round.</li>'+
-    '</ul><p class="muted" style="margin:8px 0 0">The app\'s code is public on <a href="https://github.com/RhettTheRogue/blammer-logbook" target="_blank" rel="noopener">GitHub</a>, so anyone can check this.</p></div>';
-  h+='<h2>Install on Your Phone</h2><div class="card pad small"><p style="margin:0 0 8px"><b>Android (Chrome):</b> menu \u22ee, then Install app or Add to Home screen.</p><p style="margin:0"><b>iPhone (Safari):</b> Share button, then Add to Home Screen. Always open it from the icon; data saved in Safari\'s tab and in the icon are kept separately.</p></div>';
-  h+='<h2>Support Blammer Logbook</h2><div class="card pad support"><p style="margin:0 0 12px">Blammer Logbook is free, with no ads and no accounts. If it\'s saved you a headache (or a gas ring), you can buy a round to help keep it that way.</p><a class="btn primary block" href="https://ko-fi.com/blammerlogbook" target="_blank" rel="noopener">Buy a Round on Ko-fi</a><p class="small muted" style="margin:10px 0 0">Opens ko-fi.com in your browser. Totally optional; the app stays free either way.</p><p class="ainote">Designed by a beginner shooter who wanted a better way to track his gear, built with the help of AI. If you\'d rather not support AI-assisted work, that\'s completely fine; the app is free for everyone either way.</p></div>';
+    '</ul><p class="small muted" style="margin:8px 0 0">The app\'s code is public on <a href="https://github.com/RhettTheRogue/blammer-logbook" target="_blank" rel="noopener">GitHub</a>, so anyone can check this.</p>');
+  h+=fold('Install on your phone','Android and iPhone steps','<p class="small" style="margin:0 0 8px"><b>Android (Chrome):</b> menu ⋮, then Install app or Add to Home screen.</p><p class="small" style="margin:0"><b>iPhone (Safari):</b> Share button, then Add to Home Screen. Always open it from the icon; data saved in Safari\'s tab and in the icon are kept separately.</p>');
+  h+='<div class="card pad support"><p style="margin:0 0 12px"><b>Blammer Logbook is free,</b> with no ads and no accounts. If it\'s saved you a headache (or a gas ring), you can buy a round to help keep it that way.</p><a class="btn primary block" href="https://ko-fi.com/blammerlogbook" target="_blank" rel="noopener">Buy a Round on Ko-fi</a><p class="small muted" style="margin:10px 0 0">Opens ko-fi.com in your browser. Totally optional; the app stays free either way.</p><p class="ainote">Designed by a beginner shooter who wanted a better way to track his gear, built with the help of AI. If you\'d rather not support AI-assisted work, that\'s completely fine; the app is free for everyone either way.</p></div>';
   if(PREVIEW) h+='<h2>Preview</h2><button class="btn block" data-act="resetSample">Reset sample data</button>';
-  h+='<p class="small" style="margin-top:24px"><button class="btn link" data-act="welcome">How your data is stored and backed up</button></p>';
-  h+='<p class="small muted" style="margin-top:8px">Blammer Logbook v'+VERSION+' \u00b7 Built with AI assistance. Tips are always optional.</p></main>';
+  h+='<p class="small muted" style="margin-top:20px;text-align:center">Blammer Logbook v'+VERSION+'</p></main>';
   return h;
 }
-
 function fmtBytes(b){return b>=1073741824?(Math.round(b/107374182.4)/10)+' GB':b>=1048576?(Math.round(b/104857.6)/10)+' MB':Math.max(1,Math.round(b/1024))+' KB'}
 function fillStorage(){
   var el=document.getElementById('storeInfo'); if(!el||storeMode!=='idb')return;
