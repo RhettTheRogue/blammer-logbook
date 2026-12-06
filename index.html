@@ -519,6 +519,9 @@ details.fold[open] summary::after{transform:translateY(-30%) rotate(-135deg)}
 .setrow .small{font-weight:400;letter-spacing:0;line-height:1.35}
 label.btn{font-size:inherit;font-weight:600;letter-spacing:0}
 .row>.btn,.row>label.btn{flex:1}
+/* v1.18 presets */
+.presetcard{margin-top:12px}
+.presetinfo{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--olive-soft)}
 </style>
 </head>
 <body>
@@ -753,7 +756,32 @@ var DEVICE_KINDS=[
 ];
 var BATTERIES=['CR2032','CR2025','CR2016','CR1632','CR1/3N','CR123A','CR2','AA','AAA','9V','LR44 / SR44','18650','16340 / RCR123A','Built-in rechargeable'];
 var BATTERY_NOTE='Swapping on a schedule beats finding out at the range. Many shooters change red dot batteries once a year on a date they\'ll remember. Keep a spare in your range bag.';
-return {DEVICE_KINDS:DEVICE_KINDS,BATTERIES:BATTERIES,BATTERY_NOTE:BATTERY_NOTE,DRILLS:DRILLS,MALF_TYPES:MALF_TYPES,SQUIB_NOTE:SQUIB_NOTE,CALIBERS:CALIBERS,CASE_TYPES:CASE_TYPES,AMMO_RESTRICT:AMMO_RESTRICT,RANGE_NOTE:RANGE_NOTE,AMMO_BRANDS:AMMO_BRANDS,BULLET_TYPES:BULLET_TYPES,AMMO_PURPOSES:AMMO_PURPOSES,PHOTO_SLOTS:PHOTO_SLOTS,RENAMES:RENAMES,TYPES:TYPES,STYLE_BLURB:STYLE_BLURB,PARTS:PARTS,FIELDS:FIELDS,INTERVALS:INTERVALS,CL:CL,BAGTYPES:BAGTYPES,BAGROWS:BAGROWS,BAGSECS:BAGSECS,MEDNOTE:MEDNOTE,ESSENTIALS:ESSENTIALS,GEARLOCS:GEARLOCS,GEARKINDS:GEARKINDS,GEARROWS:GEARROWS,PLATE_LEVELS:PLATE_LEVELS,PLATE_MATERIALS:PLATE_MATERIALS,PLATE_CUTS:PLATE_CUTS,POUCH_NAMES:POUCH_NAMES,PLATE_NOTE:PLATE_NOTE};
+/* v1.18 manufacturer presets: suggested numbers from manufacturer guidance where published, otherwise common practice.
+   life: rated life in rounds keyed by part name; add: extra parts [name, ratedLife]; parts: full part list override */
+var PRESET_NOTE='Suggested starting points from manufacturer guidance where it\'s published and common practice where it isn\'t. Your manual comes first, and hot loads, suppressors or lots of dry fire can wear parts sooner.';
+var PRESETS=[
+  {k:'glock19',name:'Glock 19',t:'pistol',s:'striker',make:'Glock',model:'19',cal:'9mm',life:{'Recoil Spring / Guide Rod':5000,'Striker Spring':20000,'Extractor':20000},src:'Recoil spring about every 5,000 rounds (commonly cited Glock guidance); spring and extractor rebuild around 20,000.'},
+  {k:'glock17',name:'Glock 17',t:'pistol',s:'striker',make:'Glock',model:'17',cal:'9mm',life:{'Recoil Spring / Guide Rod':5000,'Striker Spring':20000,'Extractor':20000},src:'Recoil spring about every 5,000 rounds (commonly cited Glock guidance); spring and extractor rebuild around 20,000.'},
+  {k:'glock43x',name:'Glock 43X / 48',t:'pistol',s:'striker',make:'Glock',model:'43X',cal:'9mm',life:{'Recoil Spring / Guide Rod':3000,'Striker Spring':20000,'Extractor':20000},src:'Slimline recoil springs work harder, so a shorter 3,000-round interval is common practice.'},
+  {k:'p365',name:'Sig Sauer P365 / P365XL',t:'pistol',s:'striker',make:'Sig Sauer',model:'P365',cal:'9mm',life:{'Recoil Spring / Guide Rod':2500},src:'Sig Sauer\'s guidance for the P365 recoil spring is about every 2,500 rounds.'},
+  {k:'p320',name:'Sig Sauer P320 / M17 / M18',t:'pistol',s:'striker',make:'Sig Sauer',model:'P320',cal:'9mm',life:{'Recoil Spring / Guide Rod':5000},src:'Recoil spring 3,000 to 5,000 rounds is the general guideline for full-size pistols.'},
+  {k:'mp9',name:'Smith & Wesson M&P9 2.0',t:'pistol',s:'striker',make:'Smith & Wesson',model:'M&P9 2.0',cal:'9mm',life:{'Recoil Spring / Guide Rod':5000},src:'Recoil spring 3,000 to 5,000 rounds is the general guideline for full-size pistols.'},
+  {k:'hellcat',name:'Springfield Hellcat',t:'pistol',s:'striker',make:'Springfield Armory',model:'Hellcat',cal:'9mm',life:{'Recoil Spring / Guide Rod':3000},src:'Micro-compact recoil springs wear faster; 3,000 rounds is common practice.'},
+  {k:'cz75',name:'CZ 75 / Shadow 2',t:'pistol',s:'hammer',make:'CZ',model:'75',cal:'9mm',life:{'Recoil Spring / Guide Rod':5000},src:'CZ parts guidance: factory recoil spring every 5,000 to 10,000 rounds (lighter springs 3,000 to 5,000).'},
+  {k:'beretta92',name:'Beretta 92FS / M9',t:'pistol',s:'hammer',make:'Beretta',model:'92FS',cal:'9mm',life:{'Recoil Spring / Guide Rod':5000,'Firing Pin Spring':10000,'Extractor':10000},add:[['Locking Block',15000]],src:'Beretta 92 maintenance guidance: recoil spring every 5,000 rounds, firing pin and extractor parts at 10,000, locking block at 15,000.'},
+  {k:'m1911',name:'1911 (.45 ACP)',t:'pistol',s:'hammer',make:'',model:'1911',cal:'.45 ACP',life:{'Recoil Spring / Guide Rod':2000,'Firing Pin Spring':3000,'Hammer Spring (Mainspring)':5000},src:'Ed Brown: recoil spring every 1,000 to 2,000 rounds, firing pin spring and mainspring every 3,000 to 5,000. 9mm 1911s go longer.'},
+  {k:'ar15',name:'AR-15 (5.56)',t:'rifle',s:'ar',make:'',model:'AR-15',cal:'5.56 NATO',life:{'Barrel':15000,'Buffer Spring and Weight':5000,'Bolt Carrier Group':10000,'Extractor / Extractor Spring':5000,'Ejector / Ejector Spring':5000,'Gas Rings':4000},src:'Common AR-15 practice: gas rings 3,000 to 5,000, extractor and buffer springs about 5,000, bolt 10,000+, barrel 10,000 to 20,000.'},
+  {k:'ar10',name:'AR-10 (.308)',t:'rifle',s:'ar',make:'',model:'AR-10',cal:'.308 Win',life:{'Barrel':7500,'Buffer Spring and Weight':5000,'Bolt Carrier Group':10000,'Extractor / Extractor Spring':5000,'Ejector / Ejector Spring':5000,'Gas Rings':4000},src:'Same spring and ring practice as the AR-15; .308 barrels commonly last 5,000 to 10,000 rounds.'},
+  {k:'ak',name:'AK-Pattern (7.62x39)',t:'rifle',s:'semi',make:'',model:'AK',cal:'7.62x39',src:'No widely published part-life numbers; cleaning intervals only. Clean the same day after corrosive surplus ammo.'},
+  {k:'ruger1022',name:'Ruger 10/22',t:'rifle',s:'semi',make:'Ruger',model:'10/22',cal:'.22 LR',iv:[500,1500],parts:[['Barrel'],['Bolt'],['Recoil Spring'],['Extractor'],['Firing Pin'],['Trigger Group'],['Magazine Springs']],src:'Rimfire barrels go several hundred rounds or more between cleanings; the receiver and bolt need attention first.'},
+  {k:'bolt308',name:'Bolt-Action (.308)',t:'rifle',s:'bolt',make:'',model:'',cal:'.308 Win',life:{'Barrel':7500},src:'.308 Win barrels commonly last 5,000 to 10,000 rounds of accurate fire.'},
+  {k:'bolt65',name:'Bolt-Action (6.5 Creedmoor)',t:'rifle',s:'bolt',make:'',model:'',cal:'6.5 Creedmoor',life:{'Barrel':3000},src:'6.5 Creedmoor barrels commonly last 2,500 to 4,000 rounds of accurate fire.'},
+  {k:'rem870',name:'Remington 870',t:'shotgun',s:'pump',make:'Remington',model:'870',cal:'12 ga',src:'Pump shotguns rarely wear out by round count; inspect the action bars, extractor and springs, and clean after wet or dirty days.'},
+  {k:'moss500',name:'Mossberg 500 / 590',t:'shotgun',s:'pump',make:'Mossberg',model:'500',cal:'12 ga',src:'Pump shotguns rarely wear out by round count; inspect the action bars, extractor and springs, and clean after wet or dirty days.'},
+  {k:'benelli',name:'Benelli M2 / M4',t:'shotgun',s:'semi',make:'Benelli',model:'M4',cal:'12 ga',src:'No published spring intervals; keep the action and gas or inertia parts clean and replace springs when cycling gets weak.'},
+  {k:'beretta1301',name:'Beretta 1301 / A300',t:'shotgun',s:'semi',make:'Beretta',model:'1301',cal:'12 ga',src:'No published spring intervals; clean the gas piston and cylinder regularly and replace springs when cycling gets weak.'}
+];
+return {PRESETS:PRESETS,PRESET_NOTE:PRESET_NOTE,DEVICE_KINDS:DEVICE_KINDS,BATTERIES:BATTERIES,BATTERY_NOTE:BATTERY_NOTE,DRILLS:DRILLS,MALF_TYPES:MALF_TYPES,SQUIB_NOTE:SQUIB_NOTE,CALIBERS:CALIBERS,CASE_TYPES:CASE_TYPES,AMMO_RESTRICT:AMMO_RESTRICT,RANGE_NOTE:RANGE_NOTE,AMMO_BRANDS:AMMO_BRANDS,BULLET_TYPES:BULLET_TYPES,AMMO_PURPOSES:AMMO_PURPOSES,PHOTO_SLOTS:PHOTO_SLOTS,RENAMES:RENAMES,TYPES:TYPES,STYLE_BLURB:STYLE_BLURB,PARTS:PARTS,FIELDS:FIELDS,INTERVALS:INTERVALS,CL:CL,BAGTYPES:BAGTYPES,BAGROWS:BAGROWS,BAGSECS:BAGSECS,MEDNOTE:MEDNOTE,ESSENTIALS:ESSENTIALS,GEARLOCS:GEARLOCS,GEARKINDS:GEARKINDS,GEARROWS:GEARROWS,PLATE_LEVELS:PLATE_LEVELS,PLATE_MATERIALS:PLATE_MATERIALS,PLATE_CUTS:PLATE_CUTS,POUCH_NAMES:POUCH_NAMES,PLATE_NOTE:PLATE_NOTE};
 })();
 
 /* Blammer Logbook silhouette icons (original drawings). var(--tile) = background of the tile they sit on. */
@@ -780,8 +808,8 @@ var BL_ICONS={
 (function(){
 'use strict';
 var PREVIEW=!!window.BLAMMER_PREVIEW;
-var KEY=PREVIEW?'blammer-logbook-preview-v117':'blammer-logbook-v1';
-var VERSION='1.17';
+var KEY=PREVIEW?'blammer-logbook-preview-v118':'blammer-logbook-v1';
+var VERSION='1.18';
 
 /* ---------- icons ---------- */
 var I={
@@ -844,7 +872,7 @@ function fix(d){
    referenced from records as 'ph:<id>'; PHOTOS holds them in memory as data URLs. Backups still
    carry photos inline as data URLs. localStorage is only read once to migrate older data, and is
    the fallback if IndexedDB is unavailable. */
-var IDBNAME=PREVIEW?'blammer-logbook-preview-v117':'blammer-logbook';
+var IDBNAME=PREVIEW?'blammer-logbook-preview-v118':'blammer-logbook';
 var idb=null, storeMode='local', PHOTOS={};
 function loadLocal(){
   try{var s=localStorage.getItem(KEY); if(s){var d=JSON.parse(s); if(d&&Array.isArray(d.firearms))return fix(d);}}catch(e){}
@@ -870,7 +898,7 @@ function idbOpenRetry(){
   });
 }
 /* safety copy: the logbook without photos, mirrored to localStorage after every save */
-var SAFEKEY=PREVIEW?'blammer-logbook-preview-v117-safety':'blammer-logbook-safety', safeAt=0, restoredFromSafety=false;
+var SAFEKEY=PREVIEW?'blammer-logbook-preview-v118-safety':'blammer-logbook-safety', safeAt=0, restoredFromSafety=false;
 function writeSafety(snap){try{localStorage.setItem(SAFEKEY,JSON.stringify({t:Date.now(),db:snap}));safeAt=Date.now();}catch(e){}}
 function readSafety(){try{var o=JSON.parse(localStorage.getItem(SAFEKEY)||'null');if(o&&o.db){var d=JSON.parse(o.db);if(d&&Array.isArray(d.firearms))return {t:o.t,db:d};}}catch(e){}return null}
 function idbTx(stores,mode,work){
@@ -1991,6 +2019,45 @@ function vCalendar(){
   h+='<p class="small muted">Cleanings and part life count rounds, not days, so they can\'t go on a calendar. The app still tracks them on the Status tab. When you log a battery change or inspection, add the new reminder here, since your calendar doesn\'t update on its own.</p>';
   return h+'</main>';
 }
+/* ---------- manufacturer presets (v1.18) ---------- */
+function PRESET(k2){for(var i=0;i<BL.PRESETS.length;i++)if(BL.PRESETS[i].k===k2)return BL.PRESETS[i];return null}
+function presetOptions(cur,ph,onlyT){
+  return '<option value="">'+ph+'</option>'+['pistol','rifle','shotgun'].filter(function(t){return !onlyT||t===onlyT}).map(function(t){return '<optgroup label="'+BL.TYPES[t].label+'s">'+BL.PRESETS.filter(function(p){return p.t===t}).map(function(p){return '<option value="'+p.k+'"'+(p.k===cur?' selected':'')+'>'+esc(p.name)+'</option>'}).join('')+'</optgroup>'}).join('');
+}
+/* fill a form draft from a preset; on an existing firearm, only fill blanks */
+function applyPresetDraft(dr,P,editing){
+  dr.preset=P.k;
+  if(!editing||!dr.make) dr.make=P.make||dr.make||'';
+  if(!editing||!dr.model) dr.model=P.model||dr.model||'';
+  if(!editing||!dr.caliber) dr.caliber=P.cal||dr.caliber||'';
+  var iv=P.iv||intervalsFor(P.t,P.s), od=intervalsFor(ftype(dr),fstyle(dr));
+  if(!editing||!n(dr.quickInterval)||n(dr.quickInterval)===od[0]) dr.quickInterval=iv[0];
+  if(!editing||!n(dr.deepInterval)||n(dr.deepInterval)===od[1]) dr.deepInterval=iv[1];
+  dr.type=P.t; dr.style=P.s;
+  return dr;
+}
+function presetParts(P){
+  var list=(P.parts||partsFor(P.t,P.s)).map(newPart);
+  list.forEach(function(p){if(P.life&&P.life[p.name])p.ratedLife=P.life[p.name]});
+  (P.add||[]).forEach(function(x){var p=newPart([x[0]]);p.ratedLife=x[1];list.push(p)});
+  return list;
+}
+/* on an existing firearm: add rated life only where it's blank, and add any extra parts it's missing */
+function fillPresetParts(f,P){
+  var filled=0, added=0; f.parts=f.parts||[];
+  f.parts.forEach(function(p){var v=P.life&&P.life[p.name];if(v&&!n(p.ratedLife)){p.ratedLife=v;filled++;}});
+  (P.add||[]).forEach(function(x){if(!f.parts.some(function(p){return p.name.toLowerCase()===x[0].toLowerCase()})){var p=newPart([x[0]]);p.ratedLife=x[1];f.parts.push(p);added++;}});
+  return {filled:filled,added:added};
+}
+function presetCard(v,editing){
+  var P=PRESET(v.preset);
+  var h='<div class="card presetcard"><label for="f-preset" style="margin-top:0">Common model <span class="opt">optional</span></label><select id="f-preset" name="preset" data-pf="1">'+presetOptions(P?P.k:'',editing?'Pick one to fill in suggested numbers':'None, I\'ll fill it in',editing?ftype(v):'')+'</select>';
+  if(P){
+    var lives=Object.keys(P.life||{}).map(function(k2){return k2.replace(' / Guide Rod','')+' '+fmt(P.life[k2])}).concat((P.add||[]).map(function(x){return x[0]+' '+fmt(x[1])}));
+    h+='<div class="presetinfo small"><b>'+(lives.length?'Suggested part life:':'Fills in the basics and cleaning intervals.')+'</b> '+esc(lives.join(', '))+'<p class="muted" style="margin:6px 0 0">'+esc(P.src)+'</p><p class="muted" style="margin:6px 0 0">'+esc(BL.PRESET_NOTE)+'</p>'+(editing?'<p style="margin:6px 0 0"><b>Only fills in blanks.</b> Part life you\'ve already entered is kept.</p>':'')+'</div>';
+  } else h+='<div class="hint">'+(editing?'Fills in suggested cleaning intervals and part life for blank parts.':'Fills in make, model, caliber, cleaning intervals and suggested part life.')+'</div>';
+  return h+'</div>';
+}
 /* ---------- trip essentials ---------- */
 function tripFirearms(){
   var ids=[];
@@ -2299,6 +2366,7 @@ function vFirearmType(){
     Object.keys(BL.TYPES[t].styles).forEach(function(s){var blurb=BL.STYLE_BLURB[(t==='shotgun'&&s==='semi')?'semi_sg':s]||'';h+='<button class="typecard" data-act="pickStyle" data-s="'+s+'">'+silFor(t,s)+'<b>'+BL.TYPES[t].styles[s]+'</b><span>'+blurb+'</span></button>'});
     h+='</div><p class="small muted">The style sets the starting parts list, profile fields and new firearm checklist. You can change it later.</p>';
   }
+  h+='<h3 class="bigq" style="margin-top:22px">Or start from a common model</h3><div class="card"><select id="presetPick" data-pp="1" aria-label="Common model">'+presetOptions('','Pick a model\u2026')+'</select><div class="hint">Fills in the type, caliber, cleaning intervals and suggested part life. You can change anything.</div></div>';
   return h+'</main>';
 }
 var pendingPhoto; // undefined = unchanged, null = removed, string = new
@@ -2314,7 +2382,7 @@ function vFirearmForm(){
    '<div class="card"><label>Type</label><div class="chips">'+Object.keys(BL.TYPES).map(function(x){return '<button type="button" class="chip'+(x===t?' on':'')+'" data-act="formType" data-t="'+x+'">'+BL.TYPES[x].label+'</button>'}).join('')+'</div>'+
    '<label>Style</label><div class="chips">'+Object.keys(BL.TYPES[t].styles).map(function(x){return '<button type="button" class="chip'+(x===s?' on':'')+'" data-act="formStyle" data-s="'+x+'">'+BL.TYPES[t].styles[x]+'</button>'}).join('')+'</div>'+
    (f&&(t!==ftype(f)||s!==fstyle(f))?'<div class="hint">Changing the type keeps everything you\'ve entered. When you save, you can add any standard parts for the new type.</div>':'')+
-   '</div><div class="card" style="margin-top:12px">'+
+   '</div>'+presetCard(v,!!f)+'<div class="card" style="margin-top:12px">'+
    '<label for="f-name">Blammer name</label><input id="f-name" name="name" type="text" required value="'+esc(v.name)+'" placeholder="e.g., Ol\' Reliable"'+(f?'':' autofocus')+'>'+
    '<label>Photo</label><div class="photo-pick" id="photoBox">'+photoPicker(shown,silFor(t,s))+'</div><input id="f-photo" type="file" accept="image/*" hidden>'+
    '<div class="grid2"><div><label for="f-cal">'+calLabel(t)+'</label><input id="f-cal" name="caliber" type="text" list="calList" value="'+esc(v.caliber)+'" placeholder="'+(t==='shotgun'?'12 ga':t==='pistol'?'9mm':'5.56')+'"></div><div><label for="f-pur">Purchased / assembled</label><input id="f-pur" name="purchased" type="date" value="'+esc(v.purchased)+'"></div></div>'+
@@ -3152,6 +3220,10 @@ document.addEventListener('change',function(e){
   if(t.dataset&&t.dataset.flag)refreshAutoFlags(t.closest('form'));
   var am=t.id&&t.id.match(/^a-photo-(\d)$/);
   if(am&&t.files&&t.files[0]){var si=+am[1];readPhoto(t.files[0],function(u){pendingAmmoPhotos[si]=u;refreshAmmoSlot(si);},1600,0.85);}
+  if(view.name==='firearmType'&&t.dataset&&t.dataset.pp){var P0=PRESET(t.value);if(!P0)return;pendingPhoto=undefined;go({name:'firearmForm',draft:applyPresetDraft({},P0,false)});return;}
+  if(view.name==='firearmForm'&&t.dataset&&t.dataset.pf){var fx=view.id?F(view.id):null,drp=readForm(t.closest('form')),P1=PRESET(t.value);
+    if(P1){var base=Object.assign({},fx||{},view.draft||{},drp);drp=applyPresetDraft(base,P1,!!fx);} else {drp.preset='';}
+    view.draft=drp;keepView();var py=window.scrollY;render();window.scrollTo(0,py);return;}
   if(view.name==='deviceForm'&&t.dataset&&t.dataset.dk){var fm=readForm(t.closest('form')),oK=DK(view.kindNow||(view.did?DV(view.did).kind:'dot')),nK=DK(fm.kind);if(!fm.battery||fm.battery===oK[3])fm.battery=nK[3];if(!isSet(fm.everyMonths)||fm.everyMonths===''||n(fm.everyMonths)===oK[2])fm.everyMonths=nK[2];var wh=fm.where||'';fm.firearmId=wh.indexOf('f:')===0?wh.slice(2):'';fm.bagId=wh.indexOf('b:')===0?wh.slice(2):'';view.draft=fm;view.kindNow=nK[0];keepView();render();return;}
   if(view.name==='session'&&t.dataset&&t.dataset.al!==undefined&&t.value==='__new'){var nd=sessDraft(t.closest('form')),li=+t.dataset.al;nd.ammoLines[li].ammoId=AM(t.dataset.prev)?t.dataset.prev:'';view.draft=nd;view.newLoadLine=li;keepView();pendingAmmoPhotos=[undefined,undefined];go({name:'ammoForm',fromSess:true,preCal:(F(view.id)||{}).caliber||''});return;}
   if(view.name==='session'&&t.dataset&&t.dataset.dr){var dd=sessDraft(t.closest('form')),di2=+t.id.split('-').pop(),dx=dd.drills[di2],DP=DR(dx.type);if(DP[0]!=='custom'){if(!isSet(dx.dist)||dx.dist==='')dx.dist=DP[3];dx.of=DP[2];}view.draft=dd;keepView();var sy3=window.scrollY;render();window.scrollTo(0,sy3);return;}
@@ -3173,7 +3245,10 @@ document.addEventListener('submit',function(e){
     if(!d.name){toast('Give it a name');return;}
     var isNew=!f, t=BL.TYPES[d.type]?d.type:'rifle', s=BL.TYPES[t].styles[d.style]?d.style:Object.keys(BL.TYPES[t].styles)[0];
     var changed=!isNew&&(t!==ftype(f)||s!==fstyle(f));
-    var nf=f||{id:uid(),created:Date.now(),parts:partsFor(t,s).map(newPart),checklist:{}};
+    var PS=PRESET(d.preset); if(PS&&(PS.t!==t||PS.s!==s))PS=null;
+    var nf=f||{id:uid(),created:Date.now(),parts:PS?presetParts(PS):partsFor(t,s).map(newPart),checklist:{}};
+    var pfill=null; if(f&&PS&&d.preset!==f.preset) pfill=fillPresetParts(f,PS);
+    if('preset' in d) nf.preset=PS?PS.k:(nf.preset||'');
     nf.type=t; nf.style=s; nf.rental=!!d.rental;
     if(isNew&&nf.rental){nf.parts=[];nf.checklist={dismissed:true};}
     ['name','caliber','purchased','make','model','serial'].concat(ALLFIELDS).forEach(function(x){if(x in d)nf[x]=d[x]||''});
@@ -3214,7 +3289,7 @@ document.addEventListener('submit',function(e){
         });
       }
       else toast('Saved');
-    } else { back(); toast('Saved'); }
+    } else { back(); toast(pfill&&(pfill.filled||pfill.added)?'Saved. Suggested life added to '+(pfill.filled+pfill.added)+' part'+(pfill.filled+pfill.added===1?'':'s'):'Saved'); }
   }
   if(type==='session'){
     var sx=view.sid?db.sessions.filter(function(x){return x.id===view.sid})[0]:null;
