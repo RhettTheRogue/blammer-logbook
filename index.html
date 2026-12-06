@@ -489,6 +489,11 @@ details.conds[open] summary .small{display:none}
 .condbar{display:grid;grid-template-columns:96px 1fr auto 18px;gap:8px;align-items:center;margin-top:5px;font-size:14px}
 .condbar .hbar{margin:0}
 .condbar .num{font-weight:700;text-align:right}
+/* v1.16 calendar reminders */
+.calbtns{margin-top:8px;gap:8px;flex-wrap:wrap}
+.calbtns .btn{flex:1 1 140px;min-height:40px;padding:8px 10px;font-size:15px;text-decoration:none;justify-content:center}
+.calitem{align-items:flex-start}
+.calcard{margin-top:12px}
 </style>
 </head>
 <body>
@@ -750,11 +755,12 @@ var BL_ICONS={
 (function(){
 'use strict';
 var PREVIEW=!!window.BLAMMER_PREVIEW;
-var KEY=PREVIEW?'blammer-logbook-preview-v115':'blammer-logbook-v1';
-var VERSION='1.15';
+var KEY=PREVIEW?'blammer-logbook-preview-v116':'blammer-logbook-v1';
+var VERSION='1.16';
 
 /* ---------- icons ---------- */
 var I={
+ calendar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 14v4M10 16h4"/></svg>',
  battery:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="17" height="10" rx="2"/><path d="M22 11v2M6 10v4M10 10v4"/></svg>',
  timer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="8"/><path d="M12 14V10M9 2h6M12 2v4M19 7l1.5-1.5"/></svg>',
  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
@@ -805,7 +811,7 @@ function fix(d){
   d.ammo=d.ammo||[];d.ammoLog=d.ammoLog||[];d.devices=d.devices||[];d.devices.forEach(function(x){x.history=Array.isArray(x.history)?x.history:[]});d.ammo.forEach(function(a){if(!Array.isArray(a.photos))a.photos=['',''];});
   d.bags.forEach(function(b){(b.rows||[]).forEach(function(r){var nl=BL.RENAMES[r.label],ns=BL.RENAMES[r.sec];if(nl)r.label=nl;if(ns)r.sec=ns;})});
   d.trip=d.trip||{checks:{},bags:[]};d.trip.checks=d.trip.checks||{};d.trip.bags=d.trip.bags||[];
-  d.settings=d.settings||{};if(d.settings.showSerial===undefined)d.settings.showSerial=true;if(d.settings.conditions===undefined)d.settings.conditions=true;
+  d.settings=d.settings||{};if(d.settings.showSerial===undefined)d.settings.showSerial=true;if(d.settings.conditions===undefined)d.settings.conditions=true;if(d.settings.calendar===undefined)d.settings.calendar=true;
   d.firearms.forEach(function(f){if(!f.type){f.type='rifle';f.style=f.style||'ar';}});
   return d;
 }
@@ -813,7 +819,7 @@ function fix(d){
    referenced from records as 'ph:<id>'; PHOTOS holds them in memory as data URLs. Backups still
    carry photos inline as data URLs. localStorage is only read once to migrate older data, and is
    the fallback if IndexedDB is unavailable. */
-var IDBNAME=PREVIEW?'blammer-logbook-preview-v115':'blammer-logbook';
+var IDBNAME=PREVIEW?'blammer-logbook-preview-v116':'blammer-logbook';
 var idb=null, storeMode='local', PHOTOS={};
 function loadLocal(){
   try{var s=localStorage.getItem(KEY); if(s){var d=JSON.parse(s); if(d&&Array.isArray(d.firearms))return fix(d);}}catch(e){}
@@ -839,7 +845,7 @@ function idbOpenRetry(){
   });
 }
 /* safety copy: the logbook without photos, mirrored to localStorage after every save */
-var SAFEKEY=PREVIEW?'blammer-logbook-preview-v115-safety':'blammer-logbook-safety', safeAt=0, restoredFromSafety=false;
+var SAFEKEY=PREVIEW?'blammer-logbook-preview-v116-safety':'blammer-logbook-safety', safeAt=0, restoredFromSafety=false;
 function writeSafety(snap){try{localStorage.setItem(SAFEKEY,JSON.stringify({t:Date.now(),db:snap}));safeAt=Date.now();}catch(e){}}
 function readSafety(){try{var o=JSON.parse(localStorage.getItem(SAFEKEY)||'null');if(o&&o.db){var d=JSON.parse(o.db);if(d&&Array.isArray(d.firearms))return {t:o.t,db:d};}}catch(e){}return null}
 function idbTx(stores,mode,work){
@@ -1248,6 +1254,7 @@ function hStatus(){
   var pr=essentialsProgress();
   h+='<h2>Before Your Next Trip</h2><button class="card fcard" data-act="essentials"><div class="thumb">'+I.list+'</div><div class="grow" style="flex:1;min-width:0"><div class="name">Pre-Range Checklist</div><div class="small muted">Run through it before every trip</div><div class="meter"><i style="width:'+Math.round(pr.done/pr.tot*100)+'%"></i></div><div class="small muted num" style="margin-top:4px">'+pr.done+' of '+pr.tot+' ready</div></div>'+I.chev+'</button>';
   if(db.sessions.length){var mo=monthly(db.sessions);h+='<h2>Rounds Per Month</h2><div class="card pad chartcard">'+barChart(mo,{label:'Rounds fired per month, all firearms'})+'<p class="small muted" style="margin:8px 0 0">All firearms, last 12 months: '+fmt(mo.reduce(function(t,x){return t+x.v},0))+' rounds.</p></div>';}
+  if(calOn()){var cn=calItems().length; if(cn) h+='<button class="card fcard" data-act="openCalendar" style="margin-top:12px"><div class="thumb">'+I.calendar+'</div><div class="grow" style="flex:1;min-width:0"><div class="name">Calendar Reminders</div><div class="small muted">'+cn+' dated reminder'+(cn>1?'s':'')+' you can add to your phone\'s calendar</div></div>'+I.chev+'</button>';}
   if(allRuns().length) h+='<h2>Timed Drills</h2><button class="card fcard" data-act="drillCompare"><div class="thumb">'+I.timer+'</div><div class="grow" style="flex:1;min-width:0"><div class="name">Compare Firearms</div><div class="small muted">'+(compareReady()?'See which firearm you\'re fastest with on each drill':'Log drills on a second firearm to compare')+'</div></div>'+I.chev+'</button>';
   var rec=db.sessions.map(function(x){return {t:'s',x:x,key:k(x.date,x.created)}}).concat(db.maintenance.map(function(x){return {t:'m',x:x,key:k(x.date,x.created)}})).sort(function(a,b){return a.key<b.key?1:-1}).slice(0,5);
   if(rec.length){
@@ -1792,6 +1799,7 @@ function vDevice(){
   h+='<main class="wrap">';
   h+='<div class="alert '+(st.lv==='bad'?'bad':st.lv==='warn'?'warn':'ok')+'" style="margin-top:14px">'+(st.lv==='ok'?I.ok:I.warn)+'<span>'+esc(devStatusTxt(d))+'</span></div>';
   h+='<button class="btn primary block" data-act="devReplaced" style="margin-top:12px">'+I.battery+(isRechargeable(d)?'Charged it today':'Changed the battery today')+'</button>';
+  if(calOn()&&devDue(d)){var cit=calItems().filter(function(x){return x.id==='dv-'+d.id})[0]; if(cit) h+='<div class="card pad calcard"><div class="small"><b>Add the next one to your calendar</b> <span class="muted">('+fmtDate(cit.date)+')</span></div>'+calButtons(cit)+'</div>';}
   var rows=[['Type',K[1]],['Battery',devBattLbl(d)||'Not set'],['Where it lives',devWhere(d)||'Not attached to anything'],['Last '+(isRechargeable(d)?'charged':'changed'),devLast(d)?fmtDate(devLast(d)):'Not logged'],[(isRechargeable(d)?'Charge':'Change')+' every',n(d.everyMonths)?n(d.everyMonths)+' month'+(n(d.everyMonths)===1?'':'s'):'No reminder'],['Next due',st.due?fmtDate(st.due):''],['Notes',d.notes]].filter(function(x){return x[1]});
   h+='<h2>Details</h2><div class="card"><dl class="kv">'+rows.map(function(x){return '<dt>'+esc(x[0])+'</dt><dd>'+esc(x[1])+'</dd>'}).join('')+'</dl></div>';
   var hist=(d.history||[]).slice().sort().reverse();
@@ -1898,6 +1906,65 @@ function condProgress(f){
   });
   h+='<p class="small muted" style="margin:8px 0 0">Average MOA'+(dists.length>1?' at '+dsel+' yd':'')+', with the number of groups. Longer bars are bigger groups. Needs at least 2 groups in each kind of condition. You\'re getting better over time too, so treat this as a hint, not proof.</p>';
   return h+'</div>';
+}
+/* ---------- calendar reminders (v1.16) ---------- */
+function calOn(){return db.settings.calendar!==false}
+function onIOS(){return /iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)}
+function minusDays(ds,dd){var p=ds.split('-');return localDate(new Date(+p[0],+p[1]-1,+p[2]-dd))}
+/* Only reminders with a real date can go on a calendar. Cleanings and part life count rounds, so they stay in the app. */
+function calItems(){
+  var out=[], t0=today();
+  var add=function(o){if(!o.date)return;o.overdue=o.date<t0;if(o.overdue)o.date=t0;out.push(o)};
+  db.devices.forEach(function(d){var due=devDue(d);if(due)add({id:'dv-'+d.id,date:due,days:1,kind:'Battery',title:(isRechargeable(d)?'Charge: ':'Change battery: ')+d.name+(d.battery&&!isRechargeable(d)?' ('+devBattLbl(d)+')':''),where:devWhere(d),act:'openDevice',attr:'data-did="'+d.id+'"'})});
+  db.firearms.forEach(function(f){if(f.rental)return;(f.parts||[]).forEach(function(p){var due=inspDue(f,p);if(due)add({id:'pi-'+p.id,date:due,days:1,kind:'Inspection',title:'Inspect '+p.name+': '+f.name,where:f.name,act:'open',attr:'data-id="'+f.id+'"'})})});
+  db.bags.forEach(function(b){
+    var one=function(r,label){if(!r.exp)return;var pl=r.kind==='plate';add({id:'gx-'+b.id+'-'+label,date:r.exp,days:pl?90:14,kind:pl?'Plate warranty':'Expiration',title:(pl?'Plate warranty ends: ':'Replace expiring item: ')+label+' ('+b.name+')',where:b.name,act:'openBag',attr:'data-bid="'+b.id+'"'})};
+    (b.rows||[]).forEach(function(r){one(r,r.label);(r.items||[]).forEach(function(it){one(it,r.label+' \u203a '+it.label)})});
+  });
+  return out.sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
+}
+function icsEsc(s){return String(s||'').replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
+function icsFold(line){var out=[],s=line;while(s.length>73){out.push(s.slice(0,73));s=' '+s.slice(73);}out.push(s);return out.join('\r\n')}
+function icsDate(ds){return ds.replace(/-/g,'')}
+function calDetails(it){return 'Reminder from Blammer Logbook'+(it.where?' ('+it.where+')':'')+'. Log it in the app when it\'s done.'+(it.kind==='Battery'?' If you change it early, delete this reminder and add the new one.':'')}
+function icsText(items){
+  var now=new Date(), stamp=now.getUTCFullYear()+('0'+(now.getUTCMonth()+1)).slice(-2)+('0'+now.getUTCDate()).slice(-2)+'T'+('0'+now.getUTCHours()).slice(-2)+('0'+now.getUTCMinutes()).slice(-2)+'00Z';
+  var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Blammer Logbook//Reminders//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  items.forEach(function(it){
+    var end=localDate(new Date(+it.date.slice(0,4),+it.date.slice(5,7)-1,+it.date.slice(8,10)+1));
+    var trig=it.overdue?'PT9H':it.days<=1?'-PT15H':'-P'+(it.days-1)+'DT15H'; /* 9 AM, this many days before (9 AM today if overdue) */
+    L.push('BEGIN:VEVENT','UID:'+icsEsc(it.id.replace(/[^\w-]/g,'_'))+'-'+icsDate(it.date)+'@blammerlogbook.com','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+icsDate(it.date),'DTEND;VALUE=DATE:'+icsDate(end),
+      'SUMMARY:'+icsEsc(it.title),'DESCRIPTION:'+icsEsc(calDetails(it)),'TRANSP:TRANSPARENT',
+      'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(it.title),'TRIGGER:'+trig,'END:VALARM','END:VEVENT');
+  });
+  L.push('END:VCALENDAR');
+  return L.map(icsFold).join('\r\n')+'\r\n';
+}
+function gcalUrl(it){
+  var end=localDate(new Date(+it.date.slice(0,4),+it.date.slice(5,7)-1,+it.date.slice(8,10)+1));
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(it.title)+'&dates='+icsDate(it.date)+'/'+icsDate(end)+'&details='+encodeURIComponent(calDetails(it));
+}
+function saveIcs(items,name){
+  var txt=icsText(items), blob=new Blob([txt],{type:'text/calendar'});
+  if(onIOS()){
+    /* iPhone: a plain download, which opens in Apple Calendar when tapped. Never navigate away from a home-screen app. */
+    try{var a2=document.createElement('a');a2.href=URL.createObjectURL(blob);a2.download=name;document.body.appendChild(a2);a2.click();setTimeout(function(){URL.revokeObjectURL(a2.href);a2.remove()},60000);toast('Tap the download to add '+(items.length>1?'them':'it')+' to Apple Calendar. If that doesn\'t work, use Google Calendar.');return;}catch(e){}
+  }
+  saveFile(name,blob,'Blammer Logbook reminders',function(){toast(items.length>1?items.length+' reminders saved. Open the file to add them to your calendar.':'Reminder saved. Open the file to add it to your calendar.')});
+}
+function calButtons(it){
+  var g='<a class="btn" href="'+esc(gcalUrl(it))+'" target="_blank" rel="noopener">Google Calendar</a>', o='<button type="button" class="btn" data-act="calOne" data-cid="'+esc(it.id)+'">'+(onIOS()?'Apple Calendar':'Other calendar (.ics)')+'</button>';
+  return '<div class="row calbtns">'+(onIOS()?o+g:g+o)+'</div>';
+}
+function vCalendar(){
+  var h=bar('Calendar Reminders',{back:true}), items=calItems();
+  h+='<main class="wrap"><p class="small muted" style="margin-top:14px">Put the app\'s dated reminders on your phone\'s calendar so they pop up even when the app is closed. Each one alerts you ahead of time: the day before for batteries and inspections, 2 weeks before for expiring gear, and 90 days before a plate warranty ends.</p>';
+  if(!items.length) return h+'<div class="card pad small muted">Nothing with a date yet. Battery items, part inspections and gear expiration dates show up here once you add them.</div></main>';
+  h+='<button class="btn primary block" data-act="calAll">'+I.calendar+'Add all '+items.length+' to my calendar</button>';
+  h+='<p class="small muted" style="margin:6px 0 0">'+(onIOS()?'Downloads one calendar file. Tap it to add every reminder to Apple Calendar.':'Saves one calendar file (.ics). Open it with your calendar app to add them all. If your calendar app won\'t open it, use the Google Calendar buttons one at a time.')+'</p>';
+  h+='<div class="list" style="margin-top:14px">'+items.map(function(it){return '<div class="item calitem"><div class="grow"><div class="t">'+esc(it.title)+'</div><div class="s'+(it.overdue?' tbad':'')+'">'+(it.overdue?'Overdue, so it\'s set for today':fmtDate(it.date))+' \u00b7 '+esc(it.kind)+'</div>'+calButtons(it)+'</div></div>'}).join('')+'</div>';
+  h+='<p class="small muted">Cleanings and part life count rounds, not days, so they can\'t go on a calendar. The app still tracks them on the Status tab. When you log a battery change or inspection, add the new reminder here, since your calendar doesn\'t update on its own.</p>';
+  return h+'</main>';
 }
 /* ---------- trip essentials ---------- */
 function tripFirearms(){
@@ -2007,6 +2074,7 @@ function render(scroll){
       case 'csv': h=vCsv();break;
       case 'compare': h=vCompare();break;
       case 'device': h=vDevice();break;
+      case 'calendar': h=vCalendar();break;
       case 'deviceForm': h=vDeviceForm();break;
       default: h=vHome();
     }
@@ -2851,12 +2919,14 @@ function vSettings(){
   h+='<p class="small muted">Restoring lets you <b>merge</b> a backup into this device (to combine your phone and PC logs) or <b>replace</b> everything (to move to a new phone).</p>';
   h+='<h2>Spreadsheet Export</h2><div class="card pad small"><p style="margin:0 0 10px">Save your logs as CSV files for Excel, Google Sheets or Numbers. These are for reading and sorting, not for restoring; use a backup file for that.</p><div class="csvbtns">'+CSV_KINDS.map(function(x){return '<button class="btn" data-act="csv" data-k="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><p class="muted" style="margin:10px 0 0">Serial numbers are only included in the Firearms file when the serial number field is turned on below. Each firearm also has a printable report on its Overview tab.</p></div>';
   h+='<h2>Range Sessions</h2><div class="card pad"><label class="check" for="set-cond" style="padding-top:0"><input id="set-cond" type="checkbox" data-set="conditions"'+(condOn()?' checked':'')+'>Show conditions on range sessions</label><p class="small muted" style="margin:0">Temperature, wind, weather and light, tucked into a section you can open. Turning this off hides the fields; anything already logged is kept.</p></div>';
+  h+='<h2>Reminders</h2><div class="card pad"><label class="check" for="set-cal" style="padding-top:0"><input id="set-cal" type="checkbox" data-set="calendar"'+(calOn()?' checked':'')+'>Calendar reminders</label><p class="small muted" style="margin:0 0 '+(calOn()?'10px':'0')+'">Add battery changes, inspections and gear expirations to your phone\'s calendar. Turning this off hides the calendar buttons.</p>'+(calOn()?'<button class="btn block" data-act="openCalendar">'+I.calendar+'Open calendar reminders</button>':'')+'</div>';
   h+='<h2>Privacy</h2><div class="card pad"><label class="check" for="set-serial" style="padding-top:0"><input id="set-serial" type="checkbox" data-set="serial"'+(db.settings.showSerial?' checked':'')+'>Show serial number field</label><p class="small muted" style="margin:0">Serial numbers are optional, for insurance or theft reports. They stay on this device but are included in backup files. Turn this off to hide the field; you\'ll be asked whether to delete any already saved.</p></div>';
   h+='<h2>What Leaves Your Phone</h2><div class="card pad small leaves"><ul>'+
     '<li><b>Your logbook: nothing.</b> Firearms, sessions, photos and serial numbers are saved only on this device. There\'s no server, no account and no code that uploads your data. Once installed, the app even works in airplane mode.</li>'+
     '<li><b>Backup files: only where you put them.</b> A backup includes everything, serial numbers too, so keep it somewhere you trust.</li>'+
     '<li><b>Phone backups:</b> your phone\'s own backup (Google or iCloud) may include app data, encrypted the same way it protects your photos and texts.</li>'+
     '<li><b>Loading the app:</b> GitHub Pages and Cloudflare deliver the app\'s files and see that the site was visited, like any website. They never see what\'s in your logbook. Fonts and icons are built into the app, so no other company is contacted.</li>'+
+    '<li><b>Calendar reminders:</b> a Google Calendar button sends that one reminder\'s title and date to Google, only when you tap it. Apple Calendar and .ics files stay on your phone.</li>'+
     '<li><b>Tips:</b> Ko-fi only opens if you tap Buy a Round.</li>'+
     '</ul><p class="muted" style="margin:8px 0 0">The app\'s code is public on <a href="https://github.com/RhettTheRogue/blammer-logbook" target="_blank" rel="noopener">GitHub</a>, so anyone can check this.</p></div>';
   h+='<h2>Install on Your Phone</h2><div class="card pad small"><p style="margin:0 0 8px"><b>Android (Chrome):</b> menu \u22ee, then Install app or Add to Home screen.</p><p style="margin:0"><b>iPhone (Safari):</b> Share button, then Add to Home Screen. Always open it from the icon; data saved in Safari\'s tab and in the icon are kept separately.</p></div>';
@@ -2993,6 +3063,9 @@ document.addEventListener('click',function(e){
     /* settings */
     case 'export': doExport(); break;
     case 'welcome': welcome(); break;
+    case 'openCalendar': go({name:'calendar'}); break;
+    case 'calAll': saveIcs(calItems(),'blammer-logbook-reminders.ics'); break;
+    case 'calOne': var ci1=calItems().filter(function(x){return x.id===el.dataset.cid})[0]; if(ci1) saveIcs([ci1],'blammer-logbook-reminder.ics'); break;
     case 'condWhere': var cdr=sessDraft(el.closest('form')); cdr.cond=cdr.cond||{}; cdr.cond.where=el.dataset.w; view.draft=cdr; view.condOpen=true; keepView(); var cy=window.scrollY; render(); window.scrollTo(0,cy); break;
     case 'openDevice': go({name:'device',did:el.dataset.did}); break;
     case 'newDevice': go({name:'deviceForm',fid:el.dataset.fid||''}); break;
@@ -3025,6 +3098,7 @@ document.addEventListener('change',function(e){
     if(t.dataset.sec==='safety') render();
   }
   if(t.dataset&&t.dataset.act==='ess'){ db.trip.checks[t.dataset.k]=t.checked; save(); var y=window.scrollY; render(); window.scrollTo(0,y); }
+  if(t.dataset&&t.dataset.set==='calendar'){ db.settings.calendar=t.checked; save(); var cy2=window.scrollY; render(); window.scrollTo(0,cy2); toast(t.checked?'Calendar reminders on':'Calendar reminders hidden'); return; }
   if(t.dataset&&t.dataset.set==='conditions'){ db.settings.conditions=t.checked; save(); toast(t.checked?'Conditions turned on':'Conditions hidden'); return; }
   if(t.dataset&&t.dataset.set==='serial'){
     db.settings.showSerial=t.checked; save();
